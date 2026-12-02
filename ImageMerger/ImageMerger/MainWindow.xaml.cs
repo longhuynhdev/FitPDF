@@ -2,12 +2,14 @@ using System.Runtime.InteropServices;
 using ImageMerger.Services;
 using ImageMerger.Services.Compression;
 using ImageMerger.Services.Export;
+using ImageMerger.Services.PhoneReceive;
 using ImageMerger.ViewModels;
 using ImageMerger.Views;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Windows.Graphics;
+using Windows.Storage;
 
 namespace ImageMerger;
 
@@ -38,7 +40,9 @@ public sealed partial class MainWindow : Window
             new ThumbnailService(),
             new PdfThumbnailService(),
             new PdfExporter(),
-            new SampleSizeEstimator());
+            new SampleSizeEstimator(),
+            // TemporaryFolder: thư mục tạm riêng của app (packaged), Windows có thể tự dọn khi thiếu dung lượng.
+            new PhoneReceiveServer(Path.Combine(ApplicationData.Current.TemporaryFolder.Path, "PhoneReceive")));
         RootFrame.Navigate(typeof(MainPage), viewModel);
     }
 

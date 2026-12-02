@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    ContentDialog: hộp thoại modal của WinUI, phủ lên cửa sổ và chặn thao tác bên dưới tới khi đóng.
+    Tách thành class riêng (có XAML) vì nội dung khá nhiều, thay vì tạo bằng code như dialog "Xoá tất cả".
+-->
+<ContentDialog
+    x:Class="ImageMerger.Views.PhoneReceiveDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="using:ImageMerger.Helpers"
+    Title="Nhận ảnh từ điện thoại"
+    CloseButtonText="Đóng"
+    DefaultButton="Close"
+    Style="{StaticResource DefaultContentDialogStyle}">
+
+    <StackPanel Width="360" Spacing="12">
+        <TextBlock TextWrapping="Wrap">
+            Mở <Bold>Camera</Bold> trên iPhone, hướng vào mã bên dưới rồi bấm vào đường link hiện ra.
+            Điện thoại và máy tính phải dùng <Bold>cùng một mạng Wi-Fi</Bold>.
+        </TextBlock>
+
+        <!--  Run: một đoạn chữ trong TextBlock, cho phép in đậm riêng tên mạng  -->
+        <TextBlock TextWrapping="Wrap" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.HasNetworkName), Mode=OneWay}">
+            <Run Text="Máy tính đang dùng mạng:" />
+            <Run FontWeight="SemiBold" Text="{x:Bind ViewModel.NetworkName, Mode=OneWay}" />
+        </TextBlock>
+
+        <!--  Khung giữ chỗ cố định để dialog không nhảy kích thước khi mã QR hiện ra  -->
+        <Grid
+            Width="240"
+            Height="240"
+            HorizontalAlignment="Center"
+            Background="White"
+            CornerRadius="8">
+            <ProgressRing IsActive="{x:Bind ViewModel.IsStarting, Mode=OneWay}" />
+            <Image Source="{x:Bind ViewModel.QrCode, Mode=OneWay}" />
+        </Grid>
+
+        <!--  IsTextSelectionEnabled: cho phép bôi đen và copy địa chỉ  -->
+        <TextBlock
+            HorizontalAlignment="Center"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            IsTextSelectionEnabled="True"
+            Style="{StaticResource CaptionTextBlockStyle}"
+            Text="{x:Bind ViewModel.Url, Mode=OneWay}"
+            TextWrapping="Wrap" />
+
+        <TextBlock
+            HorizontalAlignment="Center"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Text="Cửa sổ này tự đóng khi nhận được ảnh đầu tiên."
+            TextAlignment="Center"
+            TextWrapping="Wrap"
+            Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.IsRunning), Mode=OneWay}" />
+
+        <InfoBar
+            IsClosable="False"
+            IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
+            Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+            Severity="Error" />
+    </StackPanel>
+</ContentDialog>

@@ -3,7 +3,6 @@ using ImageMerger.Models;
 using ImageMerger.Services;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
-using Windows.Storage.Streams;
 
 namespace ImageMerger.ViewModels;
 
@@ -241,7 +240,7 @@ public sealed class ImageItemViewModel : BindableBase
                 OnPropertyChanged(nameof(IsPageRangeEnabled));
                 ApplyPageRange(); // cập nhật PageCount và báo MainViewModel đánh số lại
                 SizeText = $"PDF · {pdf.PageCount} trang · {FileSizeFormatter.Format(_fileSizeBytes)}";
-                Thumbnail = await CreateBitmapAsync(pdf.EncodedPng);
+                Thumbnail = await BitmapFactory.CreateAsync(pdf.EncodedPng);
                 return;
             }
 
@@ -251,7 +250,7 @@ public sealed class ImageItemViewModel : BindableBase
 
             Source = new ImageSourceInfo(Path, null, result.PixelWidth, result.PixelHeight);
             SizeText = $"{result.PixelWidth}×{result.PixelHeight} · {FileSizeFormatter.Format(_fileSizeBytes)}";
-            Thumbnail = await CreateBitmapAsync(result.EncodedPng);
+            Thumbnail = await BitmapFactory.CreateAsync(result.EncodedPng);
         }
         catch (OperationCanceledException)
         {
@@ -267,26 +266,5 @@ public sealed class ImageItemViewModel : BindableBase
         {
             IsLoading = false;
         }
-    }
-
-    /// <summary>
-    /// <see cref="BitmapImage"/> là ImageSource của WinUI, đọc được PNG/JPEG từ một stream.
-    /// <c>SetSourceAsync</c> cần <see cref="IRandomAccessStream"/> của WinRT nên ta chép byte[] vào
-    /// <see cref="InMemoryRandomAccessStream"/>.
-    /// </summary>
-    private static async Task<BitmapImage> CreateBitmapAsync(byte[] encodedImage)
-    {
-        using var stream = new InMemoryRandomAccessStream();
-        using (var writer = new DataWriter(stream))
-        {
-            writer.WriteBytes(encodedImage);
-            await writer.StoreAsync();
-            writer.DetachStream(); // để dispose writer mà không đóng stream
-        }
-        stream.Seek(0);
-
-        var bitmap = new BitmapImage();
-        await bitmap.SetSourceAsync(stream);
-        return bitmap;
     }
 }

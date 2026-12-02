@@ -5,6 +5,7 @@ using ImageMerger.Models;
 using ImageMerger.Services;
 using ImageMerger.Services.Compression;
 using ImageMerger.Services.Export;
+using ImageMerger.Services.PhoneReceive;
 using Microsoft.UI.Xaml.Controls;
 
 namespace ImageMerger.ViewModels;
@@ -15,6 +16,13 @@ public sealed class MainViewModel : BindableBase
     private string _statusTitle = "";
     private string _statusMessage = "";
     private InfoBarSeverity _statusSeverity;
+
+    /// <summary>
+    /// Số ảnh / file PDF trong thông báo "Đã nhận … từ điện thoại" đang hiện. File tới khi thông báo này còn mở
+    /// thì cộng dồn; người dùng đóng thông báo (hoặc có thông báo khác) thì đếm lại từ đầu.
+    /// </summary>
+    private int _phoneImageCount;
+    private int _phonePdfCount;
 
     private readonly IFilePickerService _filePickerService;
     private readonly ThumbnailService _thumbnailService;
@@ -29,7 +37,8 @@ public sealed class MainViewModel : BindableBase
         ThumbnailService thumbnailService,
         PdfThumbnailService pdfThumbnailService,
         PdfExporter pdfExporter,
-        ISizeEstimator sizeEstimator)
+        ISizeEstimator sizeEstimator,
+        PhoneReceiveServer phoneReceiveServer)
     {
         _filePickerService = filePickerService;
         _thumbnailService = thumbnailService;
@@ -39,6 +48,16 @@ public sealed class MainViewModel : BindableBase
         Export = new ExportViewModel(filePickerService, pdfExporter, sizeEstimator, () => Items
             .SelectMany(item => item.GetSources())
             .ToList());
+
+        PhoneReceive = new PhoneReceiveViewModel(
+            phoneReceiveServer,
+            addFile: AddFileFromPhone,
+            // Ảnh tới lần lượt cách nhau vài giây: chỉ ước tính dung lượng một lần sau mỗi đợt.
+            batchActiveChanged: isActive =>
+            {
+                if (isActive) Export.PauseEstimates();
+                else Export.ResumeEstimates();
+            });
 
         AddImagesCommand = new AsyncRelayCommand(AddImagesAsync);
         SortByNameCommand = new RelayCommand(SortByName, () => HasItems);
@@ -51,6 +70,9 @@ public sealed class MainViewModel : BindableBase
     }
 
     public ObservableCollection<ImageItemViewModel> Items { get; } = [];
+
+    /// <summary>Dialog "Nhận từ điện thoại": mỗi file nhận được thêm vào cuối danh sách.</summary>
+    public PhoneReceiveViewModel PhoneReceive { get; }
 
     public bool IsEmpty => Items.Count == 0;
 
@@ -138,6 +160,35 @@ public sealed class MainViewModel : BindableBase
         // trong khi thumbnail vẫn đang được tạo.
         _ = ProcessThumbnailQueueAsync();
     }
+
+    /// <summary>
+    /// Thêm một file vừa nhận từ điện thoại và báo bằng InfoBar.
+    /// File không hỗ trợ thì <see cref="AddFiles"/> đã tự báo lỗi, không báo "đã nhận" đè lên.
+    /// </summary>
+    private void AddFileFromPhone(string path)
+    {
+        AddFiles((string[])[path]);
+        if (!SupportedFormats.IsSupportedInput(path)) return;
+
+        bool isCounting = IsStatusOpen && _phoneImageCount + _phonePdfCount > 0;
+        int images = isCounting ? _phoneImageCount : 0;
+        int pdfs = isCounting ? _phonePdfCount : 0;
+        if (SupportedFormats.IsPdf(path)) pdfs++;
+        else images++;
+
+        ShowStatus(InfoBarSeverity.Success, $"Đã nhận {FormatPhoneCounts(images, pdfs)} từ điện thoại", "");
+        // Gán sau ShowStatus, vì ShowStatus đặt lại về 0.
+        _phoneImageCount = images;
+        _phonePdfCount = pdfs;
+    }
+
+    /// <summary>Ví dụ: "3 ảnh", "1 file PDF", "3 ảnh, 1 file PDF".</summary>
+    private static string FormatPhoneCounts(int images, int pdfs) => (images, pdfs) switch
+    {
+        (_, 0) => $"{images} ảnh",
+        (0, _) => $"{pdfs} file PDF",
+        _ => $"{images} ảnh, {pdfs} file PDF",
+    };
 
     /// <summary>
     /// Tạo thumbnail lần lượt từng ảnh: mỗi lúc chỉ một ảnh gốc nằm trong RAM.
@@ -256,6 +307,8 @@ public sealed class MainViewModel : BindableBase
 
     private void ShowStatus(InfoBarSeverity severity, string title, string message)
     {
+        _phoneImageCount = 0;
+        _phonePdfCount = 0;
         StatusSeverity = severity;
         StatusTitle = title;
         StatusMessage = message;

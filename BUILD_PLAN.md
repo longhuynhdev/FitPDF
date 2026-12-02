@@ -20,6 +20,7 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
 | — | **Tổng** | **khoảng 48–81h** | |
 | R | Đổi tên: hiển thị "Minh Chứng Ơi" (đã chốt), tên trong code (lên plan sau) | 1–4h | |
 | C | Tách nghiệp vụ ra thư viện `ImageMerger.Core` (làm dần, xen kẽ Phase 7–8) | 4–8h | |
+| P | Nhận ảnh từ iPhone qua Wi-Fi (Safari + mã QR) | 10–16h | |
 | W | Bản web cho điện thoại (**đang cân nhắc, chưa làm**) | — | |
 
 ---
@@ -189,12 +190,14 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
 **Học được:** `Windows.Data.Pdf`, xử lý lỗi theo từng file.
 
 - [ ] Thêm `.webp .heic .heif` vào bộ lọc picker và vào xử lý kéo thả (Magick.NET đọc trực tiếp).
+  - [x] `.heic .heif` đã thêm vào `SupportedFormats` (làm sớm cho Phase P: ảnh HEIC gửi qua "Chọn tệp" trên iPhone). Magick.NET bản NuGet **đọc** được HEIC nhưng **không ghi** được, nên không tự tạo ảnh mẫu được. ⚠️ Chưa test với ảnh HEIC thật (thumbnail, xoay EXIF, ước tính, xuất PDF).
+  - [ ] `.webp`.
 - [x] **PDF đầu vào, Bước 1: merge giữ nguyên trang** (đã chốt). Dùng **PdfPig** (Apache 2.0) ghi toàn bộ file PDF đầu ra và gỡ `JpegPdfWriter`.
   - Mỗi file PDF là **một item đã thu gọn** trong danh sách: thumbnail trang 1 (render bằng `Windows.Data.Pdf`), dòng phụ dạng `PDF · 20 trang · 1.2 MB`. Item di chuyển và xoá như một khối.
   - Xuất: trang PDF được **chép nguyên** (giữ chữ, bôi đen được), không nén. Ảnh vẫn nén JPEG như trước.
   - Ước tính dung lượng: item PDF tính bằng dung lượng file gốc, không đổi theo mức nén.
   - Ghi file: chỉ gọi `PdfDocumentBuilder.Dispose()`, **không gọi `Build()`**. `Build()` đọc lại toàn bộ file vào `byte[]`: đo thử file 153 MB thì RAM lên đỉnh 679 MB, còn chỉ `Dispose()` thì đứng yên khoảng 31 MB.
-- [x] **PDF đầu vào: chọn trang bằng ô nhập khoảng trang** (đã chốt, thay cho Bước 2 cũ). ⚠️ **Code xong, build được, CHƯA chạy thử và chưa commit.** Session sau: chạy app, thử các trường hợp ở dưới rồi mới commit.
+- [x] **PDF đầu vào: chọn trang bằng ô nhập khoảng trang** (đã chốt, thay cho Bước 2 cũ). Đã chạy thử bằng tay và commit.
   - Mỗi item PDF có ô "Trang" ở dòng phụ, cú pháp giống hộp thoại In: `1-3`, `1, 2, 5`, `1-3, 7`. Để trống = tất cả. Placeholder: `Tất cả (vd: 1-3, 5)`.
   - **Quy tắc: xuất đúng những gì gõ, theo đúng thứ tự gõ.** `5, 1-3` → trang 5, 1, 2, 3. `1, 1` → trang 1 hai lần. Không loại trùng, không sắp xếp lại: đơn giản nhất cả về code lẫn cách giải thích. Gõ nhầm thì người dùng thấy ngay qua cột vị trí và tổng số trang.
   - Ô nhập **không** đặt ở cột vị trí (`1–8`): cột đó là vị trí trong file xuất, còn ô nhập là trang của file nguồn. Cột vị trí tự cập nhật theo số trang đã chọn.
@@ -289,11 +292,11 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
 
 ### Các bước
 
-> **Trạng thái:** C1–C4 đã code xong và build được (`dotnet build ImageMerger.slnx`). Đã kiểm tra: Core không còn `using` Windows/WinUI; console `net10.0` riêng gọi Core tạo được thumbnail, ước tính và xuất PDF 8 trang. ⚠️ **Chưa chạy thử app WinUI bằng tay và chưa commit.**
+> **Trạng thái:** C1–C4 đã code xong và build được (`dotnet build ImageMerger.slnx`). Đã kiểm tra: Core không còn `using` Windows/WinUI; console `net10.0` riêng gọi Core tạo được thumbnail, ước tính và xuất PDF 8 trang. Đã chạy thử app bằng tay và commit.
 
 - [x] **C1. Tạo project rỗng.** Tạo `ImageMerger.Core.csproj`, thêm vào `ImageMerger.slnx`, cho app tham chiếu Core. Chuyển hai package Magick.NET và PdfPig sang Core. Thêm `ImageMerger.Core.dll` vào `docfx.json`.
   - [x] DLL native `Magick.Native-Q8-x64.dll` vẫn được copy vào output của app (Debug x64).
-  - [ ] Chạy app, thêm ảnh và PDF, xuất thử một PDF.
+  - [x] Chạy app, thêm ảnh và PDF, xuất thử một PDF.
   - [ ] Kiểm tra bản publish Release, vì app bật `PublishTrimmed` (trimming chỉ chạy lúc publish).
 - [x] **C2. Chuyển code thuần C#** (không dùng thư viện ngoài): `Models/*`, `Helpers/NaturalStringComparer.cs`, `Helpers/PageRangeParser.cs`, `Helpers/FileSizeFormatter.cs`, `Services/SupportedFormats.cs`.
 - [x] **C3. Chuyển các service dùng Magick.NET / PdfPig:** `Services/ImageHeader.cs`, `Services/MagickSetup.cs`, `Services/Export/*`, `Services/Compression/*`.
@@ -315,6 +318,83 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
 - Tạo interface cho từng service chỉ để "sau này thay được".
 
 **Xong khi:** solution có 2–3 project, build sạch. App chạy đủ luồng thêm ảnh + PDF → ước tính → xuất PDF như trước khi tách. Core không có `using` nào tới `Microsoft.UI`, `Microsoft.Windows` hay `Windows.*`.
+
+---
+
+## Phase P — Nhận ảnh từ iPhone qua Wi-Fi
+
+**Bối cảnh:** người dùng thường chụp giấy tờ bằng iPhone, rồi phải tìm cách chép ảnh sang PC. Phase này cho iPhone gửi ảnh thẳng vào app: trên PC bấm "Nhận từ điện thoại", iPhone quét mã QR bằng Camera, Safari mở trang upload, chọn ảnh hoặc **chụp ngay**. Ảnh hiện lên danh sách trên PC.
+
+**Học được:** Kestrel (ASP.NET Core) chạy bên trong app desktop, minimal API, đọc request body theo stream, `EmbeddedResource`, hiển thị ảnh PNG từ `byte[]` trong WinUI, khai báo firewall trong MSIX.
+
+**Giả định:** iPhone và PC **chung một mạng Wi-Fi**. Không hỗ trợ trường hợp khác mạng.
+
+### Quyết định đã chốt
+- **Không dùng WebRTC** (đã xem `fileway`). WebRTC cần signaling server, STUN và một web app host trên internet. Như vậy là tốn tiền server, và ảnh giấy tờ cá nhân phải đi qua dịch vụ bên ngoài. Hai máy chung Wi-Fi thì HTTP trong mạng LAN là đủ.
+- **Không làm app iOS.** Dùng Safari, không cần App Store hay tài khoản Apple Developer.
+- **Server nằm trong app**, không tách thành exe riêng như `phone2pc`, để người dùng không phải cài thêm gì. Dùng lại các bài học trong `D:\source\phone2pc\PLAN.md` (làm sạch tên file, ghi `.part`, token, các bẫy mạng).
+- **Thư viện (đã duyệt):**
+  - **Kestrel**, khai báo bằng `<FrameworkReference Include="Microsoft.AspNetCore.App" />`. Đây là một phần của .NET, không phải gói NuGet.
+  - **QRCoder** (MIT) để tạo mã QR.
+  - Không dùng `HttpListener`: muốn lắng nghe trên IP LAN thì nó cần quyền admin (`netsh http add urlacl`).
+- **Trang upload:** một file `index.html` có CSS inline và **JavaScript thuần**, nhúng vào app bằng `EmbeddedResource`. Không dùng HTMX: trang chỉ có một màn hình, còn phần khó (gửi từng file, hiện tiến độ, gửi lại khi lỗi) vẫn phải tự viết JS. Xem lại HTMX nếu sau này trang trên điện thoại có nhiều chức năng hơn.
+- **Server bật khi mở dialog lần đầu, chạy tới khi tắt app** hoặc người dùng bấm **"Dừng nhận"**. Lý do: use case "nhớ ra còn thiếu ảnh", người dùng mở lại trang trên điện thoại là gửi thêm được, không phải làm gì trên PC. Bù lại: thanh công cụ luôn có **chỉ báo "● Đang nhận"** (menu: "Hiện mã QR", "Dừng nhận"). Token và cổng giữ nguyên tới khi tắt app. Máy đổi mạng (IP khác) thì mở lại dialog sẽ bật lại server trên IP mới.
+- **Dialog tự đóng khi nhận được ảnh đầu tiên**, để người dùng thấy ảnh hiện dần trong danh sách. Mỗi đợt ảnh tới hiện **InfoBar** "Đã nhận N ảnh từ điện thoại" (cộng dồn khi InfoBar còn mở). Không dùng toast hệ thống.
+- **Hiện tên mạng** máy tính đang dùng trong dialog, bằng `ConnectionProfile.ProfileName` (WinRT). Không dùng `netsh wlan`/API WLAN vì từ Windows 11 24H2 chúng cần quyền Vị trí (đã thử: `netsh` bị chặn, `ProfileName` đọc được).
+
+### Kiến trúc
+```
+PC: Minh Chứng Ơi
+ ├─ Dialog "Nhận từ điện thoại": mã QR + số file đã nhận
+ ├─ PhoneReceiveServer (Kestrel, chỉ chạy khi dialog mở)
+ │    GET  /?t=<token>   → index.html (nhúng sẵn)
+ │    POST /upload       → stream từng file vào thư mục tạm của app
+ └─ Nhận xong mỗi file → MainViewModel.AddFiles([path]) qua DispatcherQueue
+        ▲ Wi-Fi (HTTP + token)
+iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự gửi
+```
+- `PhoneReceiveServer` không phụ thuộc WinUI nên đặt ở `ImageMerger.Core` (`Services/PhoneReceive/`). Dialog, QR và việc gọi `AddFiles` nằm ở project app.
+
+### Thí nghiệm (rủi ro chưa chắc)
+> Server tối thiểu (P1) là công cụ để làm thí nghiệm HEIC và firewall, nên P1 được code trước.
+
+- [ ] **Firewall:** máy dev đang để Wi-Fi ở profile **Public**, nên đây cũng là dịp thử trường hợp xấu nhất. app là full-trust (`runFullTrust`), nên lần đầu lắng nghe trên LAN Windows có thể hiện cảnh báo tường lửa. Người dùng bấm "Cancel" là hỏng tính năng. Thử khai báo luật bằng extension `desktop2:FirewallRules` trong `Package.appxmanifest` (chưa kiểm chứng), xem cài MSIX xong có còn hiện cảnh báo không.
+- [x] **HEIC:** chọn ảnh trong Thư viện ảnh qua Safari với `accept="image/*"`, kiểm tra iOS gửi JPEG hay HEIC. Nếu là HEIC thì phải làm phần HEIC của Phase 7 trước.
+  > **Kết quả:** chọn 7 ảnh HEIC từ "Thư viện ảnh" thì iOS tự chuyển sang **JPEG** (đuôi `.jpeg`) trước khi gửi. Không cần Phase 7 cho Phase P. Chưa thử đường "Chọn tệp" (app Tệp): đường này có thể gửi nguyên file HEIC.
+- [ ] **Trimming:** app bật `PublishTrimmed`. Kiểm tra Kestrel chạy đúng ở bản publish Release (code đã dùng `CreateSlimBuilder` và handler `RequestDelegate` để hợp với trimming, nhưng chưa publish thử). Đo dung lượng gói MSIX tăng thêm bao nhiêu.
+
+### Task
+**P1. Server tối thiểu**
+> **Trạng thái:** P1 đã code xong, build được. Đã test server bằng console riêng (GET trang, upload, token sai → 401, tên file độc hại, tắt rồi bật lại thì URL giữ nguyên và token cũ vẫn dùng được). Đã chạy trong app và thử với iPhone thật (xem P3). ⚠️ **Chưa commit.**
+
+- [x] `PhoneReceiveServer` (`ImageMerger.Core/Services/PhoneReceive/`): khởi động và dừng Kestrel trên IP LAN. Lần đầu để hệ điều hành chọn cổng, các lần sau dùng lại cổng đó. Dùng `CreateSlimBuilder` và handler kiểu `RequestDelegate` để không cần reflection khi trim.
+- [x] `LanAddress`: tìm đúng IP Wi-Fi/Ethernet: card đang chạy và có gateway (loại được card ảo Hyper-V/WSL và Tailscale), ưu tiên Wi-Fi, bỏ địa chỉ 169.254.x.x.
+- [x] `POST /upload?t=…&name=…`: mỗi request một file, **body là nội dung file** (không dùng multipart, đơn giản hơn mà vẫn stream được), chép theo stream xuống đĩa.
+- [x] Phát sự kiện `FileReceived(path)` sau khi ghi xong. `PhoneReceiveViewModel` chuyển về UI thread bằng `DispatcherQueue.TryEnqueue` rồi gọi `AddFiles`.
+
+**P2. An toàn**
+- [x] Token ngẫu nhiên (16 byte) trong URL. Request sai token trả 401 kèm câu "quét lại mã QR".
+- [x] **Token và cổng giữ nguyên trong một phiên app** (đổi khi tắt app). Lý do: người dùng lỡ đóng dialog rồi mở lại thì trang đang mở trên Safari vẫn dùng tiếp được (bấm "Gửi lại"), không phải quét lại QR. Server vẫn chỉ chạy khi dialog mở. Nếu cổng cũ bị chiếm thì lấy cổng mới.
+- [x] **Ước tính dung lượng một lần sau mỗi đợt ảnh** (đợt kết thúc khi 3 giây không có ảnh mới; `ExportViewModel.PauseEstimates/ResumeEstimates`). Lý do: ảnh tới cách nhau vài giây, lâu hơn debounce 300 ms, nên mỗi ảnh lại huỷ lần tính trước để tính lại từ đầu (tốn CPU, và khi debug VS dừng ở `OperationCanceledException` mỗi ảnh).
+- [x] Giới hạn 200 MB mỗi file (`MaxRequestBodySize`, quá thì Kestrel trả 413). Đuôi file không có trong `SupportedFormats`: server trả **415** ngay, trang trên iPhone hiện "Định dạng không hỗ trợ" (không có nút Gửi lại).
+- [x] Mỗi file một thư mục con tên GUID trong `ApplicationData.TemporaryFolder\PhoneReceive`, tên file gốc qua `FileNameSanitizer` (bỏ thư mục, ký tự cấm, tên `CON`/`NUL`…, giới hạn 100 ký tự). Không trùng tên mà vẫn hiển thị được tên gốc.
+- [x] ~~Ghi vào `.part` rồi đổi tên~~: không cần, vì chỉ báo `FileReceived` sau khi ghi xong. Upload hỏng thì xoá thư mục của file đó.
+- [ ] Dọn thư mục tạm. Không dọn khi đóng dialog được, vì file vẫn nằm trong danh sách chờ xuất. Đề xuất: dọn lúc **khởi động app** (chạy được cả khi app bị tắt đột ngột).
+
+**P3. UI**
+- [x] Nút "Từ điện thoại" cạnh "Thêm ảnh". `PhoneReceiveDialog` (ContentDialog): mã QR (QRCoder → PNG → `BitmapFactory`), hướng dẫn, địa chỉ (copy được), số ảnh đã nhận, InfoBar khi lỗi. Server bật ở `Opened`, tắt ở `Closed`.
+- [x] `index.html` trên iPhone: nút to, tiếng Việt, gửi lần lượt từng file, thanh tiến độ (`XMLHttpRequest.upload.onprogress`), báo "Đã gửi ✓", file lỗi có nút gửi lại. `accept="image/*,application/pdf"`: vẫn một nút, menu iOS như cũ, PDF chọn qua "Chọn tệp".
+- [x] Thử trên iPhone thật: quét QR, "Thư viện ảnh" (7 ảnh), "Chụp ảnh", khoá màn hình giữa lúc gửi (vẫn gửi tiếp) đều chạy. Thoát Safari giữa lúc gửi thì dừng gửi (chấp nhận được).
+- [ ] Thử lại với hành vi mới: dialog tự đóng ở ảnh đầu tiên, InfoBar đếm số ảnh, gửi thêm sau khi dialog đã đóng, "Dừng nhận" rồi gửi (phải báo lỗi) rồi "Hiện mã QR" và bấm "Gửi lại", tên mạng hiện đúng trong dialog (bản packaged).
+- [ ] Câu báo lỗi "Mất kết nối" trên trang iPhone đang nhắc mở lại "Từ điện thoại"; với hành vi mới, nguyên nhân hay gặp là đã bấm "Dừng nhận" hoặc đã tắt app. Xem lại câu chữ.
+- [x] Nhận PDF qua "Chọn tệp" (đã chốt). HEIC gửi qua "Chọn tệp": hỗ trợ thật bằng Magick.NET (hướng A, xem Phase 7). InfoBar đếm riêng: "Đã nhận N ảnh, M file PDF từ điện thoại".
+- [ ] Thử trên iPhone: "Chọn tệp" chọn được PDF; "Thư viện ảnh" **vẫn** tự chuyển HEIC sang JPEG khi `accept` có thêm `application/pdf` (chưa chắc); file HEIC từ app Tệp vào được danh sách.
+
+**P4. Lỗi mạng hay gặp**
+- [ ] Hiện hướng dẫn dễ hiểu khi iPhone không kết nối được. Nguyên nhân hay gặp: Wi-Fi đặt profile **Public**, router bật **AP isolation**, mạng khách ở cơ quan.
+- [x] Cập nhật `CLAUDE.md` mục 4 (tech stack) và mục 6 (cây thư mục).
+
+**Xong khi:** trên iPhone thật cùng Wi-Fi, quét QR, chụp 3 ảnh và chọn thêm 5 ảnh từ Thư viện; cả 8 ảnh hiện trong danh sách trên PC, xuất PDF được. Sau khi dialog tự đóng, điện thoại vẫn gửi thêm được bằng trang cũ. Bấm "Dừng nhận" hoặc tắt app thì không gửi được nữa (tắt app thì link cũ hết hiệu lực hẳn). Bản cài MSIX không hiện cảnh báo tường lửa, hoặc nếu có thì đã có hướng dẫn trong app.
 
 ---
 
