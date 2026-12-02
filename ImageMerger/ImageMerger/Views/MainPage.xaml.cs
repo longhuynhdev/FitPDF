@@ -105,8 +105,8 @@ public sealed partial class MainPage : Page
     }
 
     /// <summary>
-    /// Mở dialog nhận ảnh từ điện thoại. Dialog tự bật server khi mở và tắt khi đóng
-    /// (xem <see cref="PhoneReceiveDialog"/>).
+    /// Mở dialog nhận ảnh từ điện thoại (nút "Từ điện thoại" và mục "Hiện mã QR").
+    /// Dialog tự bật server khi mở; đóng dialog thì server vẫn chạy (xem <see cref="PhoneReceiveDialog"/>).
     /// </summary>
     private async void OnPhoneReceiveClick(object sender, RoutedEventArgs e)
     {

@@ -66,6 +66,7 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
                 <StackPanel
@@ -99,8 +100,32 @@
                     </StackPanel>
                 </Button>
 
+                <!--
+                    Chỉ báo server đang chạy (điện thoại gửi ảnh lên được bất cứ lúc nào).
+                    Bấm vào mở MenuFlyout: menu nhỏ bật ra ngay dưới nút, đóng khi bấm ra ngoài.
+                -->
                 <Button
                     Grid.Column="3"
+                    Style="{StaticResource SubtleButtonStyle}"
+                    ToolTipService.ToolTip="Điện thoại đang gửi ảnh lên được"
+                    Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.PhoneReceive.IsRunning), Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Ellipse
+                            Width="8"
+                            Height="8"
+                            Fill="{ThemeResource SystemFillColorSuccessBrush}" />
+                        <TextBlock Text="Đang nhận" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                            <MenuFlyoutItem Click="OnPhoneReceiveClick" Text="Hiện mã QR" />
+                            <MenuFlyoutItem Command="{x:Bind ViewModel.PhoneReceive.StopCommand}" Text="Dừng nhận" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+
+                <Button
+                    Grid.Column="4"
                     Command="{x:Bind ViewModel.SortByNameCommand}"
                     Style="{StaticResource SubtleButtonStyle}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
@@ -110,7 +135,7 @@
                 </Button>
 
                 <Button
-                    Grid.Column="4"
+                    Grid.Column="5"
                     AutomationProperties.Name="Thêm tuỳ chọn"
                     Content="&#x22EF;"
                     Style="{StaticResource SubtleButtonStyle}"

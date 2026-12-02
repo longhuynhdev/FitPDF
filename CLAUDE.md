@@ -98,10 +98,12 @@ Các cổng nộp minh chứng và hồ sơ thường giới hạn dung lượng
 | Đọc PDF (đầu vào) | `Windows.Data.Pdf.PdfDocument` (có sẵn trong Windows): chỉ để render thumbnail. *Magick.NET đọc PDF cần Ghostscript nên không dùng cho việc này.* |
 | Ghi PDF (đầu ra) | **PdfPig** (Apache 2.0): chép nguyên trang từ PDF đầu vào và nhúng ảnh JPEG. Chỉ gọi `Dispose()`, không gọi `Build()` (xem `PdfExporter`). |
 | File Picker | `Microsoft.Windows.Storage.Pickers` (`FileOpenPicker`, `FileSavePicker`) với `AppWindow.Id`. Không dùng `InitializeWithWindow` kiểu cũ. |
+| Nhận ảnh từ điện thoại | **Kestrel** (ASP.NET Core, `FrameworkReference Microsoft.AspNetCore.App` trong Core): web server nhỏ trong LAN, chỉ chạy khi dialog mở. Xem `BUILD_PLAN.md` Phase P. |
+| Mã QR | **QRCoder** (MIT), trong project app. |
 
 Target framework:
 - App WinUI (`ImageMerger`): `net10.0-windows10.0.19041.0`
-- Thư viện nghiệp vụ (`ImageMerger.Core`): `net10.0` thuần. Magick.NET và PdfPig được khai báo ở đây, app nhận lại qua project reference.
+- Thư viện nghiệp vụ (`ImageMerger.Core`): `net10.0` thuần. Magick.NET, PdfPig và Kestrel được khai báo ở đây, app nhận lại qua project reference.
 
 **Không thêm thư viện ngoài danh sách trên khi chưa hỏi tôi.**
 
@@ -132,9 +134,13 @@ ImageMerger/                         // thư mục solution, chứa ImageMerger.
 │   │   ├─ ImageHeader.cs, MagickSetup.cs, SupportedFormats.cs
 │   │   ├─ Export/
 │   │   │   └─ PdfExporter.cs        // PdfPig: ảnh nén JPEG một trang, PDF đầu vào chép nguyên trang
-│   │   └─ Compression/
-│   │       ├─ ISizeEstimator.cs
-│   │       └─ SampleSizeEstimator.cs
+│   │   ├─ Compression/
+│   │   │   ├─ ISizeEstimator.cs
+│   │   │   └─ SampleSizeEstimator.cs
+│   │   └─ PhoneReceive/
+│   │       ├─ PhoneReceiveServer.cs // Kestrel: trang upload + nhận file, token trong URL
+│   │       ├─ LanAddress.cs, FileNameSanitizer.cs
+│   │       └─ index.html            // trang upload cho điện thoại (EmbeddedResource)
 │   └─ Helpers/
 │       ├─ NaturalStringComparer.cs  // sắp xếp "img2" trước "img10"
 │       ├─ PageRangeParser.cs
@@ -143,15 +149,18 @@ ImageMerger/                         // thư mục solution, chứa ImageMerger.
     ├─ ViewModels/
     │   ├─ MainViewModel.cs          // ObservableCollection<ImageItemViewModel>, các command
     │   ├─ ImageItemViewModel.cs     // Thumbnail, DisplayName, Move/Remove commands
-    │   └─ ExportViewModel.cs        // tuỳ chọn xuất + EstimatedSize
+    │   ├─ ExportViewModel.cs        // tuỳ chọn xuất + EstimatedSize
+    │   └─ PhoneReceiveViewModel.cs  // bật/tắt server, mã QR, số ảnh đã nhận
     ├─ Services/
     │   ├─ FilePickerService.cs      // Microsoft.Windows.Storage.Pickers
     │   └─ PdfThumbnailService.cs    // thumbnail PDF bằng Windows.Data.Pdf (chỉ có trên Windows)
     ├─ Helpers/
     │   ├─ BindableBase.cs, RelayCommand.cs  // MVVM tự viết
+    │   ├─ BitmapFactory.cs          // byte[] PNG/JPEG → BitmapImage
     │   └─ XamlFunctions.cs
     └─ Views/
-        └─ MainPage.xaml             // tuỳ chọn xuất nằm ở thanh đáy (đã gỡ ExportDialog)
+        ├─ MainPage.xaml             // tuỳ chọn xuất nằm ở thanh đáy (đã gỡ ExportDialog)
+        └─ PhoneReceiveDialog.xaml   // mã QR để điện thoại gửi ảnh lên
 ```
 
 Namespace giữ như cũ (`ImageMerger.Models`, `ImageMerger.Services...`, `ImageMerger.Helpers`) dù file nằm ở project nào.

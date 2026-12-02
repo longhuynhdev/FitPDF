@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using ImageMerger.Helpers;
+using ImageMerger.Services;
 using ImageMerger.Services.PhoneReceive;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Media;
@@ -7,13 +9,18 @@ using QRCoder;
 namespace ImageMerger.ViewModels;
 
 /// <summary>
-/// ViewModel của dialog "Nhận từ điện thoại": bật/tắt server, tạo mã QR, đếm số file đã nhận.
+/// Nhận ảnh từ điện thoại: bật server, tạo mã QR, chuyển file nhận được vào danh sách chính.
+/// Server bật khi mở dialog lần đầu và chạy tới khi tắt app hoặc khi người dùng bấm "Dừng nhận",
+/// để người dùng gửi thêm ảnh lúc nào cũng được mà không phải mở lại dialog.
 /// </summary>
 public sealed class PhoneReceiveViewModel : BindableBase
 {
+    /// <summary>Không có ảnh mới trong khoảng này thì coi như hết một đợt gửi.</summary>
+    private static readonly TimeSpan BatchQuietPeriod = TimeSpan.FromSeconds(3);
+
     private readonly PhoneReceiveServer _server;
     private readonly Action<string> _addFile;
-    private readonly Action<bool> _receivingChanged;
+    private readonly Action<bool> _batchActiveChanged;
 
     /// <summary>
     /// DispatcherQueue là hàng đợi việc của UI thread. Server báo file mới trên luồng nền,
@@ -21,27 +28,51 @@ public sealed class PhoneReceiveViewModel : BindableBase
     /// </summary>
     private readonly DispatcherQueue _dispatcherQueue;
 
+    /// <summary>
+    /// DispatcherQueueTimer: bộ hẹn giờ chạy Tick trên UI thread. Mỗi ảnh tới thì đặt lại từ đầu;
+    /// chỉ khi đủ <see cref="BatchQuietPeriod"/> không có ảnh mới thì Tick mới chạy (kết thúc đợt).
+    /// </summary>
+    private readonly DispatcherQueueTimer _batchTimer;
+    private bool _isBatchActive;
+
     private ImageSource? _qrCode;
     private string _url = "";
+    private string _networkName = "";
     private string _errorMessage = "";
-    private int _receivedCount;
     private bool _isStarting;
     private bool _isRunning;
     private Task _startTask = Task.CompletedTask;
 
-    /// <param name="server">Server nhận file, dùng lại cho mỗi lần mở dialog.</param>
+    /// <param name="server">Server nhận file.</param>
     /// <param name="addFile">Thêm một file vào danh sách chính. Luôn được gọi trên UI thread.</param>
-    /// <param name="receivingChanged">
-    /// Báo <c>true</c> khi dialog mở (bắt đầu nhận), <c>false</c> khi đóng. MainViewModel dùng để tạm dừng ước tính dung lượng.
+    /// <param name="batchActiveChanged">
+    /// Báo <c>true</c> khi bắt đầu một đợt ảnh tới, <c>false</c> khi đã yên <see cref="BatchQuietPeriod"/>.
+    /// MainViewModel dùng để chỉ ước tính dung lượng một lần sau mỗi đợt.
     /// </param>
-    public PhoneReceiveViewModel(PhoneReceiveServer server, Action<string> addFile, Action<bool> receivingChanged)
+    public PhoneReceiveViewModel(PhoneReceiveServer server, Action<string> addFile, Action<bool> batchActiveChanged)
     {
         _server = server;
         _addFile = addFile;
-        _receivingChanged = receivingChanged;
+        _batchActiveChanged = batchActiveChanged;
         _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
+
+        _batchTimer = _dispatcherQueue.CreateTimer();
+        _batchTimer.Interval = BatchQuietPeriod;
+        _batchTimer.IsRepeating = false;
+        _batchTimer.Tick += (_, _) => EndBatch();
+
         _server.FileReceived += OnFileReceived;
+        StopCommand = new AsyncRelayCommand(StopAsync, () => IsRunning);
     }
+
+    /// <summary>
+    /// Báo mỗi khi nhận xong một file (trên UI thread, sau khi đã thêm vào danh sách).
+    /// Dialog dùng để tự đóng khi ảnh đầu tiên tới.
+    /// </summary>
+    public event EventHandler? FileArrived;
+
+    /// <summary>Nút "Dừng nhận": tắt server. Mở lại dialog thì bật lại, link trên điện thoại vẫn như cũ.</summary>
+    public AsyncRelayCommand StopCommand { get; }
 
     /// <summary>Mã QR chứa địa chỉ trang upload. <c>null</c> khi server chưa chạy.</summary>
     public ImageSource? QrCode
@@ -56,6 +87,18 @@ public sealed class PhoneReceiveViewModel : BindableBase
         get => _url;
         private set => SetProperty(ref _url, value);
     }
+
+    /// <summary>Tên mạng (Wi-Fi) máy tính đang dùng. Rỗng nếu không đọc được.</summary>
+    public string NetworkName
+    {
+        get => _networkName;
+        private set
+        {
+            if (SetProperty(ref _networkName, value)) OnPropertyChanged(nameof(HasNetworkName));
+        }
+    }
+
+    public bool HasNetworkName => NetworkName.Length > 0;
 
     /// <summary>Lỗi khi bật server. Rỗng nghĩa là không có lỗi.</summary>
     public string ErrorMessage
@@ -76,53 +119,46 @@ public sealed class PhoneReceiveViewModel : BindableBase
         private set => SetProperty(ref _isStarting, value);
     }
 
-    /// <summary>Server đang chạy và mã QR đã sẵn sàng.</summary>
+    /// <summary>Server đang chạy. Thanh công cụ hiện chỉ báo "Đang nhận" khi true.</summary>
     public bool IsRunning
     {
         get => _isRunning;
-        private set => SetProperty(ref _isRunning, value);
-    }
-
-    public int ReceivedCount
-    {
-        get => _receivedCount;
         private set
         {
-            if (SetProperty(ref _receivedCount, value)) OnPropertyChanged(nameof(ReceivedCountText));
+            if (SetProperty(ref _isRunning, value)) StopCommand.NotifyCanExecuteChanged();
         }
     }
 
-    public string ReceivedCountText => ReceivedCount == 0
-        ? "Đang chờ ảnh từ điện thoại…"
-        : $"Đã nhận {ReceivedCount} ảnh";
-
-    /// <summary>Bật server và tạo mã QR. Gọi khi dialog mở.</summary>
+    /// <summary>
+    /// Gọi khi dialog mở: bật server nếu chưa chạy (đang chạy đúng mạng thì dùng lại) và tạo mã QR.
+    /// </summary>
     public Task StartAsync() => _startTask = StartCoreAsync();
 
     private async Task StartCoreAsync()
     {
-        ReceivedCount = 0;
         ErrorMessage = "";
         QrCode = null;
         Url = "";
-        IsRunning = false;
+        NetworkName = "";
         IsStarting = true;
-        _receivingChanged(true);
         try
         {
             Uri? url = await _server.StartAsync();
             if (url is null)
             {
+                IsRunning = false;
                 ErrorMessage = "Máy tính chưa kết nối Wi-Fi hoặc mạng nội bộ. Hãy kết nối cùng mạng Wi-Fi với điện thoại rồi thử lại.";
                 return;
             }
 
+            IsRunning = true;
             Url = url.ToString();
             QrCode = await BitmapFactory.CreateAsync(CreateQrPng(Url));
-            IsRunning = true;
+            NetworkName = await TryGetNetworkNameAsync(url.Host);
         }
         catch (Exception ex)
         {
+            IsRunning = false;
             ErrorMessage = $"Không bật được chức năng nhận ảnh: {ex.Message}";
         }
         finally
@@ -131,27 +167,55 @@ public sealed class PhoneReceiveViewModel : BindableBase
         }
     }
 
-    /// <summary>
-    /// Tắt server. Gọi khi dialog đóng. Link vẫn giữ nguyên trong phiên app,
-    /// nên mở lại dialog thì trang cũ trên điện thoại bấm "Gửi lại" là được.
-    /// </summary>
-    public async Task StopAsync()
+    private async Task StopAsync()
     {
-        // Người dùng có thể đóng dialog khi server chưa bật xong: chờ bật xong rồi mới tắt,
+        // Có thể đang bật dở (vừa mở dialog): chờ bật xong rồi mới tắt,
         // nếu không server sẽ bật lên sau khi đã "tắt" và chạy mãi.
         await _startTask;
-        IsRunning = false;
         await _server.StopAsync();
-        _receivingChanged(false);
+        IsRunning = false;
+        EndBatch();
     }
 
     private void OnFileReceived(object? sender, string path)
     {
         _dispatcherQueue.TryEnqueue(() =>
         {
-            ReceivedCount++;
+            // Báo bắt đầu đợt TRƯỚC khi thêm file, để lần ước tính mà AddFiles yêu cầu được hoãn lại.
+            if (!_isBatchActive)
+            {
+                _isBatchActive = true;
+                _batchActiveChanged(true);
+            }
+            _batchTimer.Stop();
+            _batchTimer.Start();
+
             _addFile(path);
+            FileArrived?.Invoke(this, EventArgs.Empty);
         });
+    }
+
+    private void EndBatch()
+    {
+        _batchTimer.Stop();
+        if (!_isBatchActive) return;
+
+        _isBatchActive = false;
+        _batchActiveChanged(false);
+    }
+
+    /// <summary>Tên mạng chỉ là thông tin phụ: đọc lỗi thì bỏ qua, không làm hỏng việc nhận ảnh.</summary>
+    private static async Task<string> TryGetNetworkNameAsync(string ipAddress)
+    {
+        try
+        {
+            return await NetworkNameService.GetNetworkNameAsync(ipAddress) ?? "";
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[PhoneReceive] Không đọc được tên mạng: {ex}");
+            return "";
+        }
     }
 
     /// <summary>QRCoder tạo ảnh PNG thuần .NET (không cần System.Drawing). ECC mức M: chịu được khoảng 15% hư hỏng.</summary>

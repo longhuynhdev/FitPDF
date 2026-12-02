@@ -13,9 +13,10 @@ namespace ImageMerger.Services.PhoneReceive;
 /// Dùng Kestrel, web server của ASP.NET Core: chạy được trong app desktop, không cần quyền admin
 /// (khác với <c>HttpListener</c>, cần <c>netsh http add urlacl</c> khi lắng nghe trên IP LAN).
 ///
-/// Vòng đời: <see cref="StartAsync"/> khi mở dialog, <see cref="StopAsync"/> khi đóng.
-/// Token và cổng được giữ nguyên suốt phiên app (tới khi tắt app), nên người dùng lỡ đóng dialog
-/// rồi mở lại thì trang đang mở trên điện thoại vẫn dùng tiếp được. Tắt app thì link cũ hết hiệu lực.
+/// Vòng đời: <see cref="StartAsync"/> khi mở dialog lần đầu, sau đó chạy tới khi tắt app
+/// hoặc người dùng bấm "Dừng nhận" (<see cref="StopAsync"/>).
+/// Token và cổng được giữ nguyên suốt phiên app, nên trang đang mở trên điện thoại gửi thêm ảnh lúc nào cũng được,
+/// kể cả sau khi dừng rồi bật lại. Tắt app thì link cũ hết hiệu lực.
 /// </summary>
 public sealed class PhoneReceiveServer
 {
@@ -33,6 +34,10 @@ public sealed class PhoneReceiveServer
     /// <summary>Cổng của lần chạy trước, 0 = chưa chạy lần nào (để hệ điều hành chọn).</summary>
     private int _port;
 
+    /// <summary>IP và địa chỉ của lần chạy hiện tại. <c>null</c> khi server không chạy.</summary>
+    private IPAddress? _ip;
+    private Uri? _url;
+
     /// <param name="receiveFolder">Thư mục lưu file nhận được. Mỗi file nằm trong một thư mục con riêng.</param>
     public PhoneReceiveServer(string receiveFolder)
     {
@@ -46,14 +51,19 @@ public sealed class PhoneReceiveServer
     public event EventHandler<string>? FileReceived;
 
     /// <summary>
-    /// Bật server trên IP mạng LAN của máy. Lần đầu để hệ điều hành chọn cổng, các lần sau dùng lại cổng đó.
+    /// Bật server trên IP mạng LAN của máy (nếu đang chạy đúng mạng thì dùng lại, không bật lại).
+    /// Lần đầu để hệ điều hành chọn cổng, các lần sau dùng lại cổng đó.
     /// Trả về địa chỉ (có token) để đưa vào mã QR, hoặc <c>null</c> nếu máy không nối mạng nào.
     /// </summary>
     public async Task<Uri?> StartAsync(CancellationToken cancellationToken = default)
     {
-        await StopAsync();
-
         IPAddress? ip = LanAddress.Find();
+
+        // Đang chạy và máy vẫn ở mạng cũ: giữ nguyên. Máy đã đổi mạng (IP khác) thì server cũ
+        // không ai gọi tới được nữa, nên tắt và bật lại trên IP mới.
+        if (_app is not null && ip is not null && ip.Equals(_ip)) return _url;
+
+        await StopAsync();
         if (ip is null) return null;
 
         // Dùng lại cổng cũ để địa chỉ (mã QR) không đổi.
@@ -73,7 +83,9 @@ public sealed class PhoneReceiveServer
 
         // Sau khi Start, app.Urls chứa địa chỉ thật, với cổng mà hệ điều hành đã chọn.
         _port = new Uri(app.Urls.First()).Port;
-        return new UriBuilder(Uri.UriSchemeHttp, ip.ToString(), _port, "/") { Query = "t=" + _token }.Uri;
+        _ip = ip;
+        _url = new UriBuilder(Uri.UriSchemeHttp, ip.ToString(), _port, "/") { Query = "t=" + _token }.Uri;
+        return _url;
     }
 
     /// <param name="port">0 = để hệ điều hành chọn một cổng trống.</param>
@@ -108,6 +120,8 @@ public sealed class PhoneReceiveServer
 
         WebApplication app = _app;
         _app = null;
+        _ip = null;
+        _url = null;
         await app.StopAsync();
         await app.DisposeAsync();
     }
@@ -141,9 +155,19 @@ public sealed class PhoneReceiveServer
             return;
         }
 
+        string fileName = FileNameSanitizer.Sanitize(context.Request.Query["name"]);
+
+        // Từ chối ngay định dạng app không đọc được, để điện thoại báo lỗi thay vì "Đã gửi ✓"
+        // mà file không vào danh sách. 415 = Unsupported Media Type.
+        if (!SupportedFormats.IsSupportedInput(fileName))
+        {
+            context.Response.StatusCode = StatusCodes.Status415UnsupportedMediaType;
+            return;
+        }
+
         // Mỗi file một thư mục con tên GUID: không bao giờ trùng tên, mà vẫn giữ được tên gốc để hiển thị.
         string folder = Path.Combine(_receiveFolder, Guid.NewGuid().ToString("N"));
-        string path = Path.Combine(folder, FileNameSanitizer.Sanitize(context.Request.Query["name"]));
+        string path = Path.Combine(folder, fileName);
         Directory.CreateDirectory(folder);
 
         try
