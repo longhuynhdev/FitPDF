@@ -43,6 +43,8 @@ public sealed class ExportViewModel : BindableBase
 
     /// <summary>Huỷ lần ước tính đang chờ/đang chạy. Mỗi lần đổi tuỳ chọn tạo một cái mới.</summary>
     private CancellationTokenSource? _estimateCts;
+    private bool _isEstimatePaused;
+    private bool _hasPendingEstimate;
     private string _defaultFileName = FallbackFileName();
 
     private bool _isExporting;
@@ -364,6 +366,22 @@ public sealed class ExportViewModel : BindableBase
     }
 
     /// <summary>
+    /// Tạm dừng ước tính, ví dụ trong lúc nhận ảnh từ điện thoại: ảnh tới lần lượt cách nhau
+    /// vài giây (lâu hơn debounce), nên nếu không dừng thì mỗi ảnh lại huỷ lần tính trước để tính lại từ đầu.
+    /// </summary>
+    public void PauseEstimates() => _isEstimatePaused = true;
+
+    /// <summary>Hết tạm dừng. Nếu danh sách hay tuỳ chọn đã đổi trong lúc dừng thì tính lại một lần.</summary>
+    public void ResumeEstimates()
+    {
+        _isEstimatePaused = false;
+        if (!_hasPendingEstimate) return;
+
+        _hasPendingEstimate = false;
+        RequestEstimate();
+    }
+
+    /// <summary>
     /// Xin tính lại dung lượng ước tính. Gọi bao nhiêu lần cũng được: lần gọi mới huỷ lần trước,
     /// và việc tính chỉ bắt đầu sau <see cref="EstimateDebounce"/> không có thay đổi nào nữa (debounce).
     /// </summary>
@@ -372,6 +390,12 @@ public sealed class ExportViewModel : BindableBase
         // Không Dispose CTS cũ ở đây: lần chạy cũ có thể vẫn đang dùng token của nó.
         // Lần chạy nào tự Dispose CTS của mình trong finally.
         _estimateCts?.Cancel();
+
+        if (_isEstimatePaused)
+        {
+            _hasPendingEstimate = true; // tính một lần khi ResumeEstimates
+            return;
+        }
 
         if (_itemCount == 0 || !IsValid || _hasPageRangeErrors)
         {

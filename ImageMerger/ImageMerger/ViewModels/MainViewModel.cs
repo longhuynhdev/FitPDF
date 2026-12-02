@@ -5,6 +5,7 @@ using ImageMerger.Models;
 using ImageMerger.Services;
 using ImageMerger.Services.Compression;
 using ImageMerger.Services.Export;
+using ImageMerger.Services.PhoneReceive;
 using Microsoft.UI.Xaml.Controls;
 
 namespace ImageMerger.ViewModels;
@@ -29,7 +30,8 @@ public sealed class MainViewModel : BindableBase
         ThumbnailService thumbnailService,
         PdfThumbnailService pdfThumbnailService,
         PdfExporter pdfExporter,
-        ISizeEstimator sizeEstimator)
+        ISizeEstimator sizeEstimator,
+        PhoneReceiveServer phoneReceiveServer)
     {
         _filePickerService = filePickerService;
         _thumbnailService = thumbnailService;
@@ -39,6 +41,16 @@ public sealed class MainViewModel : BindableBase
         Export = new ExportViewModel(filePickerService, pdfExporter, sizeEstimator, () => Items
             .SelectMany(item => item.GetSources())
             .ToList());
+
+        PhoneReceive = new PhoneReceiveViewModel(
+            phoneReceiveServer,
+            addFile: path => AddFiles((string[])[path]),
+            // Ảnh tới lần lượt: chỉ ước tính dung lượng một lần sau khi đóng dialog.
+            receivingChanged: isReceiving =>
+            {
+                if (isReceiving) Export.PauseEstimates();
+                else Export.ResumeEstimates();
+            });
 
         AddImagesCommand = new AsyncRelayCommand(AddImagesAsync);
         SortByNameCommand = new RelayCommand(SortByName, () => HasItems);
@@ -51,6 +63,9 @@ public sealed class MainViewModel : BindableBase
     }
 
     public ObservableCollection<ImageItemViewModel> Items { get; } = [];
+
+    /// <summary>Dialog "Nhận từ điện thoại": mỗi file nhận được thêm vào cuối danh sách.</summary>
+    public PhoneReceiveViewModel PhoneReceive { get; }
 
     public bool IsEmpty => Items.Count == 0;
 

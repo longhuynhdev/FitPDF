@@ -16,4 +16,17 @@
     <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.1.0" />
     <PackageReference Include="PdfPig" Version="0.1.16" />
   </ItemGroup>
+
+  <!--
+    Kestrel (web server của ASP.NET Core) cho tính năng nhận ảnh từ điện thoại (Phase P).
+    Đây là shared framework có sẵn trong .NET, không phải gói NuGet. App nhận lại qua project reference.
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- Trang upload cho điện thoại, nhúng vào DLL để không phải copy file đi kèm. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Services\PhoneReceive\index.html" LogicalName="PhoneReceive.index.html" />
+  </ItemGroup>
 </Project>

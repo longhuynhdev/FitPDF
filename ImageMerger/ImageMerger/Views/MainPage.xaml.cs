@@ -105,6 +105,16 @@ public sealed partial class MainPage : Page
     }
 
     /// <summary>
+    /// Mở dialog nhận ảnh từ điện thoại. Dialog tự bật server khi mở và tắt khi đóng
+    /// (xem <see cref="PhoneReceiveDialog"/>).
+    /// </summary>
+    private async void OnPhoneReceiveClick(object sender, RoutedEventArgs e)
+    {
+        var dialog = new PhoneReceiveDialog(ViewModel.PhoneReceive) { XamlRoot = XamlRoot };
+        await dialog.ShowAsync();
+    }
+
+    /// <summary>
     /// Nút Xoá của mỗi dòng chỉ hiện khi rê chuột lên dòng đó (việc thuần hiển thị).
     /// FindName tìm phần tử có x:Name trong cùng DataTemplate.
     /// </summary>
