@@ -13,6 +13,8 @@ public sealed record ThumbnailResult(byte[] EncodedPng, int PixelWidth, int Pixe
 /// Tạo thumbnail bằng Magick.NET. Service này không biết gì về WinUI: nó chỉ trả về byte[],
 /// việc biến byte[] thành ảnh hiển thị là của ViewModel trên UI thread.
 /// Hàm chạy đồng bộ và tốn CPU, người gọi phải chạy nó trong <c>Task.Run</c>.
+/// Thumbnail của file PDF nằm ở <c>PdfThumbnailService</c> trong project app, vì nó dùng
+/// <c>Windows.Data.Pdf</c> (chỉ có trên Windows).
 /// </summary>
 public sealed class ThumbnailService
 {

@@ -3,6 +3,7 @@ using System.Collections.Specialized;
 using ImageMerger.Helpers;
 using ImageMerger.Models;
 using ImageMerger.Services;
+using ImageMerger.Services.Compression;
 using ImageMerger.Services.Export;
 using Microsoft.UI.Xaml.Controls;
 
@@ -14,30 +15,32 @@ public sealed class MainViewModel : BindableBase
     private string _statusTitle = "";
     private string _statusMessage = "";
     private InfoBarSeverity _statusSeverity;
-    private bool _isExporting;
-    private string _exportingText = "";
-    private double _exportProgress;
-
-    /// <summary>Huỷ lần xuất đang chạy. Chỉ khác null trong lúc đang xuất.</summary>
-    private CancellationTokenSource? _exportCts;
 
     private readonly IFilePickerService _filePickerService;
     private readonly ThumbnailService _thumbnailService;
-    private readonly PdfExporter _pdfExporter;
+    private readonly PdfThumbnailService _pdfThumbnailService;
 
     /// <summary>Các ảnh đang chờ tạo thumbnail. Chỉ truy cập trên UI thread nên không cần lock.</summary>
     private readonly Queue<ImageItemViewModel> _thumbnailQueue = new();
     private bool _isProcessingThumbnails;
 
-    public MainViewModel(IFilePickerService filePickerService, ThumbnailService thumbnailService, PdfExporter pdfExporter)
+    public MainViewModel(
+        IFilePickerService filePickerService,
+        ThumbnailService thumbnailService,
+        PdfThumbnailService pdfThumbnailService,
+        PdfExporter pdfExporter,
+        ISizeEstimator sizeEstimator)
     {
         _filePickerService = filePickerService;
         _thumbnailService = thumbnailService;
-        _pdfExporter = pdfExporter;
+        _pdfThumbnailService = pdfThumbnailService;
+
+        // Kích thước có thể chưa biết (thumbnail chưa xong), exporter và bộ ước tính không cần vì chúng tự đọc lại ảnh gốc.
+        Export = new ExportViewModel(filePickerService, pdfExporter, sizeEstimator, () => Items
+            .SelectMany(item => item.GetSources())
+            .ToList());
 
         AddImagesCommand = new AsyncRelayCommand(AddImagesAsync);
-        ExportCommand = new AsyncRelayCommand(ExportAsync, () => HasItems);
-        ExportCancelCommand = new RelayCommand(() => _exportCts?.Cancel(), () => IsExporting);
         SortByNameCommand = new RelayCommand(SortByName, () => HasItems);
         SortByDateCommand = new RelayCommand(SortByDate, () => HasItems);
         ClearAllCommand = new RelayCommand(ClearAll, () => HasItems);
@@ -52,6 +55,9 @@ public sealed class MainViewModel : BindableBase
     public bool IsEmpty => Items.Count == 0;
 
     public bool HasItems => !IsEmpty;
+
+    /// <summary>Ví dụ "12 trang", hiện cạnh tiêu đề danh sách. Một file PDF đóng góp nhiều trang.</summary>
+    public string PageCountText => $"{Items.Sum(i => i.PageCount)} trang";
 
     // --- Thông báo (InfoBar) ---
 
@@ -84,11 +90,6 @@ public sealed class MainViewModel : BindableBase
     // Các command được tạo trong constructor. AsyncRelayCommand tự chặn bấm lặp trong lúc đang chạy.
 
     public AsyncRelayCommand AddImagesCommand { get; }
-
-    public AsyncRelayCommand ExportCommand { get; }
-
-    /// <summary>Nút "Huỷ" cạnh thanh tiến độ: huỷ <see cref="_exportCts"/> của lần xuất đang chạy.</summary>
-    public RelayCommand ExportCancelCommand { get; }
 
     public RelayCommand SortByNameCommand { get; }
 
@@ -123,7 +124,7 @@ public sealed class MainViewModel : BindableBase
         var newItems = paths
             .Where(SupportedFormats.IsSupportedInput)
             .OrderBy(Path.GetFileName, NaturalStringComparer.Instance)
-            .Select(path => new ImageItemViewModel(path, MoveItem, RemoveItem))
+            .Select(path => new ImageItemViewModel(path, MoveItem, RemoveItem, OnItemPagesChanged))
             .ToList();
 
         // Thêm ngay vào danh sách để người dùng thấy, thumbnail sẽ hiện dần.
@@ -151,7 +152,7 @@ public sealed class MainViewModel : BindableBase
             while (_thumbnailQueue.TryDequeue(out var item))
             {
                 if (!Items.Contains(item)) continue; // đã bị xoá trong lúc chờ
-                await item.LoadThumbnailAsync(_thumbnailService, CancellationToken.None);
+                await item.LoadThumbnailAsync(_thumbnailService, _pdfThumbnailService, CancellationToken.None);
             }
         }
         finally
@@ -162,93 +163,8 @@ public sealed class MainViewModel : BindableBase
 
     // --- Xuất file ---
 
-    /// <summary>Tuỳ chọn của hộp thoại Xuất. Giữ lại giữa các lần xuất.</summary>
-    public ExportViewModel ExportSettings { get; } = new();
-
-    /// <summary>Khi IsExporting đổi thì CanExport và nút Huỷ cũng đổi theo, nên báo luôn cho chúng.</summary>
-    public bool IsExporting
-    {
-        get => _isExporting;
-        set
-        {
-            if (SetProperty(ref _isExporting, value))
-            {
-                OnPropertyChanged(nameof(CanExport));
-                ExportCancelCommand.NotifyCanExecuteChanged();
-            }
-        }
-    }
-
-    /// <summary>Nút "Xuất ảnh" mở hộp thoại từ code-behind, nên cần một property để bật/tắt nó.</summary>
-    public bool CanExport => HasItems && !IsExporting;
-
-    /// <summary>Ví dụ "Đang xuất PDF…", hiện cạnh thanh tiến độ.</summary>
-    public string ExportingText
-    {
-        get => _exportingText;
-        set => SetProperty(ref _exportingText, value);
-    }
-
-    /// <summary>Tiến độ xuất, 0–100, bind vào ProgressBar.</summary>
-    public double ExportProgress
-    {
-        get => _exportProgress;
-        set => SetProperty(ref _exportProgress, value);
-    }
-
-    /// <summary>
-    /// Được gọi sau khi người dùng bấm "Xuất" trong ExportDialog, dùng tuỳ chọn trong <see cref="ExportSettings"/>.
-    /// Mỗi lần xuất tạo một <see cref="CancellationTokenSource"/> mới; <see cref="ExportCancelCommand"/> gọi
-    /// <c>Cancel()</c> trên nó, và exporter dừng ở lần kiểm tra token kế tiếp.
-    /// </summary>
-    private async Task ExportAsync()
-    {
-        ExportOptions options = ExportSettings.ToOptions();
-        string? outputPath = await _filePickerService.PickSaveFileAsync(
-            "Ảnh đã gộp", "Tệp PDF", ExportViewModel.FileExtension);
-        if (outputPath is null) return;
-
-        // Chụp lại danh sách tại thời điểm bấm Xuất. Kích thước có thể chưa biết (thumbnail chưa xong),
-        // exporter không cần vì nó tự đọc lại ảnh gốc.
-        var sources = Items
-            .Select(item => item.Source ?? new ImageSourceInfo(item.Path, null, 0, 0))
-            .ToList();
-
-        // Progress<T> tạo trên UI thread sẽ gọi callback trên UI thread,
-        // nên exporter báo tiến độ từ luồng nền vẫn cập nhật property an toàn.
-        var progress = new Progress<double>(value => ExportProgress = value * 100);
-
-        _exportCts = new CancellationTokenSource();
-        IsExporting = true;
-        ExportingText = "Đang xuất PDF…";
-        ExportProgress = 0;
-        IsStatusOpen = false;
-        try
-        {
-            await _pdfExporter.ExportAsync(sources, outputPath, options, progress, _exportCts.Token);
-
-            long size = new FileInfo(outputPath).Length;
-            ShowStatus(
-                InfoBarSeverity.Success,
-                $"Đã xuất {sources.Count} ảnh ({FileSizeFormatter.Format(size)})",
-                outputPath);
-        }
-        catch (OperationCanceledException)
-        {
-            ShowStatus(InfoBarSeverity.Informational, "Đã huỷ xuất file", "");
-        }
-        catch (Exception ex)
-        {
-            // Ranh giới với UI: mọi lỗi (file hỏng, ổ đầy, không có quyền ghi...) đều báo cho người dùng.
-            ShowStatus(InfoBarSeverity.Error, "Xuất file thất bại", ex.Message);
-        }
-        finally
-        {
-            _exportCts.Dispose();
-            _exportCts = null;
-            IsExporting = false;
-        }
-    }
+    /// <summary>Thanh xuất PDF ở đáy trang. Tạo một lần và giữ lựa chọn suốt phiên làm việc.</summary>
+    public ExportViewModel Export { get; }
 
     // --- Sắp xếp, xoá ---
 
@@ -273,6 +189,16 @@ public sealed class MainViewModel : BindableBase
     }
 
     private void RemoveItem(ImageItemViewModel item) => Items.Remove(item);
+
+    /// <summary>
+    /// Callback khi một file PDF vừa đọc xong (biết số trang) hoặc người dùng sửa ô chọn trang:
+    /// đánh số lại các dòng, và bật/tắt nút Xuất theo việc còn ô chọn trang nào sai không.
+    /// </summary>
+    private void OnItemPagesChanged(ImageItemViewModel item)
+    {
+        UpdatePageNumbers();
+        Export.SetPageRangeErrors(Items.Any(i => i.HasPageRangeError));
+    }
 
     private void SortByName() =>
         ApplyOrder(Items.OrderBy(i => i.DisplayName, NaturalStringComparer.Instance));
@@ -299,11 +225,13 @@ public sealed class MainViewModel : BindableBase
 
     private void OnItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        OnPropertiesChanged(nameof(IsEmpty), nameof(HasItems), nameof(CanExport));
+        OnPropertiesChanged(nameof(IsEmpty), nameof(HasItems));
         SortByNameCommand.NotifyCanExecuteChanged();
         SortByDateCommand.NotifyCanExecuteChanged();
         ClearAllCommand.NotifyCanExecuteChanged();
-        ExportCommand.NotifyCanExecuteChanged();
+        // Xoá một item đang nhập sai thì nút Xuất phải bật lại.
+        Export.SetPageRangeErrors(Items.Any(i => i.HasPageRangeError));
+        Export.SetItems(Items.Count, Items.FirstOrDefault()?.Path, Items.Sum(i => i.FileSizeBytes));
 
         // Cập nhật cờ đầu/cuối để menu Lên/Xuống của từng item bật/tắt đúng.
         for (int i = 0; i < Items.Count; i++)
@@ -311,6 +239,19 @@ public sealed class MainViewModel : BindableBase
             Items[i].IsFirst = i == 0;
             Items[i].IsLast = i == Items.Count - 1;
         }
+        UpdatePageNumbers();
+    }
+
+    /// <summary>Đánh số trang trong file xuất cho từng dòng. Một file PDF chiếm nhiều trang liên tiếp.</summary>
+    private void UpdatePageNumbers()
+    {
+        int nextPage = 1;
+        foreach (ImageItemViewModel item in Items)
+        {
+            item.SetFirstPage(nextPage);
+            nextPage += item.PageCount;
+        }
+        OnPropertyChanged(nameof(PageCountText));
     }
 
     private void ShowStatus(InfoBarSeverity severity, string title, string message)
