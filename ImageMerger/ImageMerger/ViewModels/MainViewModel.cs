@@ -83,9 +83,6 @@ public sealed class MainViewModel : BindableBase
 
     public bool HasItems => !IsEmpty;
 
-    /// <summary>Ví dụ "12 trang", hiện cạnh tiêu đề danh sách. Một file PDF đóng góp nhiều trang.</summary>
-    public string PageCountText => $"{Items.Sum(i => i.PageCount)} trang";
-
     // --- Thông báo (InfoBar) ---
 
     /// <summary>TwoWay: InfoBar tự đặt lại false khi người dùng bấm nút đóng.</summary>
@@ -221,7 +218,7 @@ public sealed class MainViewModel : BindableBase
 
     // --- Xuất file ---
 
-    /// <summary>Thanh xuất PDF ở đáy trang. Tạo một lần và giữ lựa chọn suốt phiên làm việc.</summary>
+    /// <summary>Panel xuất PDF bên phải. Tạo một lần và giữ lựa chọn suốt phiên làm việc.</summary>
     public ExportViewModel Export { get; }
 
     // --- Sắp xếp, xoá ---
@@ -305,7 +302,7 @@ public sealed class MainViewModel : BindableBase
         ClearAllCommand.NotifyCanExecuteChanged();
         // Xoá một item đang nhập sai thì nút Xuất phải bật lại.
         Export.SetPageRangeErrors(Items.Any(i => i.HasPageRangeError));
-        Export.SetItems(Items.Count, Items.FirstOrDefault()?.Path, Items.Sum(i => i.FileSizeBytes));
+        Export.SetItems(Items.Count, Items.FirstOrDefault()?.Path);
 
         // Cập nhật cờ đầu/cuối để menu Lên/Xuống của từng item bật/tắt đúng.
         for (int i = 0; i < Items.Count; i++)
@@ -325,7 +322,7 @@ public sealed class MainViewModel : BindableBase
             item.SetFirstPage(nextPage);
             nextPage += item.PageCount;
         }
-        OnPropertyChanged(nameof(PageCountText));
+        Export.SetPageCount(nextPage - 1);
     }
 
     private void ShowStatus(InfoBarSeverity severity, string title, string message)

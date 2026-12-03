@@ -2,6 +2,9 @@
 <!--
     ContentDialog: hộp thoại modal của WinUI, phủ lên cửa sổ và chặn thao tác bên dưới tới khi đóng.
     Tách thành class riêng (có XAML) vì nội dung khá nhiều, thay vì tạo bằng code như dialog "Xoá tất cả".
+
+    Bố cục (design/DESIGN_SPEC.md mục 3.9): trái là các bước + lưu ý Wi-Fi, phải là mã QR.
+    Nút: "Dừng nhận" (Secondary, tắt server rồi đóng) và "Đóng" (nút mặc định, server vẫn chạy).
 -->
 <ContentDialog
     x:Class="ImageMerger.Views.PhoneReceiveDialog"
@@ -11,52 +14,125 @@
     Title="Nhận ảnh từ điện thoại"
     CloseButtonText="Đóng"
     DefaultButton="Close"
+    SecondaryButtonCommand="{x:Bind ViewModel.StopCommand}"
+    SecondaryButtonText="Dừng nhận"
     Style="{StaticResource DefaultContentDialogStyle}">
 
-    <StackPanel Width="360" Spacing="12">
-        <TextBlock TextWrapping="Wrap">
-            Mở <Bold>Camera</Bold> trên iPhone, hướng vào mã bên dưới rồi bấm vào đường link hiện ra.
-            Điện thoại và máy tính phải dùng <Bold>cùng một mạng Wi-Fi</Bold>.
-        </TextBlock>
+    <!--  ContentDialog mặc định rộng tối đa 548 px; ghi đè resource này để chứa được hai cột  -->
+    <ContentDialog.Resources>
+        <x:Double x:Key="ContentDialogMaxWidth">700</x:Double>
+    </ContentDialog.Resources>
 
-        <!--  Run: một đoạn chữ trong TextBlock, cho phép in đậm riêng tên mạng  -->
-        <TextBlock TextWrapping="Wrap" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.HasNetworkName), Mode=OneWay}">
-            <Run Text="Máy tính đang dùng mạng:" />
-            <Run FontWeight="SemiBold" Text="{x:Bind ViewModel.NetworkName, Mode=OneWay}" />
-        </TextBlock>
+    <StackPanel Width="612" Spacing="16">
+        <Grid ColumnSpacing="24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="232" />
+            </Grid.ColumnDefinitions>
 
-        <!--  Khung giữ chỗ cố định để dialog không nhảy kích thước khi mã QR hiện ra  -->
-        <Grid
-            Width="240"
-            Height="240"
-            HorizontalAlignment="Center"
-            Background="White"
-            CornerRadius="8">
-            <ProgressRing IsActive="{x:Bind ViewModel.IsStarting, Mode=OneWay}" />
-            <Image Source="{x:Bind ViewModel.QrCode, Mode=OneWay}" />
+            <StackPanel Spacing="14">
+                <!--  Các bước đánh số. Run/Bold: in đậm một phần chữ trong cùng một TextBlock.  -->
+                <Grid ColumnSpacing="8" RowSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="1." />
+                    <TextBlock Grid.Column="1" Style="{StaticResource McoBodyTextStyle}">
+                        Mở <Bold>Camera</Bold> trên iPhone, quét mã bên cạnh.
+                    </TextBlock>
+                    <TextBlock
+                        Grid.Row="1"
+                        Style="{StaticResource McoBodyStrongTextStyle}"
+                        Text="2." />
+                    <TextBlock
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        Style="{StaticResource McoBodyTextStyle}">
+                        Bấm vào đường link hiện ra, chọn ảnh giấy tờ rồi bấm <Bold>Gửi</Bold>.
+                    </TextBlock>
+                    <TextBlock
+                        Grid.Row="2"
+                        Style="{StaticResource McoBodyStrongTextStyle}"
+                        Text="3." />
+                    <TextBlock
+                        Grid.Row="2"
+                        Grid.Column="1"
+                        Style="{StaticResource McoBodyTextStyle}"
+                        Text="Ảnh sẽ tự vào cuối danh sách trên máy tính." />
+                </Grid>
+
+                <!--  Lưu ý Wi-Fi: lỗi hay gặp nhất, nên đặt trong khung màu cho dễ thấy  -->
+                <Grid
+                    Padding="12"
+                    Background="{ThemeResource McoWarningSoftBrush}"
+                    ColumnSpacing="12"
+                    CornerRadius="6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon
+                        VerticalAlignment="Top"
+                        FontSize="20"
+                        Foreground="{ThemeResource McoWarningBrush}"
+                        Glyph="&#xE701;" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="Điện thoại và máy tính phải dùng cùng một mạng Wi-Fi" />
+                        <!--  Run: một đoạn chữ trong TextBlock, cho phép in đậm riêng tên mạng  -->
+                        <TextBlock
+                            Foreground="{ThemeResource McoTextSecondaryBrush}"
+                            Style="{StaticResource McoBodyTextStyle}"
+                            Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.HasNetworkName), Mode=OneWay}">
+                            <Run Text="Máy tính đang dùng mạng:" />
+                            <Run
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource McoTextPrimaryBrush}"
+                                Text="{x:Bind ViewModel.NetworkName, Mode=OneWay}" />
+                        </TextBlock>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Spacing="10">
+                <!--  Nền QR luôn trắng (cả ở giao diện tối) để camera quét được. Khung cố định để dialog không nhảy kích thước.  -->
+                <Grid
+                    Width="232"
+                    Height="232"
+                    Background="White"
+                    BorderBrush="{ThemeResource McoStrokeBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource McoCardCornerRadius}">
+                    <ProgressRing IsActive="{x:Bind ViewModel.IsStarting, Mode=OneWay}" />
+                    <Image
+                        Width="204"
+                        Height="204"
+                        Source="{x:Bind ViewModel.QrCode, Mode=OneWay}" />
+                </Grid>
+
+                <!--  IsTextSelectionEnabled: cho phép bôi đen và copy địa chỉ  -->
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    IsTextSelectionEnabled="True"
+                    Style="{StaticResource McoCaptionTextStyle}"
+                    Text="{x:Bind ViewModel.Url, Mode=OneWay}"
+                    TextAlignment="Center" />
+            </StackPanel>
         </Grid>
-
-        <!--  IsTextSelectionEnabled: cho phép bôi đen và copy địa chỉ  -->
-        <TextBlock
-            HorizontalAlignment="Center"
-            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-            IsTextSelectionEnabled="True"
-            Style="{StaticResource CaptionTextBlockStyle}"
-            Text="{x:Bind ViewModel.Url, Mode=OneWay}"
-            TextWrapping="Wrap" />
-
-        <TextBlock
-            HorizontalAlignment="Center"
-            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-            Text="Cửa sổ này tự đóng khi nhận được ảnh đầu tiên."
-            TextAlignment="Center"
-            TextWrapping="Wrap"
-            Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.IsRunning), Mode=OneWay}" />
 
         <InfoBar
             IsClosable="False"
             IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
             Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
             Severity="Error" />
+
+        <TextBlock Style="{StaticResource McoCaptionTextStyle}" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.IsRunning), Mode=OneWay}">
+            Cửa sổ này tự đóng khi nhận được ảnh đầu tiên. Đóng cửa sổ thì máy vẫn tiếp tục nhận ảnh.
+        </TextBlock>
     </StackPanel>
 </ContentDialog>

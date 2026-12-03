@@ -77,6 +77,88 @@
         <Setter Property="BorderThickness" Value="1" />
     </Style>
 
+    <!--
+        Chip chọn-một ("2 MB", "Cân bằng"...): RadioButton nhưng trông như nút.
+        ControlTemplate: thay toàn bộ phần vẽ của control (vòng tròn radio mặc định không còn),
+        còn hành vi (chọn-một theo GroupName, bàn phím, IsChecked) vẫn của RadioButton.
+        Lớp "HoverOverlay" riêng cho hover, để hover không đè mất màu nền của trạng thái đã chọn.
+    -->
+    <Style x:Key="McoChipRadioButtonStyle" TargetType="RadioButton">
+        <Setter Property="MinHeight" Value="{StaticResource McoControlHeight}" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Background" Value="{ThemeResource McoControlBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource McoControlStrokeBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{ThemeResource McoTextPrimaryBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource McoControlCornerRadius}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid
+                        x:Name="RootGrid"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverOverlay.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverOverlay.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource McoTextDisabledBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CheckStates">
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Target="RootGrid.Background" Value="{ThemeResource McoAccentSoftBrush}" />
+                                        <Setter Target="RootGrid.BorderBrush" Value="{ThemeResource McoAccentBrush}" />
+                                        <Setter Target="RootGrid.BorderThickness" Value="2" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource McoAccentTextBrush}" />
+                                        <Setter Target="ContentPresenter.FontWeight" Value="SemiBold" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Unchecked" />
+                                <VisualState x:Name="Indeterminate" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Border
+                            x:Name="HoverOverlay"
+                            Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                            Opacity="0" />
+                        <ContentPresenter
+                            x:Name="ContentPresenter"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            FontSize="{TemplateBinding FontSize}"
+                            Foreground="{TemplateBinding Foreground}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!--  Icon trong nút lệnh: 20 px, kiểu outline (Segoe Fluent Icons)  -->
     <Style x:Key="McoCommandIconStyle" TargetType="FontIcon">
         <Setter Property="FontSize" Value="18" />

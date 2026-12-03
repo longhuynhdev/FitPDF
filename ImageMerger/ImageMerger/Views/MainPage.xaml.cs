@@ -42,7 +42,8 @@ public sealed partial class MainPage : Page
     /// </summary>
     private void OnFilesDragOver(object sender, DragEventArgs e)
     {
-        if (!e.DataView.Contains(StandardDataFormats.StorageItems)) return;
+        // Đang xuất thì danh sách bị khoá: không nhận thêm file (con trỏ hiện dấu cấm).
+        if (!e.DataView.Contains(StandardDataFormats.StorageItems) || ViewModel.Export.IsExporting) return;
 
         e.AcceptedOperation = DataPackageOperation.Copy;
         e.DragUIOverride.Caption = "Thêm ảnh";
@@ -55,7 +56,7 @@ public sealed partial class MainPage : Page
     /// </summary>
     private async void OnFilesDrop(object sender, DragEventArgs e)
     {
-        if (!e.DataView.Contains(StandardDataFormats.StorageItems)) return;
+        if (!e.DataView.Contains(StandardDataFormats.StorageItems) || ViewModel.Export.IsExporting) return;
 
         // Deferral: báo cho hệ thống chờ ta đọc xong dữ liệu (vì có await) rồi mới kết thúc thao tác thả.
         var deferral = e.GetDeferral();
@@ -101,4 +102,12 @@ public sealed partial class MainPage : Page
         var dialog = new PhoneReceiveDialog(ViewModel.PhoneReceive) { XamlRoot = XamlRoot };
         await dialog.ShowAsync();
     }
+
+    /// <summary>
+    /// Gạch chân xanh của ô tên file dày lên khi đang gõ, để phân biệt "đang sửa" với lúc bình thường.
+    /// Việc thuần hiển thị nên làm ở code-behind.
+    /// </summary>
+    private void OnFileNameGotFocus(object sender, RoutedEventArgs e) => FileNameUnderline.Height = 3;
+
+    private void OnFileNameLostFocus(object sender, RoutedEventArgs e) => FileNameUnderline.Height = 2;
 }

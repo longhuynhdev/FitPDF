@@ -14,4 +14,7 @@ public static class XamlFunctions
     /// <summary>Ngược với <see cref="ToVisibility"/>: ẩn khi <paramref name="isHidden"/> là true (x:Bind không có toán tử "!").</summary>
     public static Visibility ToVisibilityInverse(bool isHidden) =>
         isHidden ? Visibility.Collapsed : Visibility.Visible;
+
+    /// <summary>Làm mờ (Opacity 0,55) khi <paramref name="isDimmed"/>, ví dụ danh sách bị khoá trong lúc xuất.</summary>
+    public static double DimIf(bool isDimmed) => isDimmed ? 0.55 : 1.0;
 }
