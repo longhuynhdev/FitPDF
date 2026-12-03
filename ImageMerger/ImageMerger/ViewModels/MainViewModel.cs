@@ -136,7 +136,9 @@ public sealed class MainViewModel : BindableBase
     /// Thêm file vào cuối danh sách. Dùng chung cho File Picker và kéo thả từ Explorer.
     /// File không hỗ trợ bị bỏ qua và được báo trong InfoBar.
     /// </summary>
-    public void AddFiles(IReadOnlyList<string> paths)
+    /// <param name="paths">Đường dẫn các file cần thêm.</param>
+    /// <param name="isFromPhone">File nhận từ điện thoại (dòng mô tả ghi "Ảnh từ điện thoại").</param>
+    public void AddFiles(IReadOnlyList<string> paths, bool isFromPhone = false)
     {
         var unsupported = paths.Where(p => !SupportedFormats.IsSupportedInput(p)).ToList();
         if (unsupported.Count > 0)
@@ -151,7 +153,7 @@ public sealed class MainViewModel : BindableBase
         var newItems = paths
             .Where(SupportedFormats.IsSupportedInput)
             .OrderBy(Path.GetFileName, NaturalStringComparer.Instance)
-            .Select(path => new ImageItemViewModel(path, MoveItem, RemoveItem, OnItemPagesChanged))
+            .Select(path => new ImageItemViewModel(path, MoveItem, RemoveItem, OnItemPagesChanged, isFromPhone))
             .ToList();
 
         // Thêm ngay vào danh sách để người dùng thấy, thumbnail sẽ hiện dần.
@@ -172,7 +174,7 @@ public sealed class MainViewModel : BindableBase
     /// </summary>
     private void AddFileFromPhone(string path)
     {
-        AddFiles((string[])[path]);
+        AddFiles((string[])[path], isFromPhone: true);
         if (!SupportedFormats.IsSupportedInput(path)) return;
 
         bool isCounting = IsStatusOpen && _phoneImageCount + _phonePdfCount > 0;

@@ -12,6 +12,7 @@ namespace ImageMerger.ViewModels;
 public sealed class ImageItemViewModel : BindableBase
 {
     private readonly long _fileSizeBytes;
+    private readonly string _kindText; // "Ảnh", "Ảnh từ điện thoại" hoặc "PDF", đầu dòng mô tả
     private int _pageCount = 1;
     private string _pageNumberText = "";
     private int _pdfPageCount; // 0 = chưa đọc xong file PDF (hoặc không phải PDF)
@@ -33,20 +34,23 @@ public sealed class ImageItemViewModel : BindableBase
     /// <param name="pagesChangedCallback">
     /// Gọi về MainViewModel khi số trang hoặc ô chọn trang của file PDF đổi, để đánh số lại và bật/tắt nút Xuất.
     /// </param>
+    /// <param name="isFromPhone">File vừa nhận từ điện thoại (chỉ để ghi rõ trong dòng mô tả).</param>
     public ImageItemViewModel(
         string path,
         Action<ImageItemViewModel, MoveTarget> moveCallback,
         Action<ImageItemViewModel> removeCallback,
-        Action<ImageItemViewModel> pagesChangedCallback)
+        Action<ImageItemViewModel> pagesChangedCallback,
+        bool isFromPhone = false)
     {
         Path = path;
         DisplayName = System.IO.Path.GetFileName(path);
         IsPdf = SupportedFormats.IsPdf(path);
+        _kindText = IsPdf ? "PDF" : isFromPhone ? "Ảnh từ điện thoại" : "Ảnh";
 
         var fileInfo = new FileInfo(path);
         _fileSizeBytes = fileInfo.Length;
         LastWriteTime = fileInfo.LastWriteTime;
-        _sizeText = FileSizeFormatter.Format(_fileSizeBytes);
+        _sizeText = $"{_kindText} · {FileSizeFormatter.Format(_fileSizeBytes)}";
 
         _moveCallback = moveCallback;
         _removeCallback = removeCallback;
@@ -201,7 +205,7 @@ public sealed class ImageItemViewModel : BindableBase
     // Mỗi property có field riêng; setter gọi SetProperty để raise PropertyChanged,
     // nhờ đó x:Bind Mode=OneWay tự cập nhật UI.
 
-    /// <summary>Ví dụ "4032×3024 · 3.1 MB". Trước khi đọc xong ảnh chỉ có dung lượng.</summary>
+    /// <summary>Dòng mô tả dưới tên file, ví dụ "Ảnh · 2,4 MB" hoặc "PDF 4 trang · 1,8 MB".</summary>
     public string SizeText
     {
         get => _sizeText;
@@ -239,7 +243,7 @@ public sealed class ImageItemViewModel : BindableBase
                 _pdfPageCount = pdf.PageCount;
                 OnPropertyChanged(nameof(IsPageRangeEnabled));
                 ApplyPageRange(); // cập nhật PageCount và báo MainViewModel đánh số lại
-                SizeText = $"PDF · {pdf.PageCount} trang · {FileSizeFormatter.Format(_fileSizeBytes)}";
+                SizeText = $"{_kindText} {pdf.PageCount} trang · {FileSizeFormatter.Format(_fileSizeBytes)}";
                 Thumbnail = await BitmapFactory.CreateAsync(pdf.EncodedPng);
                 return;
             }
@@ -249,7 +253,6 @@ public sealed class ImageItemViewModel : BindableBase
                 cancellationToken);
 
             Source = new ImageSourceInfo(Path, null, result.PixelWidth, result.PixelHeight);
-            SizeText = $"{result.PixelWidth}×{result.PixelHeight} · {FileSizeFormatter.Format(_fileSizeBytes)}";
             Thumbnail = await BitmapFactory.CreateAsync(result.EncodedPng);
         }
         catch (OperationCanceledException)

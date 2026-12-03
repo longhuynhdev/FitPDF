@@ -6,19 +6,24 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="using:ImageMerger"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    Title="ImageMerger"
+    Title="Minh Chứng Ơi"
     mc:Ignorable="d">
     <Window.SystemBackdrop>
         <MicaBackdrop />
     </Window.SystemBackdrop>
 
-    <Grid>
+    <!--  Nền cửa sổ theo token (be ấm ở Light, xám đậm ở Dark), title bar đậm hơn một chút  -->
+    <Grid Background="{ThemeResource McoAppBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <TitleBar x:Name="AppTitleBar" Title="ImageMerger">
+        <TitleBar
+            x:Name="AppTitleBar"
+            Height="{StaticResource McoTitleBarHeight}"
+            Background="{ThemeResource McoTitleBarBrush}"
+            Title="Minh Chứng Ơi">
             <TitleBar.IconSource>
                 <ImageIconSource ImageSource="Assets/AppIcon.ico" />
             </TitleBar.IconSource>

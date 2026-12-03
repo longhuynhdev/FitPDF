@@ -19,8 +19,10 @@ namespace ImageMerger;
 /// </summary>
 public sealed partial class MainWindow : Window
 {
-    private const int DefaultWidthDip = 900;
-    private const int DefaultHeightDip = 720;
+    private const int DefaultWidthDip = 1280;
+    private const int DefaultHeightDip = 800;
+    private const int MinWidthDip = 900;
+    private const int MinHeightDip = 600;
 
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(IntPtr hWnd);
@@ -74,5 +76,13 @@ public sealed partial class MainWindow : Window
         int y = workArea.Y + (workArea.Height - height) / 2;
 
         AppWindow.MoveAndResize(new RectInt32(x, y, width, height));
+
+        // OverlappedPresenter: kiểu cửa sổ thường (có viền, thu nhỏ/phóng to được).
+        // PreferredMinimum*: Windows không cho kéo cửa sổ nhỏ hơn mức này. Cũng tính bằng pixel vật lý.
+        if (AppWindow.Presenter is OverlappedPresenter presenter)
+        {
+            presenter.PreferredMinimumWidth = (int)(MinWidthDip * scale);
+            presenter.PreferredMinimumHeight = (int)(MinHeightDip * scale);
+        }
     }
 }
