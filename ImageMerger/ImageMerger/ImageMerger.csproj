@@ -57,7 +57,6 @@
     <PackageReference Include="QRCoder" Version="1.9.0" />
   </ItemGroup>
 
-  <!-- Magick.NET và PdfPig đến từ ImageMerger.Core (package đi theo project reference). -->
   <ItemGroup>
     <ProjectReference Include="..\ImageMerger.Core\ImageMerger.Core.csproj" />
   </ItemGroup>

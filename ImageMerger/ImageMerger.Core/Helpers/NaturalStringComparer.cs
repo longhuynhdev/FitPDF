@@ -1,8 +1,7 @@
 namespace ImageMerger.Helpers;
 
 /// <summary>
-/// So sánh chuỗi kiểu "natural sort": các đoạn số được so theo giá trị,
-/// nên "img2" đứng trước "img10". Phần chữ so sánh không phân biệt hoa thường.
+/// Case-insensitive natural sort comparer (e.g., "img2" before "img10").
 /// </summary>
 public sealed class NaturalStringComparer : IComparer<string?>
 {
@@ -31,15 +30,11 @@ public sealed class NaturalStringComparer : IComparer<string?>
             }
         }
 
-        // Chuỗi nào hết trước thì đứng trước ("a" < "a1").
         int lengthResult = (x.Length - i).CompareTo(y.Length - j);
         return lengthResult != 0 ? lengthResult : string.CompareOrdinal(x, y);
     }
 
-    /// <summary>
-    /// So sánh hai đoạn số liên tiếp bắt đầu tại <paramref name="i"/> và <paramref name="j"/>.
-    /// So theo độ dài sau khi bỏ số 0 ở đầu, rồi so từng chữ số, nên không bao giờ bị tràn số.
-    /// </summary>
+    // Compare trimmed length then digits to avoid integer overflow on arbitrarily long numbers.
     private static int CompareNumberRun(string x, ref int i, string y, ref int j)
     {
         int startX = i, startY = j;
@@ -53,7 +48,7 @@ public sealed class NaturalStringComparer : IComparer<string?>
         int digits = numX.SequenceCompareTo(numY);
         if (digits != 0) return digits;
 
-        // Cùng giá trị: "01" và "1" → chuỗi ít số 0 ở đầu đứng trước.
+        // Equal numeric value: fewer leading zeros comes first ("1" < "01").
         return (i - startX).CompareTo(j - startY);
     }
 }

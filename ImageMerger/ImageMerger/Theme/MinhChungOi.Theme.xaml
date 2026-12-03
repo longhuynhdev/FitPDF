@@ -1,204 +1,55 @@
-<!--
-  Minh Chứng Ơi — Direction 1 "Bìa hồ sơ" (paper folder)
-  Merge into App.xaml:
-    <Application.Resources>
-      <ResourceDictionary>
-        <ResourceDictionary.MergedDictionaries>
-          <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
-          <ResourceDictionary Source="ms-appx:///Theme/MinhChungOi.Theme.xaml" />
-        </ResourceDictionary.MergedDictionaries>
-      </ResourceDictionary>
-    </Application.Resources>
-
-  Green rule: accent = success on purpose. Green only ever means "safe, go ahead".
-  The Fluent brush overrides at the bottom of each theme recolour standard controls
-  (AccentButtonStyle, ProgressBar, Slider, RadioButton...). Verify every key in a
-  real build; WinUI sometimes reads a different brush for a given control state.
--->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+  <!--
+    Prefer built-in Fluent tokens (Light/Dark/HighContrast). Only define app-specific surfaces
+    and the custom green accent ramp here.
+  -->
+
   <ResourceDictionary.ThemeDictionaries>
-
-    <!-- ============ LIGHT ============ -->
     <ResourceDictionary x:Key="Light">
-      <Color x:Key="McoAppBackgroundColor">#F3F1EC</Color>      <!-- window tint over Mica -->
-      <Color x:Key="McoTitleBarColor">#ECE9E2</Color>
-      <Color x:Key="McoSurfaceColor">#FFFEFB</Color>            <!-- cards, right panel, dialog -->
-      <Color x:Key="McoSurfaceHoverColor">#F4F1EA</Color>
-      <Color x:Key="McoStrokeColor">#E0DCD3</Color>             <!-- card borders, dividers -->
-      <Color x:Key="McoStrokeStrongColor">#B9B3A6</Color>       <!-- dashed drop zones, input underline -->
-      <Color x:Key="McoControlColor">#FFFFFF</Color>
-      <Color x:Key="McoControlStrokeColor">#D3CEC3</Color>
-      <Color x:Key="McoTextPrimaryColor">#1C1F1D</Color>
-      <Color x:Key="McoTextSecondaryColor">#585D59</Color>
-      <Color x:Key="McoTextDisabledColor">#8C918C</Color>
-      <Color x:Key="McoDisabledFillColor">#E7E4DD</Color>
-      <Color x:Key="McoAccentColor">#23573E</Color>
-      <Color x:Key="McoAccentHoverColor">#1C4A34</Color>
-      <Color x:Key="McoAccentPressedColor">#163D2A</Color>
-      <Color x:Key="McoTextOnAccentColor">#FFFFFF</Color>
-      <Color x:Key="McoAccentTextColor">#23573E</Color>
-      <Color x:Key="McoAccentSoftColor">#E3EDE6</Color>         <!-- step pills, selected chip, meter tab, done card -->
-      <Color x:Key="McoSuccessColor">#23573E</Color>            <!-- = accent, on purpose -->
-      <Color x:Key="McoWarningColor">#8F5B00</Color>
-      <Color x:Key="McoWarningSoftColor">#FBF0DA</Color>
-      <Color x:Key="McoCriticalColor">#B3261E</Color>
-      <Color x:Key="McoCriticalSoftColor">#FBE9E7</Color>
-      <Color x:Key="McoInfoColor">#2B5C8A</Color>
-      <Color x:Key="McoInfoSoftColor">#E6EDF5</Color>
-      <Color x:Key="McoFocusRingColor">#1C1F1D</Color>
-      <Color x:Key="McoMeterTrackColor">#EAE6DD</Color>
-      <Color x:Key="McoMeterFillColor">#23573E</Color>
-      <Color x:Key="McoMeterOverColor">#B3261E</Color>
-      <Color x:Key="McoMeterTickColor">#8E897F</Color>
-      <Color x:Key="McoSmokeColor">#731C1F1D</Color>            <!-- dialog scrim 45% -->
-
-      <!-- Brushes (defined per theme so they switch with the theme) -->
-      <SolidColorBrush x:Key="McoAppBackgroundBrush" Color="{StaticResource McoAppBackgroundColor}" />
-      <SolidColorBrush x:Key="McoTitleBarBrush" Color="{StaticResource McoTitleBarColor}" />
-      <SolidColorBrush x:Key="McoSurfaceBrush" Color="{StaticResource McoSurfaceColor}" />
-      <SolidColorBrush x:Key="McoSurfaceHoverBrush" Color="{StaticResource McoSurfaceHoverColor}" />
-      <SolidColorBrush x:Key="McoStrokeBrush" Color="{StaticResource McoStrokeColor}" />
-      <SolidColorBrush x:Key="McoStrokeStrongBrush" Color="{StaticResource McoStrokeStrongColor}" />
-      <SolidColorBrush x:Key="McoControlBrush" Color="{StaticResource McoControlColor}" />
-      <SolidColorBrush x:Key="McoControlStrokeBrush" Color="{StaticResource McoControlStrokeColor}" />
-      <SolidColorBrush x:Key="McoTextPrimaryBrush" Color="{StaticResource McoTextPrimaryColor}" />
-      <SolidColorBrush x:Key="McoTextSecondaryBrush" Color="{StaticResource McoTextSecondaryColor}" />
-      <SolidColorBrush x:Key="McoTextDisabledBrush" Color="{StaticResource McoTextDisabledColor}" />
-      <SolidColorBrush x:Key="McoAccentBrush" Color="{StaticResource McoAccentColor}" />
-      <SolidColorBrush x:Key="McoAccentTextBrush" Color="{StaticResource McoAccentTextColor}" />
-      <SolidColorBrush x:Key="McoAccentSoftBrush" Color="{StaticResource McoAccentSoftColor}" />
-      <SolidColorBrush x:Key="McoSuccessBrush" Color="{StaticResource McoSuccessColor}" />
-      <SolidColorBrush x:Key="McoWarningBrush" Color="{StaticResource McoWarningColor}" />
-      <SolidColorBrush x:Key="McoWarningSoftBrush" Color="{StaticResource McoWarningSoftColor}" />
-      <SolidColorBrush x:Key="McoCriticalBrush" Color="{StaticResource McoCriticalColor}" />
-      <SolidColorBrush x:Key="McoCriticalSoftBrush" Color="{StaticResource McoCriticalSoftColor}" />
-      <SolidColorBrush x:Key="McoInfoBrush" Color="{StaticResource McoInfoColor}" />
-      <SolidColorBrush x:Key="McoInfoSoftBrush" Color="{StaticResource McoInfoSoftColor}" />
-      <SolidColorBrush x:Key="McoMeterTrackBrush" Color="{StaticResource McoMeterTrackColor}" />
-      <SolidColorBrush x:Key="McoMeterFillBrush" Color="{StaticResource McoMeterFillColor}" />
-      <SolidColorBrush x:Key="McoMeterOverBrush" Color="{StaticResource McoMeterOverColor}" />
-      <SolidColorBrush x:Key="McoMeterTickBrush" Color="{StaticResource McoMeterTickColor}" />
-      <SolidColorBrush x:Key="McoSmokeBrush" Color="{StaticResource McoSmokeColor}" />
-
-      <!-- Fluent overrides -->
-      <Color x:Key="SystemAccentColor">#23573E</Color>
-      <Color x:Key="SystemAccentColorDark1">#23573E</Color>
-      <Color x:Key="SystemAccentColorDark2">#1C4A34</Color>
-      <Color x:Key="SystemAccentColorDark3">#163D2A</Color>
-      <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#23573E" />
-      <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#1C4A34" />
-      <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#163D2A" />
-      <SolidColorBrush x:Key="AccentFillColorDisabledBrush" Color="#E7E4DD" />
-      <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FFFFFF" />
-      <SolidColorBrush x:Key="TextOnAccentFillColorDisabledBrush" Color="#8C918C" />
-      <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#23573E" />
-      <SolidColorBrush x:Key="FocusStrokeColorOuterBrush" Color="#1C1F1D" />
+      <SolidColorBrush x:Key="McoAppBackgroundBrush" Color="#EFEADF" />
+      <SolidColorBrush x:Key="McoSurfaceBrush" Color="#FAF7F0" />
+      <SolidColorBrush x:Key="McoAccentSoftBrush" Color="{ThemeResource SystemAccentColor}" Opacity="0.15" />
+      <SolidColorBrush x:Key="McoNeutralSoftBrush" Color="{ThemeResource TextFillColorPrimary}" Opacity="0.08" />
     </ResourceDictionary>
 
-    <!-- ============ DARK ============ -->
     <ResourceDictionary x:Key="Dark">
-      <Color x:Key="McoAppBackgroundColor">#1B1D1C</Color>
-      <Color x:Key="McoTitleBarColor">#161817</Color>
-      <Color x:Key="McoSurfaceColor">#242725</Color>
-      <Color x:Key="McoSurfaceHoverColor">#2E322F</Color>
-      <Color x:Key="McoStrokeColor">#3A3F3B</Color>
-      <Color x:Key="McoStrokeStrongColor">#5E6560</Color>
-      <Color x:Key="McoControlColor">#2B2E2C</Color>
-      <Color x:Key="McoControlStrokeColor">#474D48</Color>
-      <Color x:Key="McoTextPrimaryColor">#EDEEEA</Color>
-      <Color x:Key="McoTextSecondaryColor">#B4B9B3</Color>
-      <Color x:Key="McoTextDisabledColor">#7A807A</Color>
-      <Color x:Key="McoDisabledFillColor">#2E322F</Color>
-      <Color x:Key="McoAccentColor">#7FC29B</Color>
-      <Color x:Key="McoAccentHoverColor">#93CFAD</Color>
-      <Color x:Key="McoAccentPressedColor">#6AAE87</Color>
-      <Color x:Key="McoTextOnAccentColor">#0E2417</Color>
-      <Color x:Key="McoAccentTextColor">#8FD0AA</Color>
-      <Color x:Key="McoAccentSoftColor">#25392D</Color>
-      <Color x:Key="McoSuccessColor">#7FC29B</Color>
-      <Color x:Key="McoWarningColor">#F2B75B</Color>
-      <Color x:Key="McoWarningSoftColor">#3A301C</Color>
-      <Color x:Key="McoCriticalColor">#FF8A80</Color>
-      <Color x:Key="McoCriticalSoftColor">#3E2421</Color>
-      <Color x:Key="McoInfoColor">#8DB8E8</Color>
-      <Color x:Key="McoInfoSoftColor">#1F2A36</Color>
-      <Color x:Key="McoFocusRingColor">#FFFFFF</Color>
-      <Color x:Key="McoMeterTrackColor">#333734</Color>
-      <Color x:Key="McoMeterFillColor">#7FC29B</Color>
-      <Color x:Key="McoMeterOverColor">#FF8A80</Color>
-      <Color x:Key="McoMeterTickColor">#8E948E</Color>
-      <Color x:Key="McoSmokeColor">#99000000</Color>            <!-- dialog scrim 60% -->
-
-      <SolidColorBrush x:Key="McoAppBackgroundBrush" Color="{StaticResource McoAppBackgroundColor}" />
-      <SolidColorBrush x:Key="McoTitleBarBrush" Color="{StaticResource McoTitleBarColor}" />
-      <SolidColorBrush x:Key="McoSurfaceBrush" Color="{StaticResource McoSurfaceColor}" />
-      <SolidColorBrush x:Key="McoSurfaceHoverBrush" Color="{StaticResource McoSurfaceHoverColor}" />
-      <SolidColorBrush x:Key="McoStrokeBrush" Color="{StaticResource McoStrokeColor}" />
-      <SolidColorBrush x:Key="McoStrokeStrongBrush" Color="{StaticResource McoStrokeStrongColor}" />
-      <SolidColorBrush x:Key="McoControlBrush" Color="{StaticResource McoControlColor}" />
-      <SolidColorBrush x:Key="McoControlStrokeBrush" Color="{StaticResource McoControlStrokeColor}" />
-      <SolidColorBrush x:Key="McoTextPrimaryBrush" Color="{StaticResource McoTextPrimaryColor}" />
-      <SolidColorBrush x:Key="McoTextSecondaryBrush" Color="{StaticResource McoTextSecondaryColor}" />
-      <SolidColorBrush x:Key="McoTextDisabledBrush" Color="{StaticResource McoTextDisabledColor}" />
-      <SolidColorBrush x:Key="McoAccentBrush" Color="{StaticResource McoAccentColor}" />
-      <SolidColorBrush x:Key="McoAccentTextBrush" Color="{StaticResource McoAccentTextColor}" />
-      <SolidColorBrush x:Key="McoAccentSoftBrush" Color="{StaticResource McoAccentSoftColor}" />
-      <SolidColorBrush x:Key="McoSuccessBrush" Color="{StaticResource McoSuccessColor}" />
-      <SolidColorBrush x:Key="McoWarningBrush" Color="{StaticResource McoWarningColor}" />
-      <SolidColorBrush x:Key="McoWarningSoftBrush" Color="{StaticResource McoWarningSoftColor}" />
-      <SolidColorBrush x:Key="McoCriticalBrush" Color="{StaticResource McoCriticalColor}" />
-      <SolidColorBrush x:Key="McoCriticalSoftBrush" Color="{StaticResource McoCriticalSoftColor}" />
-      <SolidColorBrush x:Key="McoInfoBrush" Color="{StaticResource McoInfoColor}" />
-      <SolidColorBrush x:Key="McoInfoSoftBrush" Color="{StaticResource McoInfoSoftColor}" />
-      <SolidColorBrush x:Key="McoMeterTrackBrush" Color="{StaticResource McoMeterTrackColor}" />
-      <SolidColorBrush x:Key="McoMeterFillBrush" Color="{StaticResource McoMeterFillColor}" />
-      <SolidColorBrush x:Key="McoMeterOverBrush" Color="{StaticResource McoMeterOverColor}" />
-      <SolidColorBrush x:Key="McoMeterTickBrush" Color="{StaticResource McoMeterTickColor}" />
-      <SolidColorBrush x:Key="McoSmokeBrush" Color="{StaticResource McoSmokeColor}" />
-
-      <Color x:Key="SystemAccentColor">#7FC29B</Color>
-      <Color x:Key="SystemAccentColorLight1">#6AAE87</Color>
-      <Color x:Key="SystemAccentColorLight2">#7FC29B</Color>
-      <Color x:Key="SystemAccentColorLight3">#93CFAD</Color>
-      <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#7FC29B" />
-      <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#93CFAD" />
-      <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#6AAE87" />
-      <SolidColorBrush x:Key="AccentFillColorDisabledBrush" Color="#2E322F" />
-      <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#0E2417" />
-      <SolidColorBrush x:Key="TextOnAccentFillColorDisabledBrush" Color="#7A807A" />
-      <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#8FD0AA" />
-      <SolidColorBrush x:Key="FocusStrokeColorOuterBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="McoAppBackgroundBrush" Color="#1B1D1C" />
+      <SolidColorBrush x:Key="McoSurfaceBrush" Color="#242725" />
+      <SolidColorBrush x:Key="McoAccentSoftBrush" Color="{ThemeResource SystemAccentColor}" Opacity="0.15" />
+      <SolidColorBrush x:Key="McoNeutralSoftBrush" Color="{ThemeResource TextFillColorPrimary}" Opacity="0.08" />
     </ResourceDictionary>
 
-    <!-- High contrast: leave to the system. Do not hard-code colours here. -->
-    <ResourceDictionary x:Key="HighContrast" />
+    <!-- High contrast uses system colors with no opacity -->
+    <ResourceDictionary x:Key="HighContrast">
+      <SolidColorBrush x:Key="McoAppBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="McoSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="McoAccentSoftBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="McoNeutralSoftBrush" Color="{ThemeResource SystemColorWindowColor}" />
+    </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 
-  <!-- Spacing scale -->
-  <x:Double x:Key="McoSpace4">4</x:Double>
-  <x:Double x:Key="McoSpace8">8</x:Double>
-  <x:Double x:Key="McoSpace12">12</x:Double>
-  <x:Double x:Key="McoSpace16">16</x:Double>
-  <x:Double x:Key="McoSpace24">24</x:Double>
-  <x:Double x:Key="McoSpace32">32</x:Double>
-  <x:Double x:Key="McoSpace48">48</x:Double>
+  <!-- Accent ramp: must be merged inside XamlControlsResources (see App.xaml) for Fluent brushes to pick it up. -->
+  <Color x:Key="SystemAccentColor">#3F8A63</Color>
+  <Color x:Key="SystemAccentColorLight1">#6AAE87</Color>
+  <Color x:Key="SystemAccentColorLight2">#7FC29B</Color>
+  <Color x:Key="SystemAccentColorLight3">#93CFAD</Color>
+  <Color x:Key="SystemAccentColorDark1">#23573E</Color>
+  <Color x:Key="SystemAccentColorDark2">#1C4A34</Color>
+  <Color x:Key="SystemAccentColorDark3">#163D2A</Color>
 
   <!-- Sizes -->
-  <x:Double x:Key="McoControlHeight">40</x:Double>          <!-- every clickable control -->
-  <x:Double x:Key="McoPrimaryButtonHeight">48</x:Double>    <!-- Xuất PDF, Mở file -->
+  <x:Double x:Key="McoControlHeight">40</x:Double>
+  <x:Double x:Key="McoPrimaryButtonHeight">48</x:Double>
   <x:Double x:Key="McoPageRowHeight">68</x:Double>
   <x:Double x:Key="McoExportPanelWidth">400</x:Double>
   <x:Double x:Key="McoTitleBarHeight">40</x:Double>
 
-  <!-- Corner radius (Fluent keys overridden too) -->
-  <CornerRadius x:Key="ControlCornerRadius">4</CornerRadius>
-  <CornerRadius x:Key="OverlayCornerRadius">8</CornerRadius>
+  <!-- Corner radius -->
   <CornerRadius x:Key="McoControlCornerRadius">4</CornerRadius>
   <CornerRadius x:Key="McoCardCornerRadius">8</CornerRadius>
-  <CornerRadius x:Key="McoDialogCornerRadius">8</CornerRadius>
   <CornerRadius x:Key="McoPillCornerRadius">14</CornerRadius>
   <CornerRadius x:Key="McoMeterTabCornerRadius">6,6,0,0</CornerRadius>
   <CornerRadius x:Key="McoMeterCardCornerRadius">0,8,8,8</CornerRadius>
@@ -209,7 +60,7 @@
 
   <Style x:Key="McoBaseTextStyle" TargetType="TextBlock">
     <Setter Property="FontFamily" Value="{StaticResource McoFontFamily}" />
-    <Setter Property="Foreground" Value="{ThemeResource McoTextPrimaryBrush}" />
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
     <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
     <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
@@ -231,7 +82,7 @@
   </Style>
   <Style x:Key="McoCaptionTextStyle" TargetType="TextBlock" BasedOn="{StaticResource McoBaseTextStyle}">
     <Setter Property="FontSize" Value="13" /><Setter Property="LineHeight" Value="18" />
-    <Setter Property="Foreground" Value="{ThemeResource McoTextSecondaryBrush}" />
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
   </Style>
 
   <!-- Global control text size: body is 15 px, not Fluent's default 14 -->

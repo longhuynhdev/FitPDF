@@ -5,17 +5,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:ImageMerger">
     <Application.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
-                <!--
-                    Theme "Bìa hồ sơ" (chép từ design/Theme): màu Light/Dark, cỡ chữ, khoảng cách.
-                    Phải đứng SAU XamlControlsResources để ghi đè được các key của Fluent (màu accent, bo góc...).
-                -->
+        <!-- Merged inside XamlControlsResources so Fluent brushes inherit the overridden SystemAccentColor ramp. -->
+        <XamlControlsResources>
+            <XamlControlsResources.MergedDictionaries>
                 <ResourceDictionary Source="ms-appx:///Theme/MinhChungOi.Theme.xaml" />
                 <ResourceDictionary Source="ms-appx:///Theme/MinhChungOi.Styles.xaml" />
-            </ResourceDictionary.MergedDictionaries>
-            <!-- Other app resources here -->
-        </ResourceDictionary>
+            </XamlControlsResources.MergedDictionaries>
+        </XamlControlsResources>
     </Application.Resources>
 </Application>

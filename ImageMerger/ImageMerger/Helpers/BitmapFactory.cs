@@ -3,14 +3,9 @@ using Windows.Storage.Streams;
 
 namespace ImageMerger.Helpers;
 
-/// <summary>Tạo ảnh hiển thị được trong WinUI từ dữ liệu PNG/JPEG đã encode.</summary>
 public static class BitmapFactory
 {
-    /// <summary>
-    /// <see cref="BitmapImage"/> là ImageSource của WinUI, đọc được PNG/JPEG từ một stream.
-    /// <c>SetSourceAsync</c> cần <see cref="IRandomAccessStream"/> của WinRT nên ta chép byte[] vào
-    /// <see cref="InMemoryRandomAccessStream"/>. Phải gọi trên UI thread.
-    /// </summary>
+    /// <summary>Creates a <see cref="BitmapImage"/> from encoded PNG/JPEG bytes. Must be called on the UI thread.</summary>
     public static async Task<BitmapImage> CreateAsync(byte[] encodedImage)
     {
         using var stream = new InMemoryRandomAccessStream();
@@ -18,7 +13,7 @@ public static class BitmapFactory
         {
             writer.WriteBytes(encodedImage);
             await writer.StoreAsync();
-            writer.DetachStream(); // để dispose writer mà không đóng stream
+            writer.DetachStream(); // keep stream open after writer disposal
         }
         stream.Seek(0);
 

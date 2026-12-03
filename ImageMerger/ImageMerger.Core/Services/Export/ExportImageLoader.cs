@@ -3,13 +3,9 @@ using ImageMerger.Models;
 
 namespace ImageMerger.Services.Export;
 
-/// <summary>Đọc ảnh gốc cho các exporter. Người gọi chịu trách nhiệm Dispose ảnh trả về.</summary>
 internal static class ExportImageLoader
 {
-    /// <summary>
-    /// Đọc ảnh, xoay theo EXIF, rồi thu nhỏ nếu rộng hơn <paramref name="maxWidth"/> (không bao giờ phóng to).
-    /// Lỗi đọc file được đổi thành message có tên file để người dùng biết ảnh nào hỏng.
-    /// </summary>
+    /// <summary>Loads, auto-orients, and downscales an image if wider than <paramref name="maxWidth"/>. Caller owns disposal.</summary>
     public static MagickImage Load(ImageSourceInfo source, int? maxWidth)
     {
         MagickImage? image = null;
@@ -20,8 +16,7 @@ internal static class ExportImageLoader
 
             if (maxWidth is int limit && image.Width > limit)
             {
-                // Chỉ cho chiều rộng, chiều cao 0 = tự tính theo tỉ lệ.
-                image.Resize((uint)limit, 0);
+                image.Resize((uint)limit, 0); // 0 height preserves aspect ratio
             }
             return image;
         }
@@ -32,25 +27,22 @@ internal static class ExportImageLoader
         }
     }
 
-    /// <summary>
-    /// Chuẩn hoá ảnh trước khi nén JPEG. Dùng chung cho PdfExporter và bộ ước tính dung lượng,
-    /// để bản mẫu ước tính được xử lý giống hệt ảnh thật khi xuất.
-    /// </summary>
+    /// <summary>Normalizes an image for JPEG encoding (shared with size estimation for identical output).</summary>
     public static void PrepareForJpeg(MagickImage image)
     {
-        // JPEG không có kênh trong suốt: phủ nền trắng thay vì để vùng trong suốt thành đen.
+        // Flatten transparency onto white instead of black.
         if (image.HasAlpha)
         {
             image.BackgroundColor = MagickColors.White;
             image.Alpha(AlphaAction.Remove);
         }
 
-        // PDF ở đây chỉ khai báo RGB hoặc Gray, nên đưa ảnh CMYK... về sRGB.
+        // Convert CMYK/other color spaces to sRGB for PDF compatibility.
         if (image.ColorSpace is not ColorSpace.sRGB and not ColorSpace.Gray)
         {
             image.ColorSpace = ColorSpace.sRGB;
         }
 
-        image.Strip(); // bỏ EXIF/metadata: ảnh đã được xoay đúng, không cần nữa
+        image.Strip(); // drop EXIF/metadata after AutoOrient
     }
 }

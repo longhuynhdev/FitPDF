@@ -9,15 +9,9 @@ using Microsoft.UI.Xaml.Controls;
 namespace ImageMerger.ViewModels;
 
 /// <summary>
-/// Panel xuất PDF bên phải (design/DESIGN_SPEC.md, "Bước 2" và "Bước 3"): giới hạn dung lượng, đồng hồ dung lượng,
-/// tuỳ chỉnh nâng cao, tên file, nút Xuất, tiến độ và kết quả.
-/// Sống cùng MainViewModel (property <c>Export</c>) nên lựa chọn được giữ suốt phiên làm việc.
-///
-/// Hai chế độ (BUILD_PLAN.md Phase T):
-/// - **Tự động** (mặc định): người dùng chỉ chọn giới hạn, <see cref="TargetSizeSolver"/> chọn bậc nén nét nhất mà vẫn vừa.
-/// - **Tự chỉnh**: người dùng chọn preset/slider trong "Tuỳ chỉnh nâng cao". App chỉ cảnh báo khi vượt giới hạn.
-///
-/// Mọi chữ hiển thị (câu trạng thái, chữ trên đồng hồ) được tính ở đây, View chỉ việc bind.
+/// Manages PDF export settings, size estimation, and export execution.
+/// Supports Auto mode (solver picks the sharpest compression step within the limit)
+/// and Manual mode (explicit preset/quality/max-width with over-limit warnings).
 /// </summary>
 public sealed class ExportViewModel : BindableBase
 {
@@ -26,12 +20,11 @@ public sealed class ExportViewModel : BindableBase
 
     public const string FileExtension = ".pdf";
 
-    /// <summary>Các chip giới hạn có sẵn (MB). Chip cuối "Khác…" cho phép nhập số tuỳ ý (kể cả dưới 5 MB).</summary>
     private static readonly double[] LimitPresetsMb = [5, 10, 15, 20];
     private const int DefaultLimitIndex = 3; // 20 MB
     private const int CustomLimitIndex = 4;
 
-    /// <summary>Số lần tự xuất lại ở bậc nhẹ hơn khi file thật vẫn vượt giới hạn.</summary>
+    // Max retries using lighter compression steps if actual exported size exceeds the limit.
     private const int MaxExportRetries = 3;
 
     private readonly IFilePickerService _filePickerService;
@@ -40,62 +33,47 @@ public sealed class ExportViewModel : BindableBase
     private readonly TargetSizeSolver _solver;
     private readonly Func<IReadOnlyList<ImageSourceInfo>> _getSources;
 
-    /// <summary>Chờ người dùng ngừng kéo slider / gõ số bao lâu thì mới tính.</summary>
     private static readonly TimeSpan EstimateDebounce = TimeSpan.FromMilliseconds(300);
 
-    // --- Giới hạn và chế độ ---
     private int _limitIndex = DefaultLimitIndex;
     private double _customLimitMb = LimitPresetsMb[DefaultLimitIndex];
     private bool _isAutoMode = true;
     private bool _isAdvancedExpanded;
 
-    // --- Tự chỉnh ---
     private CompressionPreset _preset = CompressionPreset.Balanced;
     private double _customQuality = 85;
     private double _customMaxWidth = 2048;
 
-    // --- Danh sách trang ---
     private int _itemCount;
     private int _pageCount;
     private bool _hasPageRangeErrors;
     private string _fileName = "";
     private string _defaultFileName = FallbackFileName();
 
-    // --- Ước tính ---
-    /// <summary>Số đang hiện trên đồng hồ. Trong lúc tính lại vẫn giữ số cũ (làm mờ).</summary>
     private SizeEstimate? _estimate;
-    /// <summary>Bậc nén đã chọn ở chế độ tự động; <c>null</c> khi đang tự chỉnh hoặc chưa tính xong.</summary>
     private TargetSizeResult? _autoResult;
     private bool _isEstimating;
     private bool _estimateFailed;
 
-    /// <summary>Huỷ lần ước tính đang chờ/đang chạy. Mỗi lần đổi tuỳ chọn tạo một cái mới.</summary>
     private CancellationTokenSource? _estimateCts;
     private bool _isEstimatePaused;
     private bool _hasPendingEstimate;
 
-    // --- Đang xuất ---
     private bool _isExporting;
     private double _progress;
     private string _progressText = "";
-
-    /// <summary>Huỷ lần xuất đang chạy. Chỉ khác null trong lúc đang xuất.</summary>
     private CancellationTokenSource? _exportCts;
 
-    // --- Kết quả ---
-    /// <summary>InfoBar ở chân panel: huỷ, lỗi, hoặc xuất xong nhưng vẫn vượt giới hạn.</summary>
     private bool _hasResult;
     private InfoBarSeverity _resultSeverity;
     private string _resultTitle = "";
     private string _resultMessage = "";
     private string? _resultPath;
 
-    /// <summary>Thẻ "Xong rồi!" (xuất thành công và vừa giới hạn). Đồng hồ chuyển sang hiện dung lượng thật.</summary>
     private bool _isDone;
     private long _doneBytes;
     private QualityGrade _doneGrade;
 
-    /// <param name="getSources">Chụp danh sách trang hiện tại (theo đúng thứ tự trên màn hình).</param>
     public ExportViewModel(
         IFilePickerService filePickerService,
         PdfExporter pdfExporter,
@@ -115,7 +93,7 @@ public sealed class ExportViewModel : BindableBase
         ];
         LimitChoices[_limitIndex].SetSelected(true);
 
-        // Thứ tự khớp enum CompressionPreset, nên Index dùng được làm giá trị enum.
+        // Order matches CompressionPreset enum values.
         PresetChoices = (ChoiceViewModel[])
         [
             new ChoiceViewModel((int)CompressionPreset.Original, "Gốc", OnPresetChosen),
@@ -135,18 +113,10 @@ public sealed class ExportViewModel : BindableBase
             () => NextLimitIndex >= 0);
     }
 
-    // ===== Bước 2: giới hạn dung lượng =====
-
-    /// <summary>Các chip "2 MB / 5 MB / 10 MB / 20 MB / Khác…".</summary>
     public IReadOnlyList<ChoiceViewModel> LimitChoices { get; }
 
-    /// <summary>Chip "Khác…" đang chọn: hiện ô nhập số MB.</summary>
     public bool IsCustomLimit => _limitIndex == CustomLimitIndex;
 
-    /// <summary>
-    /// Số MB người dùng nhập ở ô "Khác…". NumberBox tự giữ giá trị trong khoảng Minimum–Maximum;
-    /// ô trống cho ra NaN, khi đó giữ giới hạn cũ.
-    /// </summary>
     public double CustomLimitMb
     {
         get => _customLimitMb;
@@ -157,10 +127,8 @@ public sealed class ExportViewModel : BindableBase
         }
     }
 
-    /// <summary>Giới hạn đang chọn, tính bằng MB (1 MB = 1.000.000 byte).</summary>
     public double LimitMb => IsCustomLimit ? _customLimitMb : LimitPresetsMb[_limitIndex];
 
-    /// <summary>Giới hạn đang chọn, tính bằng byte. Đồng hồ dung lượng dùng số này.</summary>
     public double LimitBytes => LimitMb * FileSizeFormatter.BytesPerMegabyte;
 
     private string LimitText => FileSizeFormatter.FormatMegabytes(LimitMb);
@@ -169,7 +137,7 @@ public sealed class ExportViewModel : BindableBase
     {
         if (choice.Index == CustomLimitIndex && _limitIndex != CustomLimitIndex)
         {
-            // Mở ô "Khác…" với giới hạn đang dùng, người dùng chỉ việc sửa số.
+            // Seed custom input with the currently active limit.
             _customLimitMb = LimitMb;
             OnPropertyChanged(nameof(CustomLimitMb));
         }
@@ -180,25 +148,18 @@ public sealed class ExportViewModel : BindableBase
         OnInputsChanged();
     }
 
-    // ===== Đồng hồ dung lượng =====
-
-    /// <summary>Chữ trên "tab" của đồng hồ.</summary>
     public string MeterTabText => _isDone ? "Dung lượng file PDF đã xuất" : "Dung lượng file PDF ước tính";
 
-    /// <summary>Số to trên đồng hồ: "≈ 14,2 MB" (ước tính) hoặc "13,8 MB" (file thật).</summary>
     public string MeterValueText =>
         _itemCount == 0 ? "0 MB"
         : _isDone ? FileSizeFormatter.Format(_doneBytes)
         : _estimate is null ? "≈ — MB"
         : $"≈ {FileSizeFormatter.Format(_estimate.Bytes)}";
 
-    /// <summary>"/ 20 MB" bên cạnh số to.</summary>
     public string MeterLimitText => $"/ {LimitText}";
 
-    /// <summary>Dung lượng để vẽ thanh đo.</summary>
     public double MeterBytes => _isDone ? _doneBytes : _estimate?.Bytes ?? 0;
 
-    /// <summary>Viên chữ bên phải đồng hồ: "Rất nét", "Vượt giới hạn", "Đang tính…"...</summary>
     public string MeterPillText =>
         _itemCount == 0 ? "Chưa có trang"
         : !_isDone && IsEstimating ? "Đang tính…"
@@ -206,16 +167,12 @@ public sealed class ExportViewModel : BindableBase
         : !_isDone && _estimate is null ? "Chưa tính"
         : GradeText(_isDone ? _doneGrade : CurrentGrade);
 
-    /// <summary>Làm mờ đồng hồ: chưa có trang, hoặc đang tính lại (số cũ vẫn hiện nhưng mờ).</summary>
     public bool IsMeterMuted => _itemCount == 0 || (!_isDone && (IsEstimating || _estimate is null));
 
-    /// <summary>File (ước tính hoặc thật) vượt giới hạn: đồng hồ chuyển màu đỏ.</summary>
     public bool IsOverLimit =>
         _itemCount > 0 && (_isDone ? _doneBytes > LimitBytes
             : IsAutoMode ? _autoResult is { Fits: false }
             : _estimate is not null && _estimate.Bytes > LimitBytes);
-
-    // ===== Câu trạng thái dưới đồng hồ =====
 
     public StatusTone StatusTone => ComputeStatus().Tone;
 
@@ -241,7 +198,6 @@ public sealed class ExportViewModel : BindableBase
 
         if (_isDone)
         {
-            // Số dung lượng đã hiện to trên đồng hồ, câu trạng thái chỉ cần nói kết luận.
             return (StatusTone.Ok, $"File đã vừa giới hạn {LimitText}.", "");
         }
 
@@ -252,7 +208,7 @@ public sealed class ExportViewModel : BindableBase
         {
             return (StatusTone.Info, "Chưa ước tính được dung lượng.", "Vẫn xuất được. App sẽ kiểm tra dung lượng file thật sau khi xuất.");
         }
-        if (IsCannotFit) return (StatusTone.None, "", ""); // khung đỏ "không vừa" đã nói đủ
+        if (IsCannotFit) return (StatusTone.None, "", ""); // handled by the dedicated cannot-fit banner
 
         if (IsOverLimit)
         {
@@ -262,9 +218,6 @@ public sealed class ExportViewModel : BindableBase
         return (StatusTone.Ok, $"Vừa giới hạn {LimitText}.", "");
     }
 
-    // ===== Không vừa giới hạn (chế độ tự động, bậc nhẹ nhất vẫn vượt) =====
-
-    /// <summary>Hiện khung đỏ "40 trang không vừa 2 MB".</summary>
     public bool IsCannotFit => _itemCount > 0 && !_isDone && IsAutoMode && !IsEstimating && _autoResult is { Fits: false };
 
     public string CannotFitTitle => $"{_pageCount} trang không vừa {LimitText}";
@@ -273,7 +226,6 @@ public sealed class ExportViewModel : BindableBase
         $"Nén mạnh nhất vẫn còn khoảng {FileSizeFormatter.Format(_autoResult?.Estimate.Bytes ?? 0)}. " +
         "Nén thêm nữa chữ sẽ mờ, khó đọc, nên app dừng ở đây.";
 
-    /// <summary>Chip giới hạn lớn hơn kế tiếp (để gợi ý "Chọn giới hạn 5 MB"); -1 nếu không còn.</summary>
     private int NextLimitIndex => Array.FindIndex(LimitPresetsMb, mb => mb > LimitMb);
 
     public bool HasNextLimit => NextLimitIndex >= 0;
@@ -283,22 +235,14 @@ public sealed class ExportViewModel : BindableBase
 
     public RelayCommand ChooseNextLimitCommand { get; }
 
-    // ===== Tuỳ chỉnh nâng cao =====
-
-    /// <summary>TwoWay với Expander.IsExpanded. Mở ra thì đồng hồ thu gọn để đủ chỗ.</summary>
     public bool IsAdvancedExpanded
     {
         get => _isAdvancedExpanded;
         set => SetProperty(ref _isAdvancedExpanded, value);
     }
 
-    /// <summary>Ẩn phần nâng cao khi đang báo "không vừa", để người dùng tập trung vào hai cách xử lý.</summary>
     public bool CanShowAdvanced => !IsCannotFit;
 
-    /// <summary>
-    /// true: app tự chọn mức nén theo giới hạn. Chọn preset hoặc chỉnh slider thì tắt (tự chỉnh);
-    /// nút "Về tự động" bật lại.
-    /// </summary>
     public bool IsAutoMode
     {
         get => _isAutoMode;
@@ -306,7 +250,7 @@ public sealed class ExportViewModel : BindableBase
         {
             if (!SetProperty(ref _isAutoMode, value)) return;
 
-            // Tự động thì không preset nào được chọn: bấm vào preset nào cũng là chuyển sang tự chỉnh.
+            // No preset chip is selected in auto mode; clicking any preset switches to manual.
             foreach (ChoiceViewModel c in PresetChoices) c.SetSelected(!value && c.Index == (int)_preset);
             OnPropertiesChanged(nameof(IsManualMode), nameof(AdvancedHintText), nameof(IsCustom),
                 nameof(ValidationMessage), nameof(HasValidationError), nameof(IsValid));
@@ -315,26 +259,21 @@ public sealed class ExportViewModel : BindableBase
         }
     }
 
-    /// <summary>x:Bind không có toán tử "!", nên cần property ngược.</summary>
     public bool IsManualMode => !IsAutoMode;
 
-    /// <summary>Chữ nhỏ bên phải tiêu đề "Tuỳ chỉnh nâng cao".</summary>
     public string AdvancedHintText => IsAutoMode ? "Chế độ nén tự động" : "Chế độ tự chỉnh";
 
     public RelayCommand ReturnToAutoCommand { get; }
 
-    /// <summary>Các chip "Gốc / Cân bằng / Nhỏ gọn / Tuỳ chỉnh".</summary>
     public IReadOnlyList<ChoiceViewModel> PresetChoices { get; }
 
-    /// <summary>Slider và ô chiều rộng chỉ hiện khi đang tự chỉnh với "Tuỳ chỉnh".</summary>
     public bool IsCustom => !IsAutoMode && _preset == CompressionPreset.Custom;
 
     private void OnPresetChosen(ChoiceViewModel choice)
     {
         var preset = (CompressionPreset)choice.Index;
 
-        // Chuyển sang Tuỳ chỉnh: lấy giá trị đang dùng (bậc tự động, hoặc preset đang chọn) làm điểm xuất phát,
-        // người dùng chỉ việc chỉnh thêm thay vì bắt đầu từ con số lạ.
+        // Seed Custom controls from the currently active settings.
         if (preset == CompressionPreset.Custom && !IsCustom)
         {
             ExportOptions current = ToOptions();
@@ -347,26 +286,20 @@ public sealed class ExportViewModel : BindableBase
         foreach (ChoiceViewModel c in PresetChoices) c.SetSelected(c == choice);
         OnPropertiesChanged(nameof(IsCustom), nameof(ValidationMessage), nameof(HasValidationError), nameof(IsValid));
 
-        if (IsAutoMode) IsAutoMode = false; // setter tự gọi OnInputsChanged
+        if (IsAutoMode) IsAutoMode = false; // setter invokes OnInputsChanged
         else OnInputsChanged();
     }
 
-    /// <summary>Slider.Value là double, nên property cũng là double.</summary>
     public double CustomQuality
     {
         get => _customQuality;
         set
         {
-            // Slider báo giá trị liên tục khi kéo; debounce trong RequestEstimate gom lại thành một lần tính.
             if (SetProperty(ref _customQuality, value) && IsCustom) OnInputsChanged();
         }
     }
 
-    /// <summary>
-    /// NumberBox.Value là double; ô trống cho ra NaN, nghĩa là "giữ nguyên chiều rộng".
-    /// Lưu ý: NaN != NaN, nhưng EqualityComparer&lt;double&gt; coi hai NaN là bằng nhau,
-    /// nên SetProperty không báo thừa khi ô vẫn trống.
-    /// </summary>
+    // Empty NumberBox yields NaN, meaning keep original width.
     public double CustomMaxWidth
     {
         get => _customMaxWidth;
@@ -378,7 +311,6 @@ public sealed class ExportViewModel : BindableBase
         }
     }
 
-    /// <summary>Chuỗi rỗng nghĩa là hợp lệ.</summary>
     public string ValidationMessage =>
         IsCustom && !double.IsNaN(CustomMaxWidth) && CustomMaxWidth is < MinMaxWidth or > MaxMaxWidth
             ? $"Chiều rộng tối đa phải từ {MinMaxWidth} đến {MaxMaxWidth} px (để trống nếu giữ nguyên)."
@@ -388,12 +320,6 @@ public sealed class ExportViewModel : BindableBase
 
     public bool IsValid => !HasValidationError;
 
-    // ===== Bước 3: tên file =====
-
-    /// <summary>
-    /// Chữ người dùng gõ vào ô "Đặt tên file" (không cần gõ ".pdf"). Để trống thì dùng <see cref="DefaultFileName"/>.
-    /// Bind với UpdateSourceTrigger=PropertyChanged nên setter chạy sau mỗi phím gõ, lỗi hiện ngay.
-    /// </summary>
     public string FileName
     {
         get => _fileName;
@@ -407,14 +333,12 @@ public sealed class ExportViewModel : BindableBase
         }
     }
 
-    /// <summary>Tên gợi ý (PlaceholderText): tên ảnh đầu tiên, hoặc "ImageMerger_yyyy-MM-dd".</summary>
     public string DefaultFileName
     {
         get => _defaultFileName;
         private set => SetProperty(ref _defaultFileName, value);
     }
 
-    /// <summary>Tên file sẽ gợi ý cho FileSavePicker: đã trim, bỏ ".pdf" người dùng tự gõ, trống thì lấy tên mặc định.</summary>
     public string ResolvedFileName
     {
         get
@@ -428,7 +352,6 @@ public sealed class ExportViewModel : BindableBase
         }
     }
 
-    /// <summary>Chuỗi rỗng nghĩa là tên hợp lệ.</summary>
     public string FileNameError =>
         ResolvedFileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
             ? "Tên file không được chứa các ký tự \\ / : * ? \" < > |"
@@ -436,17 +359,11 @@ public sealed class ExportViewModel : BindableBase
 
     public bool HasFileNameError => FileNameError.Length > 0;
 
-    // ===== Nút Xuất PDF =====
-
-    /// <summary>
-    /// Điều kiện bật nút Xuất. Chế độ tự động phải chờ tính xong (mới biết bậc nén), và tắt khi không thể vừa giới hạn.
-    /// Chế độ tự chỉnh vẫn cho xuất khi vượt giới hạn (người dùng đã được cảnh báo), giống trước đây.
-    /// </summary>
+    // Auto mode requires estimation to complete and fit; manual mode allows exporting over limit with a warning.
     private bool CanExport =>
         _itemCount > 0 && IsValid && !_hasPageRangeErrors && !HasFileNameError && !IsExporting
         && !(IsAutoMode && IsEstimating) && !IsCannotFit;
 
-    /// <summary>Dòng chữ nhỏ dưới nút Xuất khi nút bị tắt, giải thích vì sao.</summary>
     public string ExportBlockedText =>
         _itemCount == 0 ? "Cần ít nhất 1 trang để xuất."
         : IsCannotFit ? "Chưa xuất được vì file sẽ vượt giới hạn."
@@ -456,10 +373,7 @@ public sealed class ExportViewModel : BindableBase
 
     public bool HasExportBlockedText => ExportBlockedText.Length > 0;
 
-    /// <summary>Phím tắt Ctrl+E và nút "Xuất PDF" đều gọi command này.</summary>
     public AsyncRelayCommand ExportCommand { get; }
-
-    // ===== Đang xuất =====
 
     public bool IsExporting
     {
@@ -475,10 +389,8 @@ public sealed class ExportViewModel : BindableBase
         }
     }
 
-    /// <summary>x:Bind không có toán tử "!": danh sách trang chỉ sửa được khi không đang xuất.</summary>
     public bool IsNotExporting => !IsExporting;
 
-    /// <summary>Tiến độ xuất, 0–100, bind vào ProgressBar.</summary>
     public double Progress
     {
         get => _progress;
@@ -490,38 +402,28 @@ public sealed class ExportViewModel : BindableBase
 
     public string ProgressPercentText => $"{Progress:0}%";
 
-    /// <summary>Ví dụ "Đang tạo file PDF", hoặc "Đang nén thêm cho vừa giới hạn" khi phải xuất lại.</summary>
     public string ProgressText
     {
         get => _progressText;
         private set => SetProperty(ref _progressText, value);
     }
 
-    /// <summary>Nút "Huỷ" cạnh thanh tiến độ: huỷ <see cref="_exportCts"/> của lần xuất đang chạy.</summary>
     public RelayCommand CancelCommand { get; }
 
-    // ===== Kết quả =====
-
-    /// <summary>Chân panel đang ở trạng thái thường (tên file + nút Xuất).</summary>
     public bool IsFooterIdle => !IsExporting && !_isDone;
 
-    /// <summary>Thẻ "Xong rồi! Sẵn sàng để nộp".</summary>
     public bool IsDone => _isDone;
 
-    /// <summary>Tên file vừa xuất, ví dụ "Ho_so.pdf".</summary>
     public string ResultFileName => _resultPath is null ? "" : Path.GetFileName(_resultPath);
 
-    /// <summary>Ví dụ "Lưu tại: D:\Hồ sơ".</summary>
     public string ResultFolderText => _resultPath is null ? "" : $"Lưu tại: {Path.GetDirectoryName(_resultPath)}";
 
-    /// <summary>TwoWay: InfoBar tự đặt lại false khi người dùng bấm nút đóng.</summary>
     public bool HasResult
     {
         get => _hasResult;
         set => SetProperty(ref _hasResult, value);
     }
 
-    /// <summary>Informational khi huỷ; Warning khi file thật vẫn vượt giới hạn; Error khi lỗi.</summary>
     public InfoBarSeverity ResultSeverity
     {
         get => _resultSeverity;
@@ -540,25 +442,18 @@ public sealed class ExportViewModel : BindableBase
         private set => SetProperty(ref _resultMessage, value);
     }
 
-    /// <summary>Nút "Mở file" trong InfoBar chỉ hiện khi đã có file.</summary>
     public bool CanOpenResult => _resultPath is not null;
 
     public RelayCommand OpenResultCommand { get; }
 
     public RelayCommand OpenFolderCommand { get; }
 
-    /// <summary>Nút "Quay lại" trên thẻ "Xong rồi!": đóng thẻ, trở về tên file + nút Xuất.</summary>
     public RelayCommand DismissDoneCommand { get; }
 
-    // ===== MainViewModel gọi =====
-
     /// <summary>
-    /// MainViewModel gọi mỗi khi danh sách ảnh đổi: bật/tắt nút Xuất và cập nhật tên file mặc định.
-    /// Chỉ đổi tên mặc định khi danh sách đi từ trống sang có ảnh, để tên không nhảy lung tung khi sắp xếp.
-    /// Khi danh sách bị xoá hết thì quên luôn tên người dùng đã gõ (coi như bắt đầu bộ ảnh mới).
+    /// Updates item count and default filename. Only changes <see cref="DefaultFileName"/> when
+    /// transitioning from empty to non-empty so reordering doesn't churn the suggested name.
     /// </summary>
-    /// <param name="count">Số ảnh / file PDF hiện có.</param>
-    /// <param name="firstItemPath">Đường dẫn ảnh đầu tiên, <c>null</c> nếu danh sách trống.</param>
     public void SetItems(int count, string? firstItemPath)
     {
         bool wasEmpty = _itemCount == 0;
@@ -576,36 +471,23 @@ public sealed class ExportViewModel : BindableBase
         }
 
         OnPropertiesChanged(nameof(FileNameError), nameof(HasFileNameError));
-
-        // Sắp xếp lại cũng gọi vào đây. Tính lại vẫn rẻ vì bản mẫu và bpp đã được cache.
         OnInputsChanged();
     }
 
-    /// <summary>Tổng số trang của file xuất (một file PDF đóng góp nhiều trang), cho câu "40 trang không vừa 2 MB".</summary>
     public void SetPageCount(int pageCount)
     {
         _pageCount = pageCount;
         OnPropertyChanged(nameof(CannotFitTitle));
     }
 
-    /// <summary>
-    /// MainViewModel gọi khi ô chọn trang của một file PDF đổi, hoặc khi danh sách đổi.
-    /// Còn ô nào sai thì tắt nút Xuất và không ước tính. Lựa chọn trang đổi thì dung lượng cũng đổi, nên tính lại.
-    /// </summary>
-    /// <param name="hasErrors">Có ít nhất một file PDF đang nhập sai ô chọn trang.</param>
     public void SetPageRangeErrors(bool hasErrors)
     {
         _hasPageRangeErrors = hasErrors;
         OnInputsChanged();
     }
 
-    /// <summary>
-    /// Tạm dừng ước tính, ví dụ trong lúc nhận ảnh từ điện thoại: ảnh tới lần lượt cách nhau
-    /// vài giây (lâu hơn debounce), nên nếu không dừng thì mỗi ảnh lại huỷ lần tính trước để tính lại từ đầu.
-    /// </summary>
     public void PauseEstimates() => _isEstimatePaused = true;
 
-    /// <summary>Hết tạm dừng. Nếu danh sách hay tuỳ chọn đã đổi trong lúc dừng thì tính lại một lần.</summary>
     public void ResumeEstimates()
     {
         _isEstimatePaused = false;
@@ -615,37 +497,26 @@ public sealed class ExportViewModel : BindableBase
         RequestEstimate();
     }
 
-    // ===== Ước tính =====
-
     public bool IsEstimating
     {
         get => _isEstimating;
         private set => SetProperty(ref _isEstimating, value);
     }
 
-    /// <summary>
-    /// Danh sách, giới hạn hoặc mức nén vừa đổi: thẻ "Xong rồi!" không còn đúng với dữ liệu mới nên đóng lại,
-    /// rồi tính lại dung lượng.
-    /// </summary>
     private void OnInputsChanged()
     {
         SetDone(false);
         RequestEstimate();
     }
 
-    /// <summary>
-    /// Xin tính lại dung lượng. Gọi bao nhiêu lần cũng được: lần gọi mới huỷ lần trước,
-    /// và việc tính chỉ bắt đầu sau <see cref="EstimateDebounce"/> không có thay đổi nào nữa (debounce).
-    /// </summary>
     private void RequestEstimate()
     {
-        // Không Dispose CTS cũ ở đây: lần chạy cũ có thể vẫn đang dùng token của nó.
-        // Lần chạy nào tự Dispose CTS của mình trong finally.
+        // Do not dispose the previous CTS here; its running task may still read the token and disposes it in finally.
         _estimateCts?.Cancel();
 
         if (_isEstimatePaused)
         {
-            _hasPendingEstimate = true; // tính một lần khi ResumeEstimates
+            _hasPendingEstimate = true;
             return;
         }
 
@@ -665,32 +536,21 @@ public sealed class ExportViewModel : BindableBase
         IsEstimating = true;
         RaiseDisplayChanged();
 
-        // Không await: setter của property không thể async. RunEstimateAsync tự bắt mọi lỗi.
         _ = RunEstimateAsync(cts);
     }
 
-    /// <summary>
-    /// Chờ debounce rồi ước tính. Tự động: tìm bậc nén vừa giới hạn. Tự chỉnh: ước tính đúng mức đang chọn.
-    ///
-    /// Hàm này chạy trên UI thread. Việc nặng nằm trong <c>_sizeEstimator.EstimateAsync</c> (Task.Run, luồng nền);
-    /// sau mỗi <c>await</c>, SynchronizationContext của WinUI đưa code quay lại UI thread, nên gán property ở đây
-    /// là an toàn mà không cần DispatcherQueue.TryEnqueue.
-    /// </summary>
     private async Task RunEstimateAsync(CancellationTokenSource cts)
     {
         CancellationToken token = cts.Token;
         try
         {
-            // Task.Delay nhận token: bị huỷ trong lúc chờ thì ném OperationCanceledException ngay.
             await Task.Delay(EstimateDebounce, token);
 
-            // Chụp danh sách và tuỳ chọn tại thời điểm bắt đầu tính.
             IReadOnlyList<ImageSourceInfo> sources = _getSources();
 
             if (IsAutoMode)
             {
                 TargetSizeResult result = await _solver.SolveAsync(sources, (long)LimitBytes, 0, token);
-                // Có thể lần tính này vừa xong đúng lúc bị huỷ: kiểm tra lại để không ghi đè kết quả của lần mới hơn.
                 token.ThrowIfCancellationRequested();
                 _autoResult = result;
                 _estimate = result.Estimate;
@@ -706,11 +566,10 @@ public sealed class ExportViewModel : BindableBase
         }
         catch (OperationCanceledException)
         {
-            // Đã có lần tính mới thay thế, hoặc danh sách trống: không làm gì.
         }
         catch (Exception ex)
         {
-            // Ước tính lỗi không được làm sập app hay chặn việc xuất: vẫn xuất được, sau đó kiểm tra dung lượng thật.
+            // Never block export if estimation fails; post-export size check acts as fallback.
             Debug.WriteLine($"[SizeEstimate] Lỗi: {ex}");
             _estimate = null;
             _autoResult = null;
@@ -718,7 +577,6 @@ public sealed class ExportViewModel : BindableBase
         }
         finally
         {
-            // Chỉ lần chạy mới nhất mới được tắt trạng thái "đang tính".
             if (_estimateCts == cts)
             {
                 _estimateCts = null;
@@ -729,33 +587,19 @@ public sealed class ExportViewModel : BindableBase
         }
     }
 
-    // ===== Xuất =====
-
-    /// <summary>
-    /// Mở FileSavePicker rồi xuất. Mỗi lần xuất tạo một <see cref="CancellationTokenSource"/> mới;
-    /// <see cref="CancelCommand"/> gọi <c>Cancel()</c> trên nó, và exporter dừng ở lần kiểm tra token kế tiếp.
-    ///
-    /// Chế độ tự động: nếu file thật vẫn vượt giới hạn (ước tính sai), tự xuất lại ở bậc nhẹ hơn,
-    /// tối đa <see cref="MaxExportRetries"/> lần. Nhờ vậy file không bao giờ vượt giới hạn mà không báo.
-    /// </summary>
     private async Task ExportAsync()
     {
-        // Chụp mọi lựa chọn tại thời điểm bấm Xuất.
         bool isAuto = IsAutoMode;
         int stepIndex = _autoResult?.StepIndex ?? 0;
         ExportOptions options = ToOptions();
         long limitBytes = (long)LimitBytes;
         QualityGrade grade = CurrentGrade;
-        // Chỉ so sánh khi số ước tính khớp với tuỳ chọn đang xuất (không đang tính dở).
         SizeEstimate? estimate = IsEstimating ? null : _estimate;
 
         string? outputPath = await _filePickerService.PickSaveFileAsync(ResolvedFileName, "Tệp PDF", FileExtension);
         if (outputPath is null) return;
 
         IReadOnlyList<ImageSourceInfo> sources = _getSources();
-
-        // Progress<T> tạo trên UI thread sẽ gọi callback trên UI thread,
-        // nên exporter báo tiến độ từ luồng nền vẫn cập nhật property an toàn.
         var progress = new Progress<double>(value => Progress = value * 100);
 
         _exportCts = new CancellationTokenSource();
@@ -769,6 +613,7 @@ public sealed class ExportViewModel : BindableBase
             long size = new FileInfo(outputPath).Length;
             if (estimate is not null) LogEstimateAccuracy(options, pageCount, estimate, size);
 
+            // In auto mode, retry with lighter ladder steps if actual output exceeds the limit.
             int lastStep = CompressionLadder.Steps.Count - 1;
             for (int retry = 0; isAuto && size > limitBytes && stepIndex < lastStep && retry < MaxExportRetries; retry++)
             {
@@ -801,7 +646,6 @@ public sealed class ExportViewModel : BindableBase
         }
         catch (Exception ex)
         {
-            // Ranh giới với UI: mọi lỗi (file hỏng, ổ đầy, không có quyền ghi...) đều báo cho người dùng.
             ShowResult(InfoBarSeverity.Error, "Xuất file thất bại", ex.Message, null);
         }
         finally
@@ -820,7 +664,6 @@ public sealed class ExportViewModel : BindableBase
         SetDone(true);
     }
 
-    /// <summary>Bật/tắt thẻ "Xong rồi!". Đồng hồ và câu trạng thái đổi theo, nên báo lại toàn bộ phần hiển thị.</summary>
     private void SetDone(bool isDone)
     {
         if (_isDone == isDone) return;
@@ -846,10 +689,6 @@ public sealed class ExportViewModel : BindableBase
         OpenFolderCommand.NotifyCanExecuteChanged();
     }
 
-    /// <summary>
-    /// Mở file PDF bằng ứng dụng mặc định của Windows.
-    /// UseShellExecute = true: để Windows tự chọn ứng dụng theo đuôi file, giống double-click trong Explorer.
-    /// </summary>
     private void OpenResult()
     {
         if (_resultPath is null) return;
@@ -863,7 +702,6 @@ public sealed class ExportViewModel : BindableBase
         }
     }
 
-    /// <summary>Mở Explorer ở thư mục chứa file và chọn sẵn file đó ("/select,").</summary>
     private void OpenFolder()
     {
         if (_resultPath is null) return;
@@ -877,15 +715,11 @@ public sealed class ExportViewModel : BindableBase
         }
     }
 
-    // ===== Tuỳ chọn cụ thể =====
-
-    /// <summary>Gom mọi lựa chọn thành ExportOptions cụ thể cho exporter.</summary>
     public ExportOptions ToOptions() =>
         IsAutoMode
             ? (_autoResult?.Step ?? CompressionLadder.Steps[0]).ToOptions()
             : new ExportOptions { Preset = _preset, Quality = CurrentSettings().PdfQuality, MaxWidth = CurrentSettings().MaxWidth };
 
-    /// <summary>Giá trị của preset đang chọn; với Tuỳ chỉnh thì lấy từ các control.</summary>
     private PresetSettings CurrentSettings()
     {
         if (_preset != CompressionPreset.Custom) return PresetSettings.For(_preset);
@@ -895,11 +729,10 @@ public sealed class ExportViewModel : BindableBase
         return new PresetSettings(quality, maxWidth);
     }
 
-    /// <summary>Chất lượng bằng chữ của mức nén đang dùng.</summary>
     private QualityGrade CurrentGrade =>
         IsAutoMode ? _autoResult?.Step.Grade ?? QualityGrade.VerySharp : GradeFor(CurrentSettings());
 
-    /// <summary>Xếp loại một mức nén tự chỉnh theo cùng mốc với thang tự động (xem CompressionLadder).</summary>
+    // Matches CompressionLadder grade thresholds.
     private static QualityGrade GradeFor(PresetSettings s) =>
         s.PdfQuality >= 85 && s.MaxWidth is null or >= 2560 ? QualityGrade.VerySharp
         : s.PdfQuality >= 75 && s.MaxWidth is null or >= 1600 ? QualityGrade.Sharp
@@ -912,9 +745,6 @@ public sealed class ExportViewModel : BindableBase
         _ => "Đủ đọc",
     };
 
-    // ===== Báo thay đổi =====
-
-    /// <summary>Báo cho View mọi chữ/trạng thái tính từ kết quả ước tính, giới hạn và trạng thái xong.</summary>
     private void RaiseDisplayChanged()
     {
         OnPropertiesChanged(
@@ -935,16 +765,10 @@ public sealed class ExportViewModel : BindableBase
         ExportCommand.NotifyCanExecuteChanged();
     }
 
-    /// <summary>Sai số của ước tính so với thực tế, tính bằng %. Dương = ước tính cao hơn thực tế.</summary>
     private static double PercentError(long estimated, long actual) =>
         actual > 0 ? 100.0 * (estimated - actual) / actual : 0;
 
-    /// <summary>
-    /// Ghi cặp ước tính/thực tế ra cửa sổ Output của Visual Studio (chỉ hiện khi chạy Debug).
-    /// Dùng để chọn <c>SampleSizeEstimator.ScaleExponent</c>: xuất khoảng 5 bộ ảnh khác nhau,
-    /// lấy giá trị "k gợi ý" ở giữa các lần đo. k gợi ý là số mũ làm ước tính khớp đúng lần xuất này:
-    /// thực tế ≈ chưa hiệu chỉnh × scale^(-k), suy ra k = -ln(thực tế / chưa hiệu chỉnh) / ln(scale).
-    /// </summary>
+    // Debug calibration log: suggested k = -ln(actual / uncorrected) / ln(scale) for SampleSizeEstimator.ScaleExponent.
     private static void LogEstimateAccuracy(ExportOptions options, int pageCount, SizeEstimate estimate, long actual)
     {
         string suggestedK = estimate.TypicalScale > 1.5

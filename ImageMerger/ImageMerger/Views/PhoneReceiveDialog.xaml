@@ -1,11 +1,4 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!--
-    ContentDialog: hộp thoại modal của WinUI, phủ lên cửa sổ và chặn thao tác bên dưới tới khi đóng.
-    Tách thành class riêng (có XAML) vì nội dung khá nhiều, thay vì tạo bằng code như dialog "Xoá tất cả".
-
-    Bố cục (design/DESIGN_SPEC.md mục 3.9): trái là các bước + lưu ý Wi-Fi, phải là mã QR.
-    Nút: "Dừng nhận" (Secondary, tắt server rồi đóng) và "Đóng" (nút mặc định, server vẫn chạy).
--->
 <ContentDialog
     x:Class="ImageMerger.Views.PhoneReceiveDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -18,7 +11,7 @@
     SecondaryButtonText="Dừng nhận"
     Style="{StaticResource DefaultContentDialogStyle}">
 
-    <!--  ContentDialog mặc định rộng tối đa 548 px; ghi đè resource này để chứa được hai cột  -->
+    <!-- Override default 548 px max width to fit the two-column layout -->
     <ContentDialog.Resources>
         <x:Double x:Key="ContentDialogMaxWidth">700</x:Double>
     </ContentDialog.Resources>
@@ -31,7 +24,6 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Spacing="14">
-                <!--  Các bước đánh số. Run/Bold: in đậm một phần chữ trong cùng một TextBlock.  -->
                 <Grid ColumnSpacing="8" RowSpacing="8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -67,10 +59,9 @@
                         Text="Ảnh sẽ tự vào cuối danh sách trên máy tính." />
                 </Grid>
 
-                <!--  Lưu ý Wi-Fi: lỗi hay gặp nhất, nên đặt trong khung màu cho dễ thấy  -->
                 <Grid
                     Padding="12"
-                    Background="{ThemeResource McoWarningSoftBrush}"
+                    Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
                     ColumnSpacing="12"
                     CornerRadius="6">
                     <Grid.ColumnDefinitions>
@@ -80,19 +71,18 @@
                     <FontIcon
                         VerticalAlignment="Top"
                         FontSize="20"
-                        Foreground="{ThemeResource McoWarningBrush}"
+                        Foreground="{ThemeResource SystemFillColorCautionBrush}"
                         Glyph="&#xE701;" />
                     <StackPanel Grid.Column="1">
                         <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="Điện thoại và máy tính phải dùng cùng một mạng Wi-Fi" />
-                        <!--  Run: một đoạn chữ trong TextBlock, cho phép in đậm riêng tên mạng  -->
                         <TextBlock
-                            Foreground="{ThemeResource McoTextSecondaryBrush}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Style="{StaticResource McoBodyTextStyle}"
                             Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.HasNetworkName), Mode=OneWay}">
                             <Run Text="Máy tính đang dùng mạng:" />
                             <Run
                                 FontWeight="SemiBold"
-                                Foreground="{ThemeResource McoTextPrimaryBrush}"
+                                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                 Text="{x:Bind ViewModel.NetworkName, Mode=OneWay}" />
                         </TextBlock>
                     </StackPanel>
@@ -100,12 +90,12 @@
             </StackPanel>
 
             <StackPanel Grid.Column="1" Spacing="10">
-                <!--  Nền QR luôn trắng (cả ở giao diện tối) để camera quét được. Khung cố định để dialog không nhảy kích thước.  -->
+                <!-- Always white background (including Dark theme) so phone cameras can scan the QR code -->
                 <Grid
                     Width="232"
                     Height="232"
                     Background="White"
-                    BorderBrush="{ThemeResource McoStrokeBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="{StaticResource McoCardCornerRadius}">
                     <ProgressRing IsActive="{x:Bind ViewModel.IsStarting, Mode=OneWay}" />
@@ -115,7 +105,6 @@
                         Source="{x:Bind ViewModel.QrCode, Mode=OneWay}" />
                 </Grid>
 
-                <!--  IsTextSelectionEnabled: cho phép bôi đen và copy địa chỉ  -->
                 <TextBlock
                     HorizontalAlignment="Center"
                     IsTextSelectionEnabled="True"

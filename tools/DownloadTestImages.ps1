@@ -1,15 +1,10 @@
-<#
+﻿<#
 .SYNOPSIS
-    Tải các bộ ảnh thật để test ImageMerger (đặc biệt là độ chính xác ước tính dung lượng).
+    Downloads real photo datasets into testdata/downloaded/ for testing and size-estimation calibration.
 
 .DESCRIPTION
-    Mặc định tải (khoảng 20 MB):
-      - Kodak Lossless True Color Suite: 24 ảnh PNG 768x512, benchmark nén kinh điển.
-      - recurser/exif-orientation-examples: ảnh JPG có đủ 8 giá trị EXIF Orientation.
-    Với -IncludeClic tải thêm (khoảng 370 MB):
-      - CLIC 2020 validation, bộ mobile và professional: ảnh độ phân giải cao.
-
-    Kết quả nằm ở testdata/downloaded/ (đã nằm trong .gitignore). File đã có sẽ được bỏ qua.
+    Default (~20 MB): Kodak Lossless True Color Suite + recurser/exif-orientation-examples.
+    With -IncludeClic (~370 MB): adds CLIC 2020 mobile/professional validation sets.
 
 .EXAMPLE
     pwsh tools/DownloadTestImages.ps1
@@ -20,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$ProgressPreference = 'SilentlyContinue' # Invoke-WebRequest nhanh hơn nhiều khi tắt progress bar
+$ProgressPreference = 'SilentlyContinue' # speeds up Invoke-WebRequest
 $root = Join-Path $PSScriptRoot '..\testdata\downloaded' | Resolve-Path -ErrorAction SilentlyContinue
 if (-not $root) { $root = New-Item -ItemType Directory -Force (Join-Path $PSScriptRoot '..\testdata\downloaded') }
 $root = "$root"
@@ -29,7 +24,7 @@ function Get-File([string]$Url, [string]$Dest) {
     if (Test-Path $Dest) { Write-Host "  đã có: $(Split-Path $Dest -Leaf)"; return }
     New-Item -ItemType Directory -Force (Split-Path $Dest) | Out-Null
     Write-Host "  tải: $Url"
-    # Một số server (r0k.us) trả 403 khi tải dồn dập → nghỉ giữa các lần và thử lại.
+    # Back off and retry on rate-limiting (e.g. r0k.us returns 403 on rapid requests).
     foreach ($attempt in 1..4) {
         try {
             Invoke-WebRequest -Uri $Url -OutFile "$Dest.part"

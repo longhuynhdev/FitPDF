@@ -17,21 +17,16 @@ public sealed class MainViewModel : BindableBase
     private string _statusMessage = "";
     private InfoBarSeverity _statusSeverity;
 
-    /// <summary>
-    /// Số ảnh / file PDF trong thông báo "Đã nhận … từ điện thoại" đang hiện. File tới khi thông báo này còn mở
-    /// thì cộng dồn; người dùng đóng thông báo (hoặc có thông báo khác) thì đếm lại từ đầu.
-    /// </summary>
+    // Accumulated counts while the "received from phone" InfoBar remains open.
     private int _phoneImageCount;
     private int _phonePdfCount;
 
     private readonly IFilePickerService _filePickerService;
     private readonly ThumbnailService _thumbnailService;
     private readonly PdfThumbnailService _pdfThumbnailService;
-
-    /// <summary>File tạm nhận từ điện thoại: xoá khi item bị xoá khỏi danh sách và khi tắt app.</summary>
     private readonly ReceivedFileStore _receivedFiles;
 
-    /// <summary>Các ảnh đang chờ tạo thumbnail. Chỉ truy cập trên UI thread nên không cần lock.</summary>
+    // UI-thread only; no lock required.
     private readonly Queue<ImageItemViewModel> _thumbnailQueue = new();
     private bool _isProcessingThumbnails;
 
@@ -49,7 +44,6 @@ public sealed class MainViewModel : BindableBase
         _thumbnailService = thumbnailService;
         _pdfThumbnailService = pdfThumbnailService;
 
-        // Kích thước có thể chưa biết (thumbnail chưa xong), exporter và bộ ước tính không cần vì chúng tự đọc lại ảnh gốc.
         Export = new ExportViewModel(filePickerService, pdfExporter, sizeEstimator, () => Items
             .SelectMany(item => item.GetSources())
             .ToList());
@@ -57,7 +51,7 @@ public sealed class MainViewModel : BindableBase
         PhoneReceive = new PhoneReceiveViewModel(
             phoneReceiveServer,
             addFile: AddFileFromPhone,
-            // Ảnh tới lần lượt cách nhau vài giây: chỉ ước tính dung lượng một lần sau mỗi đợt.
+            // Pause estimates while phone files arrive sequentially, then estimate once per batch.
             batchActiveChanged: isActive =>
             {
                 if (isActive) Export.PauseEstimates();
@@ -69,23 +63,17 @@ public sealed class MainViewModel : BindableBase
         SortByDateCommand = new RelayCommand(SortByDate, () => HasItems);
         ClearAllCommand = new RelayCommand(ClearAll, () => HasItems);
 
-        // ObservableCollection báo cho ListView mỗi khi thêm/xoá phần tử,
-        // nhưng không báo cho IsEmpty/HasItems. Ta tự báo khi collection thay đổi.
         Items.CollectionChanged += OnItemsChanged;
     }
 
     public ObservableCollection<ImageItemViewModel> Items { get; } = [];
 
-    /// <summary>Dialog "Nhận từ điện thoại": mỗi file nhận được thêm vào cuối danh sách.</summary>
     public PhoneReceiveViewModel PhoneReceive { get; }
 
     public bool IsEmpty => Items.Count == 0;
 
     public bool HasItems => !IsEmpty;
 
-    // --- Thông báo (InfoBar) ---
-
-    /// <summary>TwoWay: InfoBar tự đặt lại false khi người dùng bấm nút đóng.</summary>
     public bool IsStatusOpen
     {
         get => _isStatusOpen;
@@ -110,9 +98,6 @@ public sealed class MainViewModel : BindableBase
         set => SetProperty(ref _statusSeverity, value);
     }
 
-    // --- Command ---
-    // Các command được tạo trong constructor. AsyncRelayCommand tự chặn bấm lặp trong lúc đang chạy.
-
     public AsyncRelayCommand AddImagesCommand { get; }
 
     public RelayCommand SortByNameCommand { get; }
@@ -121,21 +106,13 @@ public sealed class MainViewModel : BindableBase
 
     public RelayCommand ClearAllCommand { get; }
 
-    // --- Thêm ảnh ---
-
     private async Task AddImagesAsync()
     {
         IReadOnlyList<string> paths = await _filePickerService.PickImagesAsync();
         AddFiles(paths);
     }
 
-    /// <summary>
-    /// Thêm file vào cuối danh sách. Dùng chung cho File Picker và kéo thả từ Explorer.
-    /// File không hỗ trợ bị bỏ qua và được báo trong InfoBar.
-    /// </summary>
-    /// <param name="paths">Đường dẫn các file cần thêm.</param>
-    /// <param name="isFromPhone">File nhận từ điện thoại (dòng mô tả ghi "Ảnh từ điện thoại").</param>
-    public void AddFiles(IReadOnlyList<string> paths, bool isFromPhone = false)
+    public void AddFiles(IReadOnlyList<string> paths, bool isFromPhone = false, int? insertIndex = null)
     {
         var unsupported = paths.Where(p => !SupportedFormats.IsSupportedInput(p)).ToList();
         if (unsupported.Count > 0)
@@ -146,29 +123,23 @@ public sealed class MainViewModel : BindableBase
                 string.Join(", ", unsupported.Select(Path.GetFileName)));
         }
 
-        // Picker và Explorer không trả file theo thứ tự click, nên sắp xếp theo tên (natural sort).
+        // Picker and Explorer do not preserve selection order; natural-sort by filename.
         var newItems = paths
             .Where(SupportedFormats.IsSupportedInput)
             .OrderBy(Path.GetFileName, NaturalStringComparer.Instance)
             .Select(path => new ImageItemViewModel(path, MoveItem, RemoveItem, OnItemPagesChanged, isFromPhone))
             .ToList();
 
-        // Thêm ngay vào danh sách để người dùng thấy, thumbnail sẽ hiện dần.
+        int index = Math.Clamp(insertIndex ?? Items.Count, 0, Items.Count);
         foreach (var item in newItems)
         {
-            Items.Add(item);
+            Items.Insert(index++, item);
             _thumbnailQueue.Enqueue(item);
         }
 
-        // Không await: command "Thêm ảnh" kết thúc ngay, người dùng thêm tiếp được
-        // trong khi thumbnail vẫn đang được tạo.
         _ = ProcessThumbnailQueueAsync();
     }
 
-    /// <summary>
-    /// Thêm một file vừa nhận từ điện thoại và báo bằng InfoBar.
-    /// File không hỗ trợ thì <see cref="AddFiles"/> đã tự báo lỗi, không báo "đã nhận" đè lên.
-    /// </summary>
     private void AddFileFromPhone(string path)
     {
         AddFiles((string[])[path], isFromPhone: true);
@@ -181,12 +152,11 @@ public sealed class MainViewModel : BindableBase
         else images++;
 
         ShowStatus(InfoBarSeverity.Success, $"Đã nhận {FormatPhoneCounts(images, pdfs)} từ điện thoại", "");
-        // Gán sau ShowStatus, vì ShowStatus đặt lại về 0.
+        // Assign after ShowStatus, which resets the phone counters.
         _phoneImageCount = images;
         _phonePdfCount = pdfs;
     }
 
-    /// <summary>Ví dụ: "3 ảnh", "1 file PDF", "3 ảnh, 1 file PDF".</summary>
     private static string FormatPhoneCounts(int images, int pdfs) => (images, pdfs) switch
     {
         (_, 0) => $"{images} ảnh",
@@ -194,10 +164,7 @@ public sealed class MainViewModel : BindableBase
         _ => $"{images} ảnh, {pdfs} file PDF",
     };
 
-    /// <summary>
-    /// Tạo thumbnail lần lượt từng ảnh: mỗi lúc chỉ một ảnh gốc nằm trong RAM.
-    /// Nếu vòng lặp đang chạy thì lần gọi mới chỉ cần thêm vào hàng đợi.
-    /// </summary>
+    // Process thumbnails sequentially so only one full-resolution source is decoded in RAM at a time.
     private async Task ProcessThumbnailQueueAsync()
     {
         if (_isProcessingThumbnails) return;
@@ -206,7 +173,7 @@ public sealed class MainViewModel : BindableBase
         {
             while (_thumbnailQueue.TryDequeue(out var item))
             {
-                if (!Items.Contains(item)) continue; // đã bị xoá trong lúc chờ
+                if (!Items.Contains(item)) continue;
                 await item.LoadThumbnailAsync(_thumbnailService, _pdfThumbnailService, CancellationToken.None);
             }
         }
@@ -216,14 +183,8 @@ public sealed class MainViewModel : BindableBase
         }
     }
 
-    // --- Xuất file ---
-
-    /// <summary>Panel xuất PDF bên phải. Tạo một lần và giữ lựa chọn suốt phiên làm việc.</summary>
     public ExportViewModel Export { get; }
 
-    // --- Sắp xếp, xoá ---
-
-    /// <summary>Callback mà mỗi ImageItemViewModel gọi khi người dùng chọn Lên/Xuống trong menu.</summary>
     private void MoveItem(ImageItemViewModel item, MoveTarget target)
     {
         int oldIndex = Items.IndexOf(item);
@@ -239,24 +200,16 @@ public sealed class MainViewModel : BindableBase
         };
         newIndex = Math.Clamp(newIndex, 0, Items.Count - 1);
 
-        // Move() phát một sự kiện "Move" duy nhất, ListView chỉ dời đúng một dòng.
         if (newIndex != oldIndex) Items.Move(oldIndex, newIndex);
     }
 
-    /// <summary>
-    /// Xoá một dòng. Nếu file nhận từ điện thoại thì xoá luôn file tạm (file của người dùng trên máy thì không đụng tới).
-    /// Không xoá file trong Items.CollectionChanged: kéo đổi thứ tự cũng phát ra Remove rồi Insert.
-    /// </summary>
+    // Delete phone temp files here rather than in CollectionChanged, since drag-reorder emits Remove + Insert.
     private void RemoveItem(ImageItemViewModel item)
     {
         Items.Remove(item);
         _receivedFiles.TryDelete(item.Path);
     }
 
-    /// <summary>
-    /// Callback khi một file PDF vừa đọc xong (biết số trang) hoặc người dùng sửa ô chọn trang:
-    /// đánh số lại các dòng, và bật/tắt nút Xuất theo việc còn ô chọn trang nào sai không.
-    /// </summary>
     private void OnItemPagesChanged(ImageItemViewModel item)
     {
         UpdatePageNumbers();
@@ -277,16 +230,12 @@ public sealed class MainViewModel : BindableBase
         foreach (string path in paths) _receivedFiles.TryDelete(path);
     }
 
-    /// <summary>
-    /// MainWindow gọi khi cửa sổ đóng: xoá mọi file tạm nhận từ điện thoại.
-    /// Đây là bước "cố gắng": tắt app kiểu khác (Task Manager, mất điện) thì lần khởi động sau sẽ dọn.
-    /// </summary>
     public void CleanupOnExit() => _receivedFiles.Clear();
 
-    /// <summary>Đưa Items về đúng thứ tự mới bằng Move(), không xoá rồi thêm lại (tránh tạo lại thumbnail).</summary>
+    // Reorder via Move() instead of clear/re-add to preserve loaded thumbnails.
     private void ApplyOrder(IEnumerable<ImageItemViewModel> ordered)
     {
-        var target = ordered.ToList(); // chụp lại thứ tự trước khi bắt đầu Move
+        var target = ordered.ToList();
         for (int i = 0; i < target.Count; i++)
         {
             int current = Items.IndexOf(target[i]);
@@ -300,11 +249,9 @@ public sealed class MainViewModel : BindableBase
         SortByNameCommand.NotifyCanExecuteChanged();
         SortByDateCommand.NotifyCanExecuteChanged();
         ClearAllCommand.NotifyCanExecuteChanged();
-        // Xoá một item đang nhập sai thì nút Xuất phải bật lại.
         Export.SetPageRangeErrors(Items.Any(i => i.HasPageRangeError));
         Export.SetItems(Items.Count, Items.FirstOrDefault()?.Path);
 
-        // Cập nhật cờ đầu/cuối để menu Lên/Xuống của từng item bật/tắt đúng.
         for (int i = 0; i < Items.Count; i++)
         {
             Items[i].IsFirst = i == 0;
@@ -313,7 +260,6 @@ public sealed class MainViewModel : BindableBase
         UpdatePageNumbers();
     }
 
-    /// <summary>Đánh số trang trong file xuất cho từng dòng. Một file PDF chiếm nhiều trang liên tiếp.</summary>
     private void UpdatePageNumbers()
     {
         int nextPage = 1;

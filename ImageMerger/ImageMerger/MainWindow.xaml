@@ -12,7 +12,6 @@
         <MicaBackdrop />
     </Window.SystemBackdrop>
 
-    <!--  Nền cửa sổ theo token (be ấm ở Light, xám đậm ở Dark), title bar đậm hơn một chút  -->
     <Grid Background="{ThemeResource McoAppBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -22,18 +21,13 @@
         <TitleBar
             x:Name="AppTitleBar"
             Height="{StaticResource McoTitleBarHeight}"
-            Background="{ThemeResource McoTitleBarBrush}"
+            Background="{ThemeResource McoAppBackgroundBrush}"
             Title="Minh Chứng Ơi">
             <TitleBar.IconSource>
                 <ImageIconSource ImageSource="Assets/AppIcon.ico" />
             </TitleBar.IconSource>
         </TitleBar>
 
-        <!--
-            The Frame hosts pages for your application content. Add your UI to
-            MainPage.xaml rather than here so you can use Page features such as
-            navigation events and the Loaded lifecycle.
-        -->
         <Frame x:Name="RootFrame" Grid.Row="1" />
     </Grid>
 </Window>

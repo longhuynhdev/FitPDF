@@ -14,8 +14,7 @@ using Windows.Storage;
 namespace ImageMerger;
 
 /// <summary>
-/// Cửa sổ chính. Chỉ chứa title bar và một Frame; nội dung nằm trong <see cref="MainPage"/>.
-/// Đây cũng là nơi "lắp ráp" service và ViewModel (composition root), vì chỉ cửa sổ mới có AppWindow.Id.
+/// Main window and composition root (owns <c>AppWindow.Id</c> required by pickers).
 /// </summary>
 public sealed partial class MainWindow : Window
 {
@@ -37,10 +36,8 @@ public sealed partial class MainWindow : Window
         AppWindow.SetIcon("Assets/AppIcon.ico");
         ResizeAndCenter();
 
-        // File tạm nhận từ điện thoại. TemporaryFolder đúng ý nghĩa "file tạm", và Windows còn có thể dọn giúp
-        // nếu app dọn sót (xem docs/app-data-folders.md).
+        // Clear any leftover temp files from a prior crashed session.
         var receivedFiles = new ReceivedFileStore(Path.Combine(ApplicationData.Current.TemporaryFolder.Path, "PhoneReceive"));
-        // Lúc khởi động danh sách luôn trống, nên mọi file còn lại là rác của lần chạy trước (ví dụ app bị tắt đột ngột).
         receivedFiles.Clear();
 
         var viewModel = new MainViewModel(
@@ -53,23 +50,17 @@ public sealed partial class MainWindow : Window
             receivedFiles);
         RootFrame.Navigate(typeof(MainPage), viewModel);
 
-        // Closed: sự kiện của Window khi cửa sổ đã đóng (người dùng bấm X). Không chạy nếu app bị tắt bằng Task Manager.
         Closed += (_, _) => viewModel.CleanupOnExit();
     }
 
-    /// <summary>
-    /// Đặt kích thước mặc định và căn giữa cửa sổ trong vùng làm việc của màn hình.
-    /// AppWindow dùng pixel vật lý, nên kích thước DIP phải nhân với hệ số DPI.
-    /// </summary>
     private void ResizeAndCenter()
     {
+        // AppWindow operates in physical pixels, so scale DIPs by window DPI.
         IntPtr hwnd = Win32Interop.GetWindowFromWindowId(AppWindow.Id);
         double scale = GetDpiForWindow(hwnd) / 96.0;
 
-        // DisplayArea = một màn hình; WorkArea là phần màn hình không tính taskbar.
         RectInt32 workArea = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest).WorkArea;
 
-        // Không cho cửa sổ lớn hơn vùng làm việc (ví dụ 720 DIP ở scale 150% = 1080 px, cao hơn màn hình 1080p trừ taskbar).
         int width = Math.Min((int)(DefaultWidthDip * scale), workArea.Width);
         int height = Math.Min((int)(DefaultHeightDip * scale), workArea.Height);
         int x = workArea.X + (workArea.Width - width) / 2;
@@ -77,8 +68,6 @@ public sealed partial class MainWindow : Window
 
         AppWindow.MoveAndResize(new RectInt32(x, y, width, height));
 
-        // OverlappedPresenter: kiểu cửa sổ thường (có viền, thu nhỏ/phóng to được).
-        // PreferredMinimum*: Windows không cho kéo cửa sổ nhỏ hơn mức này. Cũng tính bằng pixel vật lý.
         if (AppWindow.Presenter is OverlappedPresenter presenter)
         {
             presenter.PreferredMinimumWidth = (int)(MinWidthDip * scale);

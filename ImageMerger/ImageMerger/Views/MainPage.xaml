@@ -10,14 +10,7 @@
     xmlns:vm="using:ImageMerger.ViewModels"
     mc:Ignorable="d">
 
-    <!--
-        AllowDrop + Background (dù là Transparent) để cả trang nhận được file kéo từ Explorer.
-        Không có Background thì vùng trống không "bắt" được chuột/kéo thả.
-        Sự kiện DragOver/Drop được đăng ký trong code-behind (xem MainPage.xaml.cs).
-
-        Bố cục (design/DESIGN_SPEC.md mục 2): cột trái là card "Bước 1" (danh sách trang),
-        cột phải là panel xuất 400 px ("Bước 2" giới hạn dung lượng, "Bước 3" xuất PDF).
-    -->
+    <!-- Transparent background is required for hit-testing drag-and-drop across empty space. -->
     <Grid
         x:Name="RootGrid"
         AllowDrop="True"
@@ -27,11 +20,6 @@
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <!--
-            AdaptiveTrigger: VisualStateManager tự chuyển trạng thái theo chiều rộng cửa sổ.
-            Cửa sổ hẹp (dưới 1100 DIP) thì panel xuất thu về 360 px để danh sách còn chỗ.
-            Trạng thái nào có MinWindowWidth lớn nhất mà vẫn thoả thì thắng.
-        -->
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup>
                 <VisualState x:Name="WideState">
@@ -50,16 +38,11 @@
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
 
-        <!--
-            ===== Cột trái: card "Bước 1" (danh sách trang) =====
-            Card = Border nền Surface, viền 1px, bo 8 (xem design/DESIGN_SPEC.md mục 2 và 3.1–3.3).
-            Bên trong: tiêu đề | các thanh trạng thái | danh sách (hoặc màn hình trống).
-        -->
         <Border
             Margin="24,20,24,24"
             Padding="20,16,20,20"
             Background="{ThemeResource McoSurfaceBrush}"
-            BorderBrush="{ThemeResource McoStrokeBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="{StaticResource McoCardCornerRadius}">
             <Grid>
@@ -69,13 +52,11 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <!--  Tiêu đề: [Bước 1] Thêm ảnh, xếp trang · 8 trang      [Thêm ảnh] [Nhận từ điện thoại] [Khác]  -->
                 <Grid
                     MinHeight="44"
                     Margin="0,0,0,14"
                     ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -88,70 +69,39 @@
                         Grid.Column="1"
                         VerticalAlignment="Center"
                         Style="{StaticResource McoSubtitleTextStyle}"
-                        Text="Thêm ảnh, xếp trang"
-                        TextWrapping="NoWrap" />
+                        Text="Thêm ảnh, sắp xếp ảnh theo thứ tự mong muốn"
+                        TextWrapping="Wrap" />
 
-                    <!--  Trạng thái A (trống) thì ẩn các nút: màn hình trống đã có nút to hơn  -->
                     <StackPanel
-                        Grid.Column="3"
+                        Grid.Column="2"
+                        VerticalAlignment="Center"
                         Orientation="Horizontal"
                         Spacing="8"
                         Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.HasItems), Mode=OneWay}">
                         <Button
-                            Command="{x:Bind ViewModel.AddImagesCommand}"
+                            AutomationProperties.Name="Sắp xếp"
                             IsEnabled="{x:Bind ViewModel.Export.IsNotExporting, Mode=OneWay}"
                             Style="{StaticResource McoButtonStyle}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon
-                                    Foreground="{ThemeResource McoAccentTextBrush}"
-                                    Glyph="&#xE710;"
-                                    Style="{StaticResource McoCommandIconStyle}" />
-                                <TextBlock Text="Thêm ảnh" />
-                            </StackPanel>
-                        </Button>
-
-                        <!--  Mở dialog là việc thuần UI nên xử lý ở code-behind (OnPhoneReceiveClick). Đang nhận thì ẩn, vì đã có thanh "Đang nhận".  -->
-                        <Button
-                            Click="OnPhoneReceiveClick"
-                            Style="{StaticResource McoButtonStyle}"
-                            Visibility="{x:Bind helpers:XamlFunctions.ToVisibilityInverse(ViewModel.PhoneReceive.IsRunning), Mode=OneWay}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE8EA;" Style="{StaticResource McoCommandIconStyle}" />
-                                <TextBlock Text="Nhận từ điện thoại" />
-                            </StackPanel>
-                        </Button>
-
-                        <Button
-                            AutomationProperties.Name="Khác"
-                            IsEnabled="{x:Bind ViewModel.Export.IsNotExporting, Mode=OneWay}"
-                            Style="{StaticResource McoButtonStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE712;" Style="{StaticResource McoCommandIconStyle}" />
-                                <TextBlock Text="Khác" />
+                                <TextBlock Text="Sắp xếp" />
+                                <FontIcon FontSize="12" Glyph="&#xE70D;" />
                             </StackPanel>
                             <Button.Flyout>
                                 <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                    <MenuFlyoutItem Command="{x:Bind ViewModel.SortByNameCommand}" Text="Sắp xếp theo tên" />
-                                    <MenuFlyoutItem Command="{x:Bind ViewModel.SortByDateCommand}" Text="Sắp xếp theo ngày sửa" />
-                                    <MenuFlyoutSeparator />
-                                    <!--  Xoá hết là thao tác phá huỷ nên hỏi lại bằng ContentDialog (xem OnClearAllClick)  -->
-                                    <MenuFlyoutItem
-                                        Click="OnClearAllClick"
-                                        IsEnabled="{x:Bind ViewModel.HasItems, Mode=OneWay}"
-                                        Text="Xoá tất cả…">
-                                        <MenuFlyoutItem.Icon>
-                                            <FontIcon Glyph="&#xE74D;" />
-                                        </MenuFlyoutItem.Icon>
-                                    </MenuFlyoutItem>
+                                    <MenuFlyoutItem Command="{x:Bind ViewModel.SortByNameCommand}" Text="Theo tên" />
+                                    <MenuFlyoutItem Command="{x:Bind ViewModel.SortByDateCommand}" Text="Theo ngày sửa đổi" />
                                 </MenuFlyout>
                             </Button.Flyout>
                         </Button>
+                        <Button
+                            Click="OnClearAllClick"
+                            Content="Xoá tất cả"
+                            IsEnabled="{x:Bind ViewModel.Export.IsNotExporting, Mode=OneWay}"
+                            Style="{StaticResource McoButtonStyle}" />
                     </StackPanel>
                 </Grid>
 
-                <!--  Các thanh trạng thái. Mỗi thanh tự có Margin dưới, để thanh bị ẩn không để lại khoảng trống.  -->
                 <StackPanel Grid.Row="1">
-                    <!--  Đang nhận từ điện thoại: thanh nền xanh nhạt, luôn hiện cho tới khi bấm "Dừng nhận"  -->
                     <Grid
                         Margin="0,0,0,14"
                         Padding="16,6,6,6"
@@ -169,7 +119,7 @@
                         <Ellipse
                             Width="10"
                             Height="10"
-                            Fill="{ThemeResource McoAccentBrush}" />
+                            Fill="{ThemeResource AccentFillColorDefaultBrush}" />
                         <TextBlock
                             Grid.Column="1"
                             VerticalAlignment="Center"
@@ -179,7 +129,7 @@
                         <TextBlock
                             Grid.Column="2"
                             VerticalAlignment="Center"
-                            Foreground="{ThemeResource McoTextSecondaryBrush}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Style="{StaticResource McoBodyTextStyle}"
                             Text="Ảnh gửi lên sẽ tự vào cuối danh sách."
                             TextTrimming="CharacterEllipsis"
@@ -196,12 +146,11 @@
                             Style="{StaticResource McoButtonStyle}" />
                     </Grid>
 
-                    <!--  Trạng thái E: đang xuất thì khoá danh sách, để thứ tự trang và file tạm không đổi giữa chừng  -->
                     <Grid
                         Height="40"
                         Margin="0,0,0,14"
                         Padding="16,0"
-                        Background="{ThemeResource McoInfoSoftBrush}"
+                        Background="{ThemeResource McoAccentSoftBrush}"
                         ColumnSpacing="10"
                         CornerRadius="6"
                         Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsExporting), Mode=OneWay}">
@@ -210,7 +159,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <FontIcon
-                            Foreground="{ThemeResource McoInfoBrush}"
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                             Glyph="&#xE72E;"
                             Style="{StaticResource McoCommandIconStyle}" />
                         <TextBlock
@@ -222,7 +171,6 @@
                             TextWrapping="NoWrap" />
                     </Grid>
 
-                    <!--  InfoBar chung: cảnh báo file không hỗ trợ, báo đã nhận ảnh từ điện thoại  -->
                     <InfoBar
                         Margin="0,0,0,14"
                         IsOpen="{x:Bind ViewModel.IsStatusOpen, Mode=TwoWay}"
@@ -231,17 +179,12 @@
                         Title="{x:Bind ViewModel.StatusTitle, Mode=OneWay}" />
                 </StackPanel>
 
-                <!--
-                    ===== Trạng thái A: chưa có trang =====
-                    Vùng thả lớn viền nét đứt. Cả trang đều nhận file kéo thả (RootGrid), vùng này chỉ để chỉ chỗ cho người dùng.
-                    ScrollViewer: cửa sổ thấp (600 px) thì nội dung cuộn được thay vì bị cắt; khung nét đứt nằm ngoài nên không cuộn theo.
-                -->
                 <Grid Grid.Row="2" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.IsEmpty), Mode=OneWay}">
                     <Rectangle
                         Fill="{ThemeResource McoAppBackgroundBrush}"
                         RadiusX="8"
                         RadiusY="8"
-                        Stroke="{ThemeResource McoStrokeStrongBrush}"
+                        Stroke="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
                         StrokeDashArray="4,3"
                         StrokeThickness="2" />
                     <ScrollViewer Padding="32" VerticalScrollBarVisibility="Auto">
@@ -251,7 +194,7 @@
                             Spacing="18">
                             <FontIcon
                                 FontSize="56"
-                                Foreground="{ThemeResource McoAccentTextBrush}"
+                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                 Glyph="&#xE7C3;" />
                             <TextBlock
                                 HorizontalAlignment="Center"
@@ -264,19 +207,15 @@
                             <TextBlock
                                 MaxWidth="520"
                                 HorizontalAlignment="Center"
-                                Foreground="{ThemeResource McoTextSecondaryBrush}"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Style="{StaticResource McoBodyTextStyle}"
-                                Text="Bạn có thể dùng ảnh chụp giấy tờ (JPG, PNG, HEIC) hoặc file PDF. Mỗi ảnh sẽ thành một trang."
+                                Text="Hỗ trợ định dạng ảnh (JPG, PNG, HEIC) hoặc file PDF."
                                 TextAlignment="Center" />
 
-                            <!--
-                                Hai cách thêm ảnh, nặng nhẹ ngang nhau, ngăn bởi chữ "hoặc".
-                                Chữ "hoặc" nằm đè lên giữa khung (ColumnSpan 3): hai nút rộng bằng nhau nên tâm khung chính là đường ngăn.
-                            -->
                             <Border
                                 HorizontalAlignment="Center"
                                 Background="{ThemeResource McoSurfaceBrush}"
-                                BorderBrush="{ThemeResource McoAccentBrush}"
+                                BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
                                 BorderThickness="1.5"
                                 CornerRadius="{StaticResource McoCardCornerRadius}">
                                 <Grid>
@@ -294,21 +233,21 @@
                                             </Grid.ColumnDefinitions>
                                             <Border Style="{StaticResource McoIconCircleStyle}">
                                                 <FontIcon
-                                                    Foreground="{ThemeResource McoAccentTextBrush}"
+                                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                                     Glyph="&#xE8B7;"
                                                     Style="{StaticResource McoCommandIconStyle}" />
                                             </Border>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                 <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="Chọn ảnh từ máy" />
-                                                <TextBlock Style="{StaticResource McoCaptionTextStyle}" Text="Ảnh hoặc PDF đã lưu trong máy" />
                                             </StackPanel>
                                         </Grid>
                                     </Button>
 
-                                    <Rectangle Grid.Column="1" Fill="{ThemeResource McoStrokeBrush}" />
+                                    <Rectangle Grid.Column="1" Fill="{ThemeResource CardStrokeColorDefaultBrush}" />
 
                                     <Button
                                         Grid.Column="2"
+                                        HorizontalContentAlignment="Center"
                                         Click="OnPhoneReceiveClick"
                                         Style="{StaticResource McoChoiceButtonStyle}">
                                         <Grid ColumnSpacing="12">
@@ -318,13 +257,12 @@
                                             </Grid.ColumnDefinitions>
                                             <Border Style="{StaticResource McoIconCircleStyle}">
                                                 <FontIcon
-                                                    Foreground="{ThemeResource McoAccentTextBrush}"
+                                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                                     Glyph="&#xE8EA;"
                                                     Style="{StaticResource McoCommandIconStyle}" />
                                             </Border>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="Nhận từ điện thoại" />
-                                                <TextBlock Style="{StaticResource McoCaptionTextStyle}" Text="Chụp bằng điện thoại rồi gửi sang" />
+                                                <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="Gửi từ điện thoại" />
                                             </StackPanel>
                                         </Grid>
                                     </Button>
@@ -341,104 +279,19 @@
                                     </Border>
                                 </Grid>
                             </Border>
-
-                            <!--  Ba bước, để người dùng hiểu cách dùng mà không cần hướng dẫn. Bước 1 tô đậm: đang ở bước này.  -->
-                            <Grid
-                                MaxWidth="760"
-                                Margin="0,2,0,0"
-                                ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <Border Style="{StaticResource McoStepCardStyle}">
-                                    <Grid ColumnSpacing="12">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Border
-                                            VerticalAlignment="Top"
-                                            Background="{ThemeResource McoAccentBrush}"
-                                            Style="{StaticResource McoStepPillStyle}">
-                                            <TextBlock
-                                                Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
-                                                Style="{StaticResource McoStepPillTextStyle}"
-                                                Text="Bước 1" />
-                                        </Border>
-                                        <StackPanel Grid.Column="1">
-                                            <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="Thêm ảnh" />
-                                            <TextBlock Style="{StaticResource McoCaptionTextStyle}" Text="Đưa ảnh giấy tờ vào ô ở trên" />
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-
-                                <Border Grid.Column="1" Style="{StaticResource McoStepCardStyle}">
-                                    <Grid ColumnSpacing="12">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Border
-                                            VerticalAlignment="Top"
-                                            Background="{ThemeResource McoMeterTrackBrush}"
-                                            Style="{StaticResource McoStepPillStyle}">
-                                            <TextBlock
-                                                Foreground="{ThemeResource McoTextPrimaryBrush}"
-                                                Style="{StaticResource McoStepPillTextStyle}"
-                                                Text="Bước 2" />
-                                        </Border>
-                                        <StackPanel Grid.Column="1">
-                                            <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="Chọn dung lượng" />
-                                            <TextBlock Style="{StaticResource McoCaptionTextStyle}" Text="Chọn đúng số MB mà nơi nộp cho phép" />
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-
-                                <Border Grid.Column="2" Style="{StaticResource McoStepCardStyle}">
-                                    <Grid ColumnSpacing="12">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Border
-                                            VerticalAlignment="Top"
-                                            Background="{ThemeResource McoMeterTrackBrush}"
-                                            Style="{StaticResource McoStepPillStyle}">
-                                            <TextBlock
-                                                Foreground="{ThemeResource McoTextPrimaryBrush}"
-                                                Style="{StaticResource McoStepPillTextStyle}"
-                                                Text="Bước 3" />
-                                        </Border>
-                                        <StackPanel Grid.Column="1">
-                                            <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="Xuất PDF" />
-                                            <TextBlock Style="{StaticResource McoCaptionTextStyle}" Text="Máy tự nén cho vừa, bạn chỉ cần nộp" />
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-                            </Grid>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
 
-                <!--
-                    ===== Có trang: danh sách + thanh "Thêm trang vào cuối hồ sơ" =====
-                    Danh sách cuộn được (hàng *), thanh thêm trang ghim cố định bên dưới (hàng Auto), nên lúc nào cũng thấy.
-                -->
                 <Border
                     Grid.Row="2"
                     Background="{ThemeResource McoSurfaceBrush}"
-                    BorderBrush="{ThemeResource McoStrokeBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="{StaticResource McoCardCornerRadius}"
                     Opacity="{x:Bind helpers:XamlFunctions.DimIf(ViewModel.Export.IsExporting), Mode=OneWay}"
                     Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.HasItems), Mode=OneWay}">
-                    <!--
-                        ContentControl chỉ để bọc: IsEnabled=false trên một Control thì mọi control bên trong cũng bị tắt,
-                        nên khoá cả danh sách lẫn các nút bằng một chỗ duy nhất.
-                    -->
+                    <!-- Wrapper disables the entire list and footer actions together while exporting -->
                     <ContentControl
                         HorizontalContentAlignment="Stretch"
                         VerticalContentAlignment="Stretch"
@@ -450,22 +303,14 @@
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
-                            <!--
-                                CanReorderItems + CanDragItems + AllowDrop: ListView tự xử lý kéo thả để đổi thứ tự.
-                                Khi thả, ListView gọi Remove + Insert trên ObservableCollection, nên ViewModel
-                                luôn giữ đúng thứ tự mà không cần code thêm.
-                            -->
                             <ListView
+                                x:Name="PageList"
                                 AllowDrop="True"
                                 AutomationProperties.Name="Danh sách trang"
                                 CanDragItems="True"
                                 CanReorderItems="True"
                                 ItemsSource="{x:Bind ViewModel.Items}"
                                 SelectionMode="None">
-                                <!--
-                                    ItemContainerStyle: style của "vỏ" ListViewItem bọc quanh mỗi dòng.
-                                    Bỏ padding/margin/bo góc mặc định để dòng chạm sát hai mép và đường kẻ dưới chạy hết chiều ngang.
-                                -->
                                 <ListView.ItemContainerStyle>
                                     <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
                                         <Setter Property="Padding" Value="0" />
@@ -477,12 +322,11 @@
                                 </ListView.ItemContainerStyle>
 
                                 <ListView.ItemTemplate>
-                                    <!--  x:DataType cho x:Bind biết kiểu của từng item để kiểm tra lúc compile  -->
                                     <DataTemplate x:DataType="vm:ImageItemViewModel">
                                         <Grid
                                             Height="{StaticResource McoPageRowHeight}"
                                             Padding="8,0,12,0"
-                                            BorderBrush="{ThemeResource McoStrokeBrush}"
+                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                             BorderThickness="0,0,0,1"
                                             ColumnSpacing="12">
                                             <Grid.ColumnDefinitions>
@@ -495,29 +339,24 @@
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
 
-                                            <!--
-                                                Tay nắm 6 chấm, chỉ để gợi ý "kéo được". Kéo ở bất cứ đâu trên dòng (trừ nút) đều đổi được thứ tự.
-                                                Canvas: đặt từng chấm theo toạ độ tuyệt đối (Canvas.Left/Top).
-                                            -->
                                             <Canvas
                                                 Width="20"
                                                 Height="20"
                                                 VerticalAlignment="Center"
                                                 Background="Transparent"
                                                 ToolTipService.ToolTip="Kéo để đổi chỗ">
-                                                <Ellipse Canvas.Left="5.5" Canvas.Top="3" Width="3" Height="3" Fill="{ThemeResource McoTextSecondaryBrush}" />
-                                                <Ellipse Canvas.Left="11.5" Canvas.Top="3" Width="3" Height="3" Fill="{ThemeResource McoTextSecondaryBrush}" />
-                                                <Ellipse Canvas.Left="5.5" Canvas.Top="8.5" Width="3" Height="3" Fill="{ThemeResource McoTextSecondaryBrush}" />
-                                                <Ellipse Canvas.Left="11.5" Canvas.Top="8.5" Width="3" Height="3" Fill="{ThemeResource McoTextSecondaryBrush}" />
-                                                <Ellipse Canvas.Left="5.5" Canvas.Top="14" Width="3" Height="3" Fill="{ThemeResource McoTextSecondaryBrush}" />
-                                                <Ellipse Canvas.Left="11.5" Canvas.Top="14" Width="3" Height="3" Fill="{ThemeResource McoTextSecondaryBrush}" />
+                                                <Ellipse Canvas.Left="5.5" Canvas.Top="3" Width="3" Height="3" Fill="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                <Ellipse Canvas.Left="11.5" Canvas.Top="3" Width="3" Height="3" Fill="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                <Ellipse Canvas.Left="5.5" Canvas.Top="8.5" Width="3" Height="3" Fill="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                <Ellipse Canvas.Left="11.5" Canvas.Top="8.5" Width="3" Height="3" Fill="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                <Ellipse Canvas.Left="5.5" Canvas.Top="14" Width="3" Height="3" Fill="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                <Ellipse Canvas.Left="11.5" Canvas.Top="14" Width="3" Height="3" Fill="{ThemeResource TextFillColorSecondaryBrush}" />
                                             </Canvas>
 
-                                            <!--  Số trang trong file xuất. File PDF chiếm nhiều trang, ví dụ "3–5".  -->
                                             <TextBlock
                                                 Grid.Column="1"
                                                 VerticalAlignment="Center"
-                                                Foreground="{ThemeResource McoTextSecondaryBrush}"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                 Style="{StaticResource McoBodyStrongTextStyle}"
                                                 Text="{x:Bind PageNumberText, Mode=OneWay}"
                                                 TextAlignment="Center"
@@ -527,8 +366,8 @@
                                                 Grid.Column="2"
                                                 Width="40"
                                                 Height="52"
-                                                Background="{ThemeResource McoMeterTrackBrush}"
-                                                BorderBrush="{ThemeResource McoStrokeBrush}"
+                                                Background="{ThemeResource McoNeutralSoftBrush}"
+                                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                                 BorderThickness="1"
                                                 CornerRadius="3">
                                                 <Grid>
@@ -552,9 +391,8 @@
                                                     Text="{x:Bind SizeText, Mode=OneWay}"
                                                     TextTrimming="CharacterEllipsis"
                                                     TextWrapping="NoWrap" />
-                                                <!--  Lỗi ô chọn trang (chỉ PDF), chữ đỏ ngay dưới tên file  -->
                                                 <TextBlock
-                                                    Foreground="{ThemeResource McoCriticalBrush}"
+                                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                                                     Style="{StaticResource McoCaptionTextStyle}"
                                                     Text="{x:Bind PageRangeError, Mode=OneWay}"
                                                     TextTrimming="CharacterEllipsis"
@@ -563,10 +401,6 @@
                                                     Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(HasPageRangeError), Mode=OneWay}" />
                                             </StackPanel>
 
-                                            <!--
-                                                Ô chọn trang, chỉ có ở file PDF. Cú pháp giống hộp thoại In ("1-3, 5"), để trống = tất cả.
-                                                Bị khoá (IsEnabled) cho tới khi đọc xong PDF.
-                                            -->
                                             <StackPanel
                                                 Grid.Column="4"
                                                 VerticalAlignment="Center"
@@ -584,14 +418,9 @@
                                                     AutomationProperties.Name="Chọn trang"
                                                     IsEnabled="{x:Bind IsPageRangeEnabled, Mode=OneWay}"
                                                     Text="{x:Bind PageRangeText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                                <TextBlock
-                                                    Width="92"
-                                                    VerticalAlignment="Center"
-                                                    Style="{StaticResource McoCaptionTextStyle}"
-                                                    Text="Để trống = lấy tất cả" />
+                                                
                                             </StackPanel>
 
-                                            <!--  Menu Di chuyển. Mục nào không làm được (vd "Lên đầu" ở dòng đầu) tự mờ đi nhờ CanExecute của command.  -->
                                             <Button
                                                 Grid.Column="5"
                                                 VerticalAlignment="Center"
@@ -604,112 +433,102 @@
                                                     <MenuFlyout Placement="BottomEdgeAlignedRight">
                                                         <MenuFlyoutItem Command="{x:Bind MoveToTopCommand}" Text="Lên đầu">
                                                             <MenuFlyoutItem.Icon>
-                                                                <FontIcon Foreground="{ThemeResource McoAccentTextBrush}" Glyph="&#xEDDB;" />
+                                                                <FontIcon Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xEDDB;" />
                                                             </MenuFlyoutItem.Icon>
                                                         </MenuFlyoutItem>
                                                         <MenuFlyoutItem Command="{x:Bind MoveUpCommand}" Text="Lên 1 trang">
                                                             <MenuFlyoutItem.Icon>
-                                                                <FontIcon Foreground="{ThemeResource McoAccentTextBrush}" Glyph="&#xE74A;" />
+                                                                <FontIcon Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xE74A;" />
                                                             </MenuFlyoutItem.Icon>
                                                         </MenuFlyoutItem>
                                                         <MenuFlyoutSeparator />
                                                         <MenuFlyoutItem Command="{x:Bind MoveDownCommand}" Text="Xuống 1 trang">
                                                             <MenuFlyoutItem.Icon>
-                                                                <FontIcon Foreground="{ThemeResource McoAccentTextBrush}" Glyph="&#xE74B;" />
+                                                                <FontIcon Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xE74B;" />
                                                             </MenuFlyoutItem.Icon>
                                                         </MenuFlyoutItem>
                                                         <MenuFlyoutItem Command="{x:Bind MoveToBottomCommand}" Text="Xuống cuối">
                                                             <MenuFlyoutItem.Icon>
-                                                                <FontIcon Foreground="{ThemeResource McoAccentTextBrush}" Glyph="&#xEDDC;" />
+                                                                <FontIcon Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xEDDC;" />
                                                             </MenuFlyoutItem.Icon>
                                                         </MenuFlyoutItem>
                                                     </MenuFlyout>
                                                 </Button.Flyout>
                                             </Button>
 
-                                            <!--  Nút Xoá luôn hiện (không chỉ khi rê chuột), để người dùng không phải đi tìm  -->
                                             <Button
-                                                Grid.Column="6"
-                                                VerticalAlignment="Center"
-                                                AutomationProperties.Name="Xoá trang"
-                                                Command="{x:Bind RemoveCommand}"
-                                                Style="{StaticResource McoButtonStyle}"
-                                                ToolTipService.ToolTip="Bỏ trang này khỏi hồ sơ">
-                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                AutomationProperties.Name="Xoá tất cả"
+                                                Click="OnClearAllClick"
+                                                IsEnabled="{x:Bind ViewModel.Export.IsNotExporting, Mode=OneWay}"
+                                                Style="{StaticResource McoButtonStyle}">        
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <FontIcon Glyph="&#xE74D;" Style="{StaticResource McoCommandIconStyle}" />
-                                                    <TextBlock Text="Xoá" />
+                                                    <TextBlock Text="Xoá tất cả" VerticalAlignment="Center" />
                                                 </StackPanel>
                                             </Button>
+
                                         </Grid>
                                     </DataTemplate>
                                 </ListView.ItemTemplate>
                             </ListView>
 
-                            <!--  Thanh "Thêm trang vào cuối hồ sơ": ghim dưới danh sách, luôn nhìn thấy  -->
                             <Border
                                 Grid.Row="1"
                                 Padding="12"
-                                BorderBrush="{ThemeResource McoStrokeBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="0,1,0,0">
                                 <Grid MinHeight="72">
                                     <Rectangle
                                         Fill="{ThemeResource McoAppBackgroundBrush}"
                                         RadiusX="6"
                                         RadiusY="6"
-                                        Stroke="{ThemeResource McoStrokeStrongBrush}"
+                                        Stroke="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
                                         StrokeDashArray="4,3"
                                         StrokeThickness="2" />
                                     <Grid Padding="16,12,12,12" ColumnSpacing="14">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <Border VerticalAlignment="Center" Style="{StaticResource McoIconCircleStyle}">
-                                            <FontIcon
-                                                FontSize="20"
-                                                Foreground="{ThemeResource McoAccentTextBrush}"
-                                                Glyph="&#xE710;" />
-                                        </Border>
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <StackPanel VerticalAlignment="Center">
                                             <TextBlock
                                                 Style="{StaticResource McoBodyStrongTextStyle}"
-                                                Text="Thêm trang vào cuối hồ sơ"
+                                                Text="Thêm ảnh"
                                                 TextTrimming="CharacterEllipsis"
                                                 TextWrapping="NoWrap" />
                                             <TextBlock
-                                                Foreground="{ThemeResource McoTextSecondaryBrush}"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                 Style="{StaticResource McoBodyTextStyle}"
-                                                Text="Kéo thả ảnh hoặc PDF vào đây"
+                                                Text="Kéo thả ảnh hoặc file PDF vào đây"
                                                 TextTrimming="CharacterEllipsis"
                                                 TextWrapping="NoWrap" />
                                         </StackPanel>
                                         <Button
-                                            Grid.Column="2"
+                                            Grid.Column="1"
                                             VerticalAlignment="Center"
                                             Command="{x:Bind ViewModel.AddImagesCommand}"
                                             Style="{StaticResource McoButtonStyle}">
                                             <StackPanel Orientation="Horizontal" Spacing="8">
                                                 <FontIcon
-                                                    Foreground="{ThemeResource McoAccentTextBrush}"
+                                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                                     Glyph="&#xE8B7;"
                                                     Style="{StaticResource McoCommandIconStyle}" />
                                                 <TextBlock Text="Chọn ảnh từ máy" />
                                             </StackPanel>
                                         </Button>
                                         <Button
-                                            Grid.Column="3"
+                                            Grid.Column="2"
                                             VerticalAlignment="Center"
                                             Click="OnPhoneReceiveClick"
                                             Style="{StaticResource McoButtonStyle}"
                                             Visibility="{x:Bind helpers:XamlFunctions.ToVisibilityInverse(ViewModel.PhoneReceive.IsRunning), Mode=OneWay}">
                                             <StackPanel Orientation="Horizontal" Spacing="8">
                                                 <FontIcon
-                                                    Foreground="{ThemeResource McoAccentTextBrush}"
+                                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                                     Glyph="&#xE8EA;"
                                                     Style="{StaticResource McoCommandIconStyle}" />
-                                                <TextBlock Text="Nhận từ điện thoại" />
+                                                <TextBlock Text="Gửi từ điện thoại" />
                                             </StackPanel>
                                         </Button>
                                     </Grid>
@@ -721,19 +540,13 @@
             </Grid>
         </Border>
 
-        <!--
-            ===== Cột phải: card panel xuất =====
-            Cùng lề, viền, bo góc và khoảng đệm trên với card "Bước 1", để hai tiêu đề thẳng hàng.
-            Hàng * (cuộn được): Bước 2 (giới hạn, đồng hồ, câu trạng thái, nâng cao).
-            Hàng Auto (ghim dưới): Bước 3 (tên file, nút Xuất) / đang xuất / xong.
-        -->
         <Border
             x:Name="ExportPanel"
             Grid.Column="1"
             Width="{StaticResource McoExportPanelWidth}"
             Margin="0,20,24,24"
             Background="{ThemeResource McoSurfaceBrush}"
-            BorderBrush="{ThemeResource McoStrokeBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="{StaticResource McoCardCornerRadius}">
             <Grid>
@@ -759,11 +572,6 @@
                                 Text="Chọn giới hạn dung lượng" />
                         </Grid>
 
-                        <!--
-                            Chip giới hạn. ItemsRepeater: control hiển thị danh sách "trần" (không có chọn/cuộn như ListView),
-                            bố cục do Layout quyết định. UniformGridLayout + ItemsStretch=Fill: 5 ô rộng bằng nhau, lấp đầy hàng.
-                            GroupName chung: các RadioButton tự bỏ chọn lẫn nhau.
-                        -->
                         <ItemsRepeater AutomationProperties.Name="Giới hạn dung lượng" ItemsSource="{x:Bind ViewModel.Export.LimitChoices}">
                             <ItemsRepeater.Layout>
                                 <UniformGridLayout
@@ -783,7 +591,6 @@
                             </ItemsRepeater.ItemTemplate>
                         </ItemsRepeater>
 
-                        <!--  Ô "Khác…": nhập số MB. NumberBox tự giữ giá trị trong khoảng Minimum–Maximum.  -->
                         <StackPanel
                             Orientation="Horizontal"
                             Spacing="8"
@@ -804,12 +611,11 @@
                                 Value="{x:Bind ViewModel.Export.CustomLimitMb, Mode=TwoWay}" />
                             <TextBlock
                                 VerticalAlignment="Center"
-                                Foreground="{ThemeResource McoTextSecondaryBrush}"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Style="{StaticResource McoBodyTextStyle}"
                                 Text="MB" />
                         </StackPanel>
 
-                        <!--  Đồng hồ dung lượng (Views/SizeMeter.xaml). Mở "Tuỳ chỉnh nâng cao" thì thu gọn.  -->
                         <views:SizeMeter
                             IsCompact="{x:Bind ViewModel.Export.IsAdvancedExpanded, Mode=OneWay}"
                             IsMuted="{x:Bind ViewModel.Export.IsMeterMuted, Mode=OneWay}"
@@ -821,10 +627,7 @@
                             TabText="{x:Bind ViewModel.Export.MeterTabText, Mode=OneWay}"
                             ValueText="{x:Bind ViewModel.Export.MeterValueText, Mode=OneWay}" />
 
-                        <!--
-                            Câu trạng thái: icon + câu đầy đủ. MinHeight 44 để đổi trạng thái (tính xong / đang tính)
-                            không làm phần bên dưới nhảy lên xuống.
-                        -->
+                        <!-- Fixed MinHeight prevents layout jump as status messages change -->
                         <Grid
                             MinHeight="44"
                             ColumnSpacing="12"
@@ -836,7 +639,7 @@
                             <Grid Height="24" VerticalAlignment="Top">
                                 <FontIcon
                                     FontSize="22"
-                                    Foreground="{ThemeResource McoSuccessBrush}"
+                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                     Glyph="&#xEC61;"
                                     Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsStatusOk), Mode=OneWay}" />
                                 <ProgressRing
@@ -845,29 +648,28 @@
                                     IsActive="{x:Bind ViewModel.Export.IsStatusBusy, Mode=OneWay}" />
                                 <FontIcon
                                     FontSize="22"
-                                    Foreground="{ThemeResource McoTextSecondaryBrush}"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Glyph="&#xE946;"
                                     Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsStatusInfo), Mode=OneWay}" />
                                 <FontIcon
                                     FontSize="22"
-                                    Foreground="{ThemeResource McoCriticalBrush}"
+                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                                     Glyph="&#xE814;"
                                     Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsStatusWarning), Mode=OneWay}" />
                             </Grid>
                             <StackPanel Grid.Column="1">
                                 <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="{x:Bind ViewModel.Export.StatusTitle, Mode=OneWay}" />
                                 <TextBlock
-                                    Foreground="{ThemeResource McoTextSecondaryBrush}"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Style="{StaticResource McoBodyTextStyle}"
                                     Text="{x:Bind ViewModel.Export.StatusDetail, Mode=OneWay}"
                                     Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.HasStatusDetail), Mode=OneWay}" />
                             </StackPanel>
                         </Grid>
 
-                        <!--  Trạng thái D: nén mạnh nhất vẫn vượt giới hạn  -->
                         <Border
                             Padding="16,14"
-                            Background="{ThemeResource McoCriticalSoftBrush}"
+                            Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
                             CornerRadius="{StaticResource McoCardCornerRadius}"
                             Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsCannotFit), Mode=OneWay}">
                             <StackPanel Spacing="10">
@@ -879,11 +681,11 @@
                                     <FontIcon
                                         VerticalAlignment="Top"
                                         FontSize="20"
-                                        Foreground="{ThemeResource McoCriticalBrush}"
+                                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                                         Glyph="&#xE7BA;" />
                                     <StackPanel Grid.Column="1">
                                         <TextBlock
-                                            Foreground="{ThemeResource McoCriticalBrush}"
+                                            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                                             Style="{StaticResource McoBodyStrongTextStyle}"
                                             Text="{x:Bind ViewModel.Export.CannotFitTitle, Mode=OneWay}" />
                                         <TextBlock Style="{StaticResource McoBodyTextStyle}" Text="{x:Bind ViewModel.Export.CannotFitMessage, Mode=OneWay}" />
@@ -899,10 +701,6 @@
                             </StackPanel>
                         </Border>
 
-                        <!--
-                            Expander: tiêu đề bấm được, mở ra/thu lại phần nội dung bên dưới (mũi tên tự có).
-                            Phần nâng cao mặc định đóng: người dùng bình thường không cần đụng tới.
-                        -->
                         <Expander
                             HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Stretch"
@@ -927,14 +725,9 @@
                             </Expander.Header>
 
                             <StackPanel Spacing="10">
-                                <!--
-                                    Đang tự chỉnh: nhắc rằng máy không tự nén nữa, kèm nút bật lại.
-                                    Hai hàng (chữ ở trên, nút ở dưới) thay vì một hàng: panel chỉ rộng khoảng 320 px,
-                                    xếp ngang thì nút dài chiếm hết chỗ và chữ bị bóp thành cột hẹp.
-                                -->
                                 <Grid
                                     Padding="12,10,12,12"
-                                    Background="{ThemeResource McoWarningSoftBrush}"
+                                    Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
                                     ColumnSpacing="10"
                                     CornerRadius="6"
                                     RowSpacing="10"
@@ -951,14 +744,13 @@
                                         Margin="0,2,0,0"
                                         VerticalAlignment="Top"
                                         FontSize="18"
-                                        Foreground="{ThemeResource McoWarningBrush}"
+                                        Foreground="{ThemeResource SystemFillColorCautionBrush}"
                                         Glyph="&#xE946;" />
                                     <TextBlock
                                         Grid.Column="1"
-                                        Foreground="{ThemeResource McoTextPrimaryBrush}"
+                                        Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                         Style="{StaticResource McoBodyTextStyle}"
                                         Text="Bạn đang tự chỉnh mức nén. Ứng dụng sẽ báo khi file vượt quá giới hạn đã chọn" />
-                                    <!--  Thẳng mép trái với chữ ở trên (cột 1), không lệch sang dưới icon  -->
                                     <Button
                                         Grid.Row="1"
                                         Grid.Column="1"
@@ -993,7 +785,6 @@
                                     </ItemsRepeater.ItemTemplate>
                                 </ItemsRepeater>
 
-                                <!--  Tuỳ chỉnh: chỉ hiện khi chọn "Tuỳ chỉnh"  -->
                                 <StackPanel Spacing="6" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsCustom), Mode=OneWay}">
                                     <Grid ColumnSpacing="12">
                                         <Grid.ColumnDefinitions>
@@ -1031,7 +822,7 @@
                                             VerticalAlignment="Center"
                                             Style="{StaticResource McoBodyTextStyle}"
                                             Text="Chiều rộng tối đa" />
-                                        <!--  Để trống thì Value = NaN, ViewModel hiểu là "giữ nguyên chiều rộng".  -->
+                                        <!-- Empty value yields NaN (keep original width) -->
                                         <NumberBox
                                             Grid.Column="1"
                                             Width="110"
@@ -1046,12 +837,12 @@
                                         <TextBlock
                                             Grid.Column="2"
                                             VerticalAlignment="Center"
-                                            Foreground="{ThemeResource McoTextSecondaryBrush}"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                             Style="{StaticResource McoBodyTextStyle}"
                                             Text="px" />
                                     </Grid>
                                     <TextBlock
-                                        Foreground="{ThemeResource McoCriticalBrush}"
+                                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                                         Style="{StaticResource McoCaptionTextStyle}"
                                         Text="{x:Bind ViewModel.Export.ValidationMessage, Mode=OneWay}"
                                         Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.HasValidationError), Mode=OneWay}" />
@@ -1061,20 +852,15 @@
                     </StackPanel>
                 </ScrollViewer>
 
-                <!--  ===== Chân panel (ghim): Bước 3 / đang xuất / xong =====  -->
-                <!--
-                    Nền đặc + bo hai góc dưới khớp với card: phần chân luôn phủ kín, không lộ thứ gì
-                    vẽ tràn từ vùng cuộn phía trên (lỗi vệt tối ở hai mép trước đây).
-                -->
+                <!-- Opaque background and matching bottom corners prevent scrolled content bleeding through -->
                 <Border
                     Grid.Row="1"
                     Padding="20,18,20,20"
                     Background="{ThemeResource McoSurfaceBrush}"
-                    BorderBrush="{ThemeResource McoStrokeBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="0,1,0,0"
                     CornerRadius="0,0,8,8">
                     <Grid>
-                        <!--  Bước 3: tên file + nút Xuất  -->
                         <StackPanel Spacing="12" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsFooterIdle), Mode=OneWay}">
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
@@ -1091,7 +877,6 @@
                                     Text="Xuất PDF" />
                             </Grid>
 
-                            <!--  Kết quả không phải "xong": đã huỷ, lỗi, hoặc file thật vẫn vượt giới hạn  -->
                             <InfoBar
                                 IsOpen="{x:Bind ViewModel.Export.HasResult, Mode=TwoWay}"
                                 Message="{x:Bind ViewModel.Export.ResultMessage, Mode=OneWay}"
@@ -1108,7 +893,7 @@
                             <StackPanel Spacing="6">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <FontIcon
-                                        Foreground="{ThemeResource McoAccentTextBrush}"
+                                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                         Glyph="&#xE70F;"
                                         Style="{StaticResource McoCommandIconStyle}" />
                                     <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="Đặt tên file" />
@@ -1118,15 +903,10 @@
                                         Text="(bấm vào để sửa)" />
                                 </StackPanel>
 
-                                <!--
-                                    Ô tên file: viền + gạch chân xanh 2 px (dày 3 px khi đang gõ, xem OnFileNameGotFocus),
-                                    đuôi ".pdf" cố định bên phải. UpdateSourceTrigger=PropertyChanged: đẩy giá trị về ViewModel
-                                    sau mỗi phím gõ, nên lỗi ký tự không hợp lệ hiện ngay.
-                                -->
                                 <Grid
                                     Height="44"
-                                    Background="{ThemeResource McoControlBrush}"
-                                    BorderBrush="{ThemeResource McoStrokeStrongBrush}"
+                                    Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
                                     BorderThickness="1"
                                     CornerRadius="{StaticResource McoControlCornerRadius}">
                                     <Grid.ColumnDefinitions>
@@ -1147,11 +927,11 @@
                                         Grid.Column="1"
                                         Padding="12,0"
                                         Background="{ThemeResource McoAppBackgroundBrush}"
-                                        BorderBrush="{ThemeResource McoStrokeBrush}"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                         BorderThickness="1,0,0,0">
                                         <TextBlock
                                             VerticalAlignment="Center"
-                                            Foreground="{ThemeResource McoTextSecondaryBrush}"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                             Style="{StaticResource McoBodyTextStyle}"
                                             Text=".pdf" />
                                     </Border>
@@ -1160,16 +940,15 @@
                                         Grid.ColumnSpan="2"
                                         Height="2"
                                         VerticalAlignment="Bottom"
-                                        Fill="{ThemeResource McoAccentTextBrush}" />
+                                        Fill="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                 </Grid>
                                 <TextBlock
-                                    Foreground="{ThemeResource McoCriticalBrush}"
+                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                                     Style="{StaticResource McoCaptionTextStyle}"
                                     Text="{x:Bind ViewModel.Export.FileNameError, Mode=OneWay}"
                                     Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.HasFileNameError), Mode=OneWay}" />
                             </StackPanel>
 
-                            <!--  Nút chính duy nhất của màn hình; Ctrl+E gọi cùng command  -->
                             <Button
                                 Height="{StaticResource McoPrimaryButtonHeight}"
                                 HorizontalAlignment="Stretch"
@@ -1194,14 +973,13 @@
                                 Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.HasExportBlockedText), Mode=OneWay}" />
                         </StackPanel>
 
-                        <!--  Trạng thái E: đang xuất  -->
                         <StackPanel Spacing="12" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsExporting), Mode=OneWay}">
                             <TextBlock Style="{StaticResource McoSubtitleTextStyle}" Text="Đang xuất PDF…" />
                             <Grid>
                                 <TextBlock Style="{StaticResource McoBodyTextStyle}" Text="{x:Bind ViewModel.Export.ProgressText, Mode=OneWay}" />
                                 <TextBlock
                                     HorizontalAlignment="Right"
-                                    Foreground="{ThemeResource McoTextSecondaryBrush}"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Style="{StaticResource McoBodyTextStyle}"
                                     Text="{x:Bind ViewModel.Export.ProgressPercentText, Mode=OneWay}" />
                             </Grid>
@@ -1218,7 +996,6 @@
                                 Style="{StaticResource McoButtonStyle}" />
                         </StackPanel>
 
-                        <!--  Trạng thái F: xuất xong, file vừa giới hạn  -->
                         <StackPanel Spacing="12" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsDone), Mode=OneWay}">
                             <Border
                                 Padding="16"
@@ -1233,7 +1010,7 @@
                                         <FontIcon
                                             VerticalAlignment="Top"
                                             FontSize="26"
-                                            Foreground="{ThemeResource McoSuccessBrush}"
+                                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                             Glyph="&#xEC61;" />
                                         <TextBlock
                                             Grid.Column="1"
@@ -1272,7 +1049,6 @@
                                     Content="Mở thư mục"
                                     Style="{StaticResource McoButtonStyle}" />
                             </Grid>
-                            <!--  Đóng thẻ, trở về tên file + nút Xuất (thay cho InfoBar có nút X trước đây)  -->
                             <HyperlinkButton
                                 MinHeight="{StaticResource McoControlHeight}"
                                 HorizontalAlignment="Center"

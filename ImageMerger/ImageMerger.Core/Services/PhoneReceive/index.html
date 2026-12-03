@@ -14,7 +14,6 @@
   }
   h1 { font-size: 24px; margin: 0 0 8px; }
   p.hint { margin: 0 0 24px; opacity: .75; }
-  /* Ẩn input thật, dùng label to làm nút để dễ bấm. */
   input[type=file] { display: none; }
   .pick {
     display: block; width: 100%; padding: 20px; border-radius: 14px;
@@ -41,30 +40,26 @@
 <p class="hint">Bấm nút bên dưới để chụp ảnh, chọn ảnh có sẵn, hoặc chọn file PDF (mục “Chọn tệp”). Ảnh sẽ hiện ngay trên máy tính.</p>
 
 <label class="pick" for="files">📷 Chụp hoặc chọn ảnh</label>
-<!--
-  accept: iOS vẫn hiện menu "Thư viện ảnh / Chụp ảnh / Chọn tệp"; PDF chọn được qua "Chọn tệp".
-  Không ghi rõ image/heic, nên ảnh từ Thư viện ảnh được iOS tự chuyển sang JPEG.
--->
+<!-- Omitting image/heic lets iOS auto-convert Photo Library picks to JPEG while keeping PDF selection available. -->
 <input id="files" type="file" accept="image/*,application/pdf" multiple>
 
 <ul id="list"></ul>
 <p id="summary" class="summary"></p>
 
 <script>
-  // Token nằm trong địa chỉ trang (lấy từ mã QR), phải gửi kèm mỗi lần upload.
   const token = new URLSearchParams(location.search).get("t") || "";
   const input = document.getElementById("files");
   const list = document.getElementById("list");
   const summary = document.getElementById("summary");
 
-  // Hàng đợi: gửi lần lượt từng file, để mạng yếu vẫn ổn và mỗi file có tiến độ riêng.
+  // Upload sequentially for reliable progress on weak Wi-Fi.
   const queue = [];
   let sending = false;
   let sentCount = 0;
 
   input.addEventListener("change", () => {
     for (const file of input.files) queue.push(addRow(file));
-    input.value = ""; // cho phép chọn lại đúng những file đó
+    input.value = ""; // allow re-selecting the same files
     sendNext();
   });
 
@@ -84,7 +79,7 @@
     if (sentCount > 0) summary.textContent = `Đã gửi ${sentCount} tệp ✓`;
   }
 
-  // Dùng XMLHttpRequest thay vì fetch vì chỉ XHR báo được tiến độ upload (upload.onprogress).
+  // Use XHR instead of fetch for upload progress events.
   function upload(item) {
     const status = item.li.querySelector(".status");
     const bar = document.createElement("progress");
@@ -110,11 +105,10 @@
             : xhr.status === 413 ? "File quá lớn"
             : xhr.status === 415 ? "Định dạng không hỗ trợ"
             : "Lỗi",
-            xhr.status !== 415); // gửi lại file sai định dạng cũng không được
+            xhr.status !== 415);
         }
         resolve();
       };
-      // Hay gặp nhất: người dùng đã đóng hộp thoại trên máy tính (server tắt). Mở lại là gửi tiếp được.
       xhr.onerror = () => { bar.remove(); fail(item, "Mất kết nối. Mở lại “Từ điện thoại” trên máy tính rồi bấm Gửi lại"); resolve(); };
       xhr.send(item.file);
     });
