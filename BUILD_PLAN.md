@@ -379,7 +379,7 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 - [x] Giới hạn 200 MB mỗi file (`MaxRequestBodySize`, quá thì Kestrel trả 413). Đuôi file không có trong `SupportedFormats`: server trả **415** ngay, trang trên iPhone hiện "Định dạng không hỗ trợ" (không có nút Gửi lại).
 - [x] Mỗi file một thư mục con tên GUID trong `ApplicationData.TemporaryFolder\PhoneReceive`, tên file gốc qua `FileNameSanitizer` (bỏ thư mục, ký tự cấm, tên `CON`/`NUL`…, giới hạn 100 ký tự). Không trùng tên mà vẫn hiển thị được tên gốc.
 - [x] ~~Ghi vào `.part` rồi đổi tên~~: không cần, vì chỉ báo `FileReceived` sau khi ghi xong. Upload hỏng thì xoá thư mục của file đó.
-- [ ] Dọn thư mục tạm. Không dọn khi đóng dialog được, vì file vẫn nằm trong danh sách chờ xuất. Đề xuất: dọn lúc **khởi động app** (chạy được cả khi app bị tắt đột ngột).
+- [x] Dọn file tạm bằng `ReceivedFileStore` (Core), vẫn ở `TemporaryFolder` (đã cân nhắc `LocalCacheFolder`, xem `docs/app-data-folders.md`). Xoá khi: **khởi động app** (cả thư mục), **xoá một dòng**, **"Xoá tất cả…"**, **tắt app** (`Window.Closed`, chạy khi có thể). Chỉ xoá file nằm trong `PhoneReceive\<GUID>\`, file bị khoá thì bỏ qua.
 
 **P3. UI**
 - [x] Nút "Từ điện thoại" cạnh "Thêm ảnh". `PhoneReceiveDialog` (ContentDialog): mã QR (QRCoder → PNG → `BitmapFactory`), hướng dẫn, địa chỉ (copy được), số ảnh đã nhận, InfoBar khi lỗi. Server bật ở `Opened`, tắt ở `Closed`.

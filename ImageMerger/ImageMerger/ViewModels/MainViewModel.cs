@@ -28,6 +28,9 @@ public sealed class MainViewModel : BindableBase
     private readonly ThumbnailService _thumbnailService;
     private readonly PdfThumbnailService _pdfThumbnailService;
 
+    /// <summary>File tạm nhận từ điện thoại: xoá khi item bị xoá khỏi danh sách và khi tắt app.</summary>
+    private readonly ReceivedFileStore _receivedFiles;
+
     /// <summary>Các ảnh đang chờ tạo thumbnail. Chỉ truy cập trên UI thread nên không cần lock.</summary>
     private readonly Queue<ImageItemViewModel> _thumbnailQueue = new();
     private bool _isProcessingThumbnails;
@@ -38,8 +41,10 @@ public sealed class MainViewModel : BindableBase
         PdfThumbnailService pdfThumbnailService,
         PdfExporter pdfExporter,
         ISizeEstimator sizeEstimator,
-        PhoneReceiveServer phoneReceiveServer)
+        PhoneReceiveServer phoneReceiveServer,
+        ReceivedFileStore receivedFiles)
     {
+        _receivedFiles = receivedFiles;
         _filePickerService = filePickerService;
         _thumbnailService = thumbnailService;
         _pdfThumbnailService = pdfThumbnailService;
@@ -239,7 +244,15 @@ public sealed class MainViewModel : BindableBase
         if (newIndex != oldIndex) Items.Move(oldIndex, newIndex);
     }
 
-    private void RemoveItem(ImageItemViewModel item) => Items.Remove(item);
+    /// <summary>
+    /// Xoá một dòng. Nếu file nhận từ điện thoại thì xoá luôn file tạm (file của người dùng trên máy thì không đụng tới).
+    /// Không xoá file trong Items.CollectionChanged: kéo đổi thứ tự cũng phát ra Remove rồi Insert.
+    /// </summary>
+    private void RemoveItem(ImageItemViewModel item)
+    {
+        Items.Remove(item);
+        _receivedFiles.TryDelete(item.Path);
+    }
 
     /// <summary>
     /// Callback khi một file PDF vừa đọc xong (biết số trang) hoặc người dùng sửa ô chọn trang:
@@ -259,9 +272,17 @@ public sealed class MainViewModel : BindableBase
 
     private void ClearAll()
     {
+        var paths = Items.Select(i => i.Path).ToList();
         Items.Clear();
         _thumbnailQueue.Clear();
+        foreach (string path in paths) _receivedFiles.TryDelete(path);
     }
+
+    /// <summary>
+    /// MainWindow gọi khi cửa sổ đóng: xoá mọi file tạm nhận từ điện thoại.
+    /// Đây là bước "cố gắng": tắt app kiểu khác (Task Manager, mất điện) thì lần khởi động sau sẽ dọn.
+    /// </summary>
+    public void CleanupOnExit() => _receivedFiles.Clear();
 
     /// <summary>Đưa Items về đúng thứ tự mới bằng Move(), không xoá rồi thêm lại (tránh tạo lại thumbnail).</summary>
     private void ApplyOrder(IEnumerable<ImageItemViewModel> ordered)

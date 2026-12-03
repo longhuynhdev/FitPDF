@@ -35,15 +35,24 @@ public sealed partial class MainWindow : Window
         AppWindow.SetIcon("Assets/AppIcon.ico");
         ResizeAndCenter();
 
+        // File tạm nhận từ điện thoại. TemporaryFolder đúng ý nghĩa "file tạm", và Windows còn có thể dọn giúp
+        // nếu app dọn sót (xem docs/app-data-folders.md).
+        var receivedFiles = new ReceivedFileStore(Path.Combine(ApplicationData.Current.TemporaryFolder.Path, "PhoneReceive"));
+        // Lúc khởi động danh sách luôn trống, nên mọi file còn lại là rác của lần chạy trước (ví dụ app bị tắt đột ngột).
+        receivedFiles.Clear();
+
         var viewModel = new MainViewModel(
             new FilePickerService(AppWindow.Id),
             new ThumbnailService(),
             new PdfThumbnailService(),
             new PdfExporter(),
             new SampleSizeEstimator(),
-            // TemporaryFolder: thư mục tạm riêng của app (packaged), Windows có thể tự dọn khi thiếu dung lượng.
-            new PhoneReceiveServer(Path.Combine(ApplicationData.Current.TemporaryFolder.Path, "PhoneReceive")));
+            new PhoneReceiveServer(receivedFiles),
+            receivedFiles);
         RootFrame.Navigate(typeof(MainPage), viewModel);
+
+        // Closed: sự kiện của Window khi cửa sổ đã đóng (người dùng bấm X). Không chạy nếu app bị tắt bằng Task Manager.
+        Closed += (_, _) => viewModel.CleanupOnExit();
     }
 
     /// <summary>

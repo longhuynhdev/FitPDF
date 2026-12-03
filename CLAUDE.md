@@ -139,6 +139,7 @@ ImageMerger/                         // thư mục solution, chứa ImageMerger.
 │   │   │   └─ SampleSizeEstimator.cs
 │   │   └─ PhoneReceive/
 │   │       ├─ PhoneReceiveServer.cs // Kestrel: trang upload + nhận file, token trong URL
+│   │       ├─ ReceivedFileStore.cs  // file tạm nhận được (TemporaryFolder\PhoneReceive) và việc dọn dẹp
 │   │       ├─ LanAddress.cs, FileNameSanitizer.cs
 │   │       └─ index.html            // trang upload cho điện thoại (EmbeddedResource)
 │   └─ Helpers/

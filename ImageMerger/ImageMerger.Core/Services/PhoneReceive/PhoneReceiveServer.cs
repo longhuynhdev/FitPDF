@@ -25,7 +25,7 @@ public sealed class PhoneReceiveServer
 
     private static readonly Lazy<byte[]> UploadPage = new(LoadUploadPage);
 
-    private readonly string _receiveFolder;
+    private readonly ReceivedFileStore _store;
     private WebApplication? _app;
 
     /// <summary>Tạo một lần cho cả phiên app.</summary>
@@ -38,10 +38,10 @@ public sealed class PhoneReceiveServer
     private IPAddress? _ip;
     private Uri? _url;
 
-    /// <param name="receiveFolder">Thư mục lưu file nhận được. Mỗi file nằm trong một thư mục con riêng.</param>
-    public PhoneReceiveServer(string receiveFolder)
+    /// <param name="store">Nơi lưu file nhận được (mỗi file một thư mục con riêng).</param>
+    public PhoneReceiveServer(ReceivedFileStore store)
     {
-        _receiveFolder = receiveFolder;
+        _store = store;
     }
 
     /// <summary>
@@ -165,10 +165,7 @@ public sealed class PhoneReceiveServer
             return;
         }
 
-        // Mỗi file một thư mục con tên GUID: không bao giờ trùng tên, mà vẫn giữ được tên gốc để hiển thị.
-        string folder = Path.Combine(_receiveFolder, Guid.NewGuid().ToString("N"));
-        string path = Path.Combine(folder, fileName);
-        Directory.CreateDirectory(folder);
+        string path = _store.CreatePath(fileName);
 
         try
         {
@@ -181,7 +178,7 @@ public sealed class PhoneReceiveServer
         {
             // Upload hỏng giữa chừng (mất Wi-Fi, khoá màn hình, file quá lớn): xoá phần đã ghi.
             // Ném lại để Kestrel trả mã lỗi phù hợp (ví dụ 413 khi quá giới hạn).
-            Directory.Delete(folder, recursive: true);
+            _store.TryDelete(path);
             throw;
         }
 
