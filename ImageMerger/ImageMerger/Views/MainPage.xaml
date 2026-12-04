@@ -36,6 +36,20 @@
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
+            <!-- Over limit still allows export; the button is demoted from accent so the red banner's advice stands out. -->
+            <VisualStateGroup>
+                <VisualState x:Name="ExportOverLimitState">
+                    <VisualState.StateTriggers>
+                        <StateTrigger IsActive="{x:Bind ViewModel.Export.IsOverLimit, Mode=OneWay}" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="ExportButton.Style" Value="{StaticResource McoButtonStyle}" />
+                        <Setter Target="ExportButtonIcon.Glyph" Value="&#xE7BA;" />
+                        <Setter Target="ExportButtonIcon.Foreground" Value="{ThemeResource SystemFillColorCautionBrush}" />
+                        <Setter Target="ExportButtonText.Text" Value="Vẫn xuất PDF" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
 
         <Border
@@ -707,8 +721,7 @@
                         <Expander
                             HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Stretch"
-                            IsExpanded="{x:Bind ViewModel.Export.IsAdvancedExpanded, Mode=TwoWay}"
-                            Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.CanShowAdvanced), Mode=OneWay}">
+                            IsExpanded="{x:Bind ViewModel.Export.IsAdvancedExpanded, Mode=TwoWay}">
                             <Expander.Header>
                                 <Grid MinHeight="44">
                                     <Grid.ColumnDefinitions>
@@ -900,10 +913,6 @@
                                         Glyph="&#xE70F;"
                                         Style="{StaticResource McoCommandIconStyle}" />
                                     <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="Đặt tên file" />
-                                    <TextBlock
-                                        VerticalAlignment="Center"
-                                        Style="{StaticResource McoCaptionTextStyle}"
-                                        Text="(có thể đổi tên)" />
                                 </StackPanel>
 
                                 <Grid
@@ -953,6 +962,7 @@
                             </StackPanel>
 
                             <Button
+                                x:Name="ExportButton"
                                 Height="{StaticResource McoPrimaryButtonHeight}"
                                 HorizontalAlignment="Stretch"
                                 Command="{x:Bind ViewModel.Export.ExportCommand}"
@@ -963,8 +973,11 @@
                                     <KeyboardAccelerator Key="E" Modifiers="Control" />
                                 </Button.KeyboardAccelerators>
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <FontIcon Glyph="&#xE896;" Style="{StaticResource McoCommandIconStyle}" />
-                                    <TextBlock Text="Xuất PDF" />
+                                    <FontIcon
+                                        x:Name="ExportButtonIcon"
+                                        Glyph="&#xE896;"
+                                        Style="{StaticResource McoCommandIconStyle}" />
+                                    <TextBlock x:Name="ExportButtonText" Text="Xuất PDF" />
                                 </StackPanel>
                             </Button>
                             <TextBlock

@@ -185,8 +185,11 @@ public sealed class ImageItemViewModel : BindableBase
         set => SetProperty(ref _isLoading, value);
     }
 
-    /// <summary>Must be called on the UI thread; decoding runs off-thread while <see cref="BitmapImage"/> is created on UI.</summary>
-    public async Task LoadThumbnailAsync(
+    /// <summary>
+    /// Must be called on the UI thread; decoding runs off-thread while <see cref="BitmapImage"/> is created on UI.
+    /// Returns false if the file cannot be read (corrupt, password-protected, inaccessible).
+    /// </summary>
+    public async Task<bool> LoadThumbnailAsync(
         ThumbnailService thumbnailService,
         PdfThumbnailService pdfThumbnailService,
         CancellationToken cancellationToken)
@@ -202,7 +205,7 @@ public sealed class ImageItemViewModel : BindableBase
                 ApplyPageRange();
                 SizeText = $"{_kindText} {pdf.PageCount} trang · {FileSizeFormatter.Format(_fileSizeBytes)}";
                 Thumbnail = await BitmapFactory.CreateAsync(pdf.EncodedPng);
-                return;
+                return true;
             }
 
             ThumbnailResult result = await Task.Run(
@@ -211,14 +214,16 @@ public sealed class ImageItemViewModel : BindableBase
 
             Source = new ImageSourceInfo(Path, null, result.PixelWidth, result.PixelHeight);
             Thumbnail = await BitmapFactory.CreateAsync(result.EncodedPng);
+            return true;
         }
         catch (OperationCanceledException)
         {
+            return true;
         }
-        catch (Exception ex) when (ex is ImageMagick.MagickException or IOException || IsPdf)
+        catch (Exception ex) when (ex is ImageMagick.MagickException or IOException or UnauthorizedAccessException || IsPdf)
         {
             // Windows.Data.Pdf reports password-protected/corrupt PDFs via generic Exception with HResult.
-            SizeText = IsPdf ? "Không đọc được file PDF" : "Không đọc được ảnh";
+            return false;
         }
         finally
         {

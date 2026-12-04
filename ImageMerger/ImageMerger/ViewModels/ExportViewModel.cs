@@ -225,7 +225,8 @@ public sealed class ExportViewModel : BindableBase
 
     public string CannotFitMessage =>
         $"Dù đã nén tối đa, file vẫn khoảng {FileSizeFormatter.Format(_autoResult?.Estimate.Bytes ?? 0)}. " +
-        "Nén thêm sẽ làm chữ bị mờ, khó đọc. Hãy bỏ bớt trang hoặc chọn giới hạn lớn hơn.";
+        "Nén thêm sẽ làm chữ bị mờ, khó đọc. Hãy bỏ bớt trang hoặc chọn giới hạn lớn hơn. " +
+        "Bạn vẫn có thể xuất file, nhưng cổng nộp có thể không nhận.";
 
     private int NextLimitIndex => Array.FindIndex(LimitPresetsMb, mb => mb > LimitMb);
 
@@ -241,8 +242,6 @@ public sealed class ExportViewModel : BindableBase
         get => _isAdvancedExpanded;
         set => SetProperty(ref _isAdvancedExpanded, value);
     }
-
-    public bool CanShowAdvanced => !IsCannotFit;
 
     public bool IsAutoMode
     {
@@ -360,14 +359,14 @@ public sealed class ExportViewModel : BindableBase
 
     public bool HasFileNameError => FileNameError.Length > 0;
 
-    // Auto mode requires estimation to complete and fit; manual mode allows exporting over limit with a warning.
+    // Over-limit only warns, never blocks: the estimate has ±20% error and the portal may accept more than the chosen limit.
+    // Auto mode still waits for estimation so it exports at the solved step.
     private bool CanExport =>
         _itemCount > 0 && IsValid && !_hasPageRangeErrors && !HasFileNameError && !IsExporting
-        && !(IsAutoMode && IsEstimating) && !IsCannotFit;
+        && !(IsAutoMode && IsEstimating);
 
     public string ExportBlockedText =>
         _itemCount == 0 ? "Cần ít nhất 1 trang để xuất."
-        : IsCannotFit ? "Chưa xuất được vì file sẽ vượt giới hạn."
         : _hasPageRangeErrors ? "Sửa ô chọn trang để xuất."
         : HasValidationError ? "Sửa chiều rộng tối đa trong mục Tuỳ chỉnh mức nén để xuất."
         : "";
@@ -754,7 +753,7 @@ public sealed class ExportViewModel : BindableBase
             nameof(MeterPillText), nameof(IsMeterMuted), nameof(IsOverLimit),
             nameof(StatusTone), nameof(StatusTitle), nameof(StatusDetail), nameof(HasStatus), nameof(HasStatusDetail),
             nameof(IsStatusOk), nameof(IsStatusBusy), nameof(IsStatusInfo), nameof(IsStatusWarning),
-            nameof(IsCannotFit), nameof(CanShowAdvanced), nameof(CannotFitTitle), nameof(CannotFitMessage),
+            nameof(IsCannotFit), nameof(CannotFitTitle), nameof(CannotFitMessage),
             nameof(HasNextLimit), nameof(NextLimitText));
         ChooseNextLimitCommand.NotifyCanExecuteChanged();
         RaiseExportStateChanged();

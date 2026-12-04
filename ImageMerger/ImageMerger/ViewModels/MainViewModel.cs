@@ -169,17 +169,32 @@ public sealed class MainViewModel : BindableBase
     {
         if (_isProcessingThumbnails) return;
         _isProcessingThumbnails = true;
+        var unreadable = new List<string>();
         try
         {
             while (_thumbnailQueue.TryDequeue(out var item))
             {
                 if (!Items.Contains(item)) continue;
-                await item.LoadThumbnailAsync(_thumbnailService, _pdfThumbnailService, CancellationToken.None);
+                bool loaded = await item.LoadThumbnailAsync(_thumbnailService, _pdfThumbnailService, CancellationToken.None);
+                // Drop unreadable files so they never reach export, where one bad file would fail the whole PDF.
+                if (!loaded && Items.Contains(item))
+                {
+                    RemoveItem(item);
+                    unreadable.Add(item.DisplayName);
+                }
             }
         }
         finally
         {
             _isProcessingThumbnails = false;
+        }
+
+        if (unreadable.Count > 0)
+        {
+            ShowStatus(
+                InfoBarSeverity.Warning,
+                $"Đã bỏ qua {unreadable.Count} file không đọc được (file hỏng hoặc có mật khẩu)",
+                string.Join(", ", unreadable));
         }
     }
 

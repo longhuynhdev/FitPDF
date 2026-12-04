@@ -118,11 +118,19 @@ public sealed class PdfExporter
 
     private static EncodedPage EncodePage(ImageSourceInfo source, ExportOptions options)
     {
-        using MagickImage image = ExportImageLoader.Load(source, options.MaxWidth);
-        ExportImageLoader.PrepareForJpeg(image);
-        image.Quality = (uint)options.Quality;
-        byte[] jpeg = image.ToByteArray(MagickFormat.Jpeg);
-        return new EncodedPage(jpeg, (int)image.Width, (int)image.Height);
+        try
+        {
+            using MagickImage image = ExportImageLoader.Load(source, options.MaxWidth);
+            ExportImageLoader.PrepareForJpeg(image);
+            image.Quality = (uint)options.Quality;
+            byte[] jpeg = image.ToByteArray(MagickFormat.Jpeg);
+            return new EncodedPage(jpeg, (int)image.Width, (int)image.Height);
+        }
+        catch (Exception ex) when (ex is MagickException or IOException or UnauthorizedAccessException)
+        {
+            // The file may have been moved, deleted or corrupted after it was added to the list.
+            throw new InvalidDataException($"Không đọc được ảnh \"{Path.GetFileName(source.Path)}\".", ex);
+        }
     }
 
     private static (double Width, double Height) GetPageSize(int pixelWidth, int pixelHeight)
