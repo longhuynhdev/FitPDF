@@ -62,13 +62,12 @@
                     TextWrapping="NoWrap" />
             </Border>
 
-            <Border
+            <StackPanel
                 Padding="16,14,16,10"
                 Background="{ThemeResource McoAppBackgroundBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 CornerRadius="{StaticResource McoMeterCardCornerRadius}">
-                <StackPanel>
                     <Grid ColumnSpacing="6">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -179,19 +178,18 @@
                                 TextWrapping="NoWrap" />
                         </Canvas>
                     </Grid>
-                </StackPanel>
-            </Border>
+            </StackPanel>
         </StackPanel>
 
-        <Border
+        <StackPanel
             x:Name="CompactPanel"
             Padding="14,10"
             Background="{ThemeResource McoAppBackgroundBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="{StaticResource McoCardCornerRadius}"
+            Spacing="8"
             Visibility="Collapsed">
-            <StackPanel Spacing="8">
                 <Grid ColumnSpacing="6">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -258,7 +256,6 @@
                         HorizontalAlignment="Left"
                         Fill="{ThemeResource TextFillColorPrimaryBrush}" />
                 </Grid>
-            </StackPanel>
-        </Border>
+        </StackPanel>
     </Grid>
 </UserControl>

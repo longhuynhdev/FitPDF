@@ -52,14 +52,13 @@
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
 
-        <Border
+        <Grid
             Margin="24,20,24,24"
             Padding="20,16,20,20"
             Background="{ThemeResource McoSurfaceBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="{StaticResource McoCardCornerRadius}">
-            <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -138,15 +137,7 @@
                             Grid.Column="1"
                             VerticalAlignment="Center"
                             Style="{StaticResource McoBodyStrongTextStyle}"
-                            Text="Đang nhận từ điện thoại"
-                            TextWrapping="NoWrap" />
-                        <TextBlock
-                            Grid.Column="2"
-                            VerticalAlignment="Center"
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Style="{StaticResource McoBodyTextStyle}"
-                            Text="Ảnh gửi lên sẽ tự vào cuối danh sách."
-                            TextTrimming="CharacterEllipsis"
+                            Text="Đang nhận ảnh, file từ điện thoại"
                             TextWrapping="NoWrap" />
                         <Button
                             Grid.Column="3"
@@ -226,13 +217,12 @@
                                 Text="Hỗ trợ định dạng ảnh (JPG, PNG, HEIC) hoặc file PDF."
                                 TextAlignment="Center" />
 
-                            <Border
+                            <Grid
                                 HorizontalAlignment="Center"
                                 Background="{ThemeResource McoSurfaceBrush}"
                                 BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
                                 BorderThickness="1.5"
                                 CornerRadius="{StaticResource McoCardCornerRadius}">
-                                <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="1" />
@@ -291,8 +281,7 @@
                                         IsHitTestVisible="False">
                                         <TextBlock Style="{StaticResource McoCaptionTextStyle}" Text="hoặc" />
                                     </Border>
-                                </Grid>
-                            </Border>
+                            </Grid>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
@@ -554,10 +543,9 @@
                         </Grid>
                     </ContentControl>
                 </Border>
-            </Grid>
-        </Border>
+        </Grid>
 
-        <Border
+        <Grid
             x:Name="ExportPanel"
             Grid.Column="1"
             Width="{StaticResource McoExportPanelWidth}"
@@ -566,57 +554,55 @@
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="{StaticResource McoCardCornerRadius}">
-            <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Padding="20,16,20,16" Spacing="14">
-                        <Grid MinHeight="44" ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border Style="{StaticResource McoStepPillStyle}">
-                                <TextBlock Style="{StaticResource McoStepPillTextStyle}" Text="Bước 2" />
-                            </Border>
-                            <TextBlock
+                <StackPanel Padding="20,16,20,16" Spacing="14">
+                    <Grid MinHeight="44" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource McoStepPillStyle}">
+                            <TextBlock Style="{StaticResource McoStepPillTextStyle}" Text="Bước 2" />
+                        </Border>
+                        <TextBlock
                                 Grid.Column="1"
                                 VerticalAlignment="Center"
                                 Style="{StaticResource McoSubtitleTextStyle}"
                                 Text="Chọn giới hạn dung lượng" />
-                        </Grid>
+                    </Grid>
 
-                        <ItemsRepeater AutomationProperties.Name="Giới hạn dung lượng" ItemsSource="{x:Bind ViewModel.Export.LimitChoices}">
-                            <ItemsRepeater.Layout>
-                                <UniformGridLayout
+                    <ItemsRepeater AutomationProperties.Name="Giới hạn dung lượng" ItemsSource="{x:Bind ViewModel.Export.LimitChoices}">
+                        <ItemsRepeater.Layout>
+                            <UniformGridLayout
                                     ItemsStretch="Fill"
                                     MaximumRowsOrColumns="5"
                                     MinColumnSpacing="6"
                                     MinItemWidth="56" />
-                            </ItemsRepeater.Layout>
-                            <ItemsRepeater.ItemTemplate>
-                                <DataTemplate x:DataType="vm:ChoiceViewModel">
-                                    <RadioButton
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ChoiceViewModel">
+                                <RadioButton
                                         Content="{x:Bind Label}"
                                         GroupName="SizeLimit"
                                         IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
                                         Style="{StaticResource McoChipRadioButtonStyle}" />
-                                </DataTemplate>
-                            </ItemsRepeater.ItemTemplate>
-                        </ItemsRepeater>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
 
-                        <StackPanel
+                    <StackPanel
                             Orientation="Horizontal"
                             Spacing="8"
                             Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsCustomLimit), Mode=OneWay}">
-                            <TextBlock
+                        <TextBlock
                                 VerticalAlignment="Center"
                                 Style="{StaticResource McoBodyTextStyle}"
                                 Text="Giới hạn của nơi nộp:" />
-                            <NumberBox
+                        <NumberBox
                                 Width="110"
                                 MinHeight="{StaticResource McoControlHeight}"
                                 AutomationProperties.Name="Giới hạn dung lượng (MB)"
@@ -626,14 +612,14 @@
                                 SmallChange="0.5"
                                 SpinButtonPlacementMode="Compact"
                                 Value="{x:Bind ViewModel.Export.CustomLimitMb, Mode=TwoWay}" />
-                            <TextBlock
+                        <TextBlock
                                 VerticalAlignment="Center"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Style="{StaticResource McoBodyTextStyle}"
                                 Text="MB" />
-                        </StackPanel>
+                    </StackPanel>
 
-                        <views:SizeMeter
+                    <views:SizeMeter
                             IsCompact="{x:Bind ViewModel.Export.IsAdvancedExpanded, Mode=OneWay}"
                             IsMuted="{x:Bind ViewModel.Export.IsMeterMuted, Mode=OneWay}"
                             IsOverLimit="{x:Bind ViewModel.Export.IsOverLimit, Mode=OneWay}"
@@ -644,175 +630,174 @@
                             TabText="{x:Bind ViewModel.Export.MeterTabText, Mode=OneWay}"
                             ValueText="{x:Bind ViewModel.Export.MeterValueText, Mode=OneWay}" />
 
-                        <!-- Fixed MinHeight prevents layout jump as status messages change -->
-                        <Grid
+                    <!-- Fixed MinHeight prevents layout jump as status messages change -->
+                    <Grid
                             MinHeight="44"
                             ColumnSpacing="12"
                             Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.HasStatus), Mode=OneWay}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="24" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid Height="24" VerticalAlignment="Top">
-                                <FontIcon
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="24" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Height="24" VerticalAlignment="Top">
+                            <FontIcon
                                     FontSize="22"
                                     Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                     Glyph="&#xEC61;"
                                     Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsStatusOk), Mode=OneWay}" />
-                                <ProgressRing
+                            <ProgressRing
                                     Width="20"
                                     Height="20"
                                     IsActive="{x:Bind ViewModel.Export.IsStatusBusy, Mode=OneWay}" />
-                                <FontIcon
+                            <FontIcon
                                     FontSize="22"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Glyph="&#xE946;"
                                     Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsStatusInfo), Mode=OneWay}" />
-                                <FontIcon
+                            <FontIcon
                                     FontSize="22"
                                     Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                                     Glyph="&#xE814;"
                                     Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsStatusWarning), Mode=OneWay}" />
-                            </Grid>
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="{x:Bind ViewModel.Export.StatusTitle, Mode=OneWay}" />
-                                <TextBlock
+                        </Grid>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="{x:Bind ViewModel.Export.StatusTitle, Mode=OneWay}" />
+                            <TextBlock
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Style="{StaticResource McoBodyTextStyle}"
                                     Text="{x:Bind ViewModel.Export.StatusDetail, Mode=OneWay}"
                                     Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.HasStatusDetail), Mode=OneWay}" />
-                            </StackPanel>
-                        </Grid>
+                        </StackPanel>
+                    </Grid>
 
-                        <Border
+                    <StackPanel
                             Padding="16,14"
                             Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
                             CornerRadius="{StaticResource McoCardCornerRadius}"
+                            Spacing="10"
                             Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsCannotFit), Mode=OneWay}">
-                            <StackPanel Spacing="10">
-                                <Grid ColumnSpacing="10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <FontIcon
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon
                                         VerticalAlignment="Top"
                                         FontSize="20"
                                         Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                                         Glyph="&#xE7BA;" />
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock
                                             Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                                             Style="{StaticResource McoBodyStrongTextStyle}"
                                             Text="{x:Bind ViewModel.Export.CannotFitTitle, Mode=OneWay}" />
-                                        <TextBlock Style="{StaticResource McoBodyTextStyle}" Text="{x:Bind ViewModel.Export.CannotFitMessage, Mode=OneWay}" />
-                                    </StackPanel>
-                                </Grid>
-                                <Button
+                                    <TextBlock Style="{StaticResource McoBodyTextStyle}" Text="{x:Bind ViewModel.Export.CannotFitMessage, Mode=OneWay}" />
+                                </StackPanel>
+                            </Grid>
+                            <Button
                                     HorizontalAlignment="Stretch"
                                     Command="{x:Bind ViewModel.Export.ChooseNextLimitCommand}"
                                     Content="{x:Bind ViewModel.Export.NextLimitText, Mode=OneWay}"
                                     FontWeight="SemiBold"
                                     Style="{StaticResource McoButtonStyle}"
                                     Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.HasNextLimit), Mode=OneWay}" />
-                            </StackPanel>
-                        </Border>
+                    </StackPanel>
 
-                        <Expander
+                    <Expander
                             HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Stretch"
                             IsExpanded="{x:Bind ViewModel.Export.IsAdvancedExpanded, Mode=TwoWay}">
-                            <Expander.Header>
-                                <Grid MinHeight="44">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock
+                        <Expander.Header>
+                            <Grid MinHeight="44">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock
                                         VerticalAlignment="Center"
                                         Style="{StaticResource McoBodyTextStyle}"
                                         Text="Tuỳ chỉnh mức nén" />
-                                    <TextBlock
+                                <TextBlock
                                         Grid.Column="1"
                                         VerticalAlignment="Center"
                                         Style="{StaticResource McoCaptionTextStyle}"
                                         Text="{x:Bind ViewModel.Export.AdvancedHintText, Mode=OneWay}" />
-                                </Grid>
-                            </Expander.Header>
+                            </Grid>
+                        </Expander.Header>
 
-                            <StackPanel Spacing="10">
-                                <Grid
+                        <StackPanel Spacing="10">
+                            <Grid
                                     Padding="12,10,12,12"
                                     Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
                                     ColumnSpacing="10"
                                     CornerRadius="6"
                                     RowSpacing="10"
                                     Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsManualMode), Mode=OneWay}">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-                                    <FontIcon
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <FontIcon
                                         Margin="0,2,0,0"
                                         VerticalAlignment="Top"
                                         FontSize="18"
                                         Foreground="{ThemeResource SystemFillColorCautionBrush}"
                                         Glyph="&#xE946;" />
-                                    <TextBlock
+                                <TextBlock
                                         Grid.Column="1"
                                         Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                         Style="{StaticResource McoBodyTextStyle}"
-                                        Text="Bạn đang tự chỉnh mức nén, ứng dụng sẽ không tự động nén nữa và chỉ cảnh báo khi file vượt giới hạn." />
-                                    <Button
+                                        Text="Bạn đang tự chỉnh mức nén." />
+                                <Button
                                         Grid.Row="1"
                                         Grid.Column="1"
                                         HorizontalAlignment="Left"
                                         Command="{x:Bind ViewModel.Export.ReturnToAutoCommand}"
                                         Content="Về lại chế độ nén tự động"
                                         Style="{StaticResource McoButtonStyle}" />
-                                </Grid>
+                            </Grid>
 
-                                <TextBlock
+                            <TextBlock
                                     Style="{StaticResource McoCaptionTextStyle}"
                                     Text="Chọn mức nén:"
                                     Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsAutoMode), Mode=OneWay}" />
 
-                                <ItemsRepeater AutomationProperties.Name="Mức nén" ItemsSource="{x:Bind ViewModel.Export.PresetChoices}">
-                                    <ItemsRepeater.Layout>
-                                        <UniformGridLayout
+                            <ItemsRepeater AutomationProperties.Name="Mức nén" ItemsSource="{x:Bind ViewModel.Export.PresetChoices}">
+                                <ItemsRepeater.Layout>
+                                    <UniformGridLayout
                                             ItemsStretch="Fill"
                                             MaximumRowsOrColumns="4"
                                             MinColumnSpacing="4"
                                             MinItemWidth="64" />
-                                    </ItemsRepeater.Layout>
-                                    <ItemsRepeater.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:ChoiceViewModel">
-                                            <RadioButton
+                                </ItemsRepeater.Layout>
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ChoiceViewModel">
+                                        <RadioButton
                                                 Content="{x:Bind Label}"
                                                 FontSize="14"
                                                 GroupName="CompressionPreset"
                                                 IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
                                                 Style="{StaticResource McoChipRadioButtonStyle}" />
-                                        </DataTemplate>
-                                    </ItemsRepeater.ItemTemplate>
-                                </ItemsRepeater>
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
 
-                                <StackPanel Spacing="6" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsCustom), Mode=OneWay}">
-                                    <Grid ColumnSpacing="12">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="118" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="32" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock
+                            <StackPanel Spacing="6" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsCustom), Mode=OneWay}">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="118" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="32" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
                                             VerticalAlignment="Center"
                                             Style="{StaticResource McoBodyTextStyle}"
                                             Text="Chất lượng ảnh" />
-                                        <Slider
+                                    <Slider
                                             x:Name="QualitySlider"
                                             Grid.Column="1"
                                             VerticalAlignment="Center"
@@ -821,25 +806,25 @@
                                             Minimum="1"
                                             StepFrequency="1"
                                             Value="{x:Bind ViewModel.Export.CustomQuality, Mode=TwoWay}" />
-                                        <TextBlock
+                                    <TextBlock
                                             Grid.Column="2"
                                             VerticalAlignment="Center"
                                             Style="{StaticResource McoBodyStrongTextStyle}"
                                             Text="{x:Bind QualitySlider.Value, Mode=OneWay}"
                                             TextAlignment="Right" />
-                                    </Grid>
-                                    <Grid ColumnSpacing="12">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="118" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock
+                                </Grid>
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="118" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
                                             VerticalAlignment="Center"
                                             Style="{StaticResource McoBodyTextStyle}"
                                             Text="Chiều rộng tối đa" />
-                                        <!-- Empty value yields NaN (keep original width) -->
-                                        <NumberBox
+                                    <!-- Empty value yields NaN (keep original width) -->
+                                    <NumberBox
                                             Grid.Column="1"
                                             Width="110"
                                             MinHeight="{StaticResource McoControlHeight}"
@@ -850,33 +835,32 @@
                                             SmallChange="128"
                                             SpinButtonPlacementMode="Compact"
                                             Value="{x:Bind ViewModel.Export.CustomMaxWidth, Mode=TwoWay}" />
-                                        <TextBlock
+                                    <TextBlock
                                             Grid.Column="2"
                                             VerticalAlignment="Center"
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                             Style="{StaticResource McoBodyTextStyle}"
                                             Text="px" />
-                                    </Grid>
-                                    <TextBlock
+                                </Grid>
+                                <TextBlock
                                         Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                                         Style="{StaticResource McoCaptionTextStyle}"
                                         Text="{x:Bind ViewModel.Export.ValidationMessage, Mode=OneWay}"
                                         Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.HasValidationError), Mode=OneWay}" />
-                                </StackPanel>
                             </StackPanel>
-                        </Expander>
-                    </StackPanel>
-                </ScrollViewer>
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+
 
                 <!-- Opaque background and matching bottom corners prevent scrolled content bleeding through -->
-                <Border
+                <Grid
                     Grid.Row="1"
                     Padding="20,18,20,20"
                     Background="{ThemeResource McoSurfaceBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="0,1,0,0"
                     CornerRadius="0,0,8,8">
-                    <Grid>
                         <StackPanel Spacing="12" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsFooterIdle), Mode=OneWay}">
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
@@ -1013,11 +997,11 @@
                         </StackPanel>
 
                         <StackPanel Spacing="12" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsDone), Mode=OneWay}">
-                            <Border
+                            <StackPanel
                                 Padding="16"
                                 Background="{ThemeResource McoAccentSoftBrush}"
-                                CornerRadius="{StaticResource McoCardCornerRadius}">
-                                <StackPanel Spacing="6">
+                                CornerRadius="{StaticResource McoCardCornerRadius}"
+                                Spacing="6">
                                     <Grid ColumnSpacing="10">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
@@ -1042,8 +1026,7 @@
                                         IsTextSelectionEnabled="True"
                                         Style="{StaticResource McoCaptionTextStyle}"
                                         Text="{x:Bind ViewModel.Export.ResultFolderText, Mode=OneWay}" />
-                                </StackPanel>
-                            </Border>
+                            </StackPanel>
                             <Grid ColumnSpacing="8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -1072,9 +1055,7 @@
                                 Content="Tiếp tục chỉnh sửa"
                                 FontWeight="SemiBold" />
                         </StackPanel>
-                    </Grid>
-                </Border>
-            </Grid>
-        </Border>
+                </Grid>
+        </Grid>
     </Grid>
 </Page>
