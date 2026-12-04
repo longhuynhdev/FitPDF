@@ -31,7 +31,7 @@ public sealed partial class MainPage : Page
         if (!e.DataView.Contains(StandardDataFormats.StorageItems) || ViewModel.Export.IsExporting) return;
 
         e.AcceptedOperation = DataPackageOperation.Copy;
-        e.DragUIOverride.Caption = "Thêm ảnh";
+        e.DragUIOverride.Caption = "Thêm vào danh sách";
     }
 
     private async void OnFilesDrop(object sender, DragEventArgs e)
@@ -79,8 +79,8 @@ public sealed partial class MainPage : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "Xoá tất cả ảnh?",
-            Content = "Tất cả ảnh sẽ bị xoá khỏi danh sách. File gốc trên máy không bị ảnh hưởng.",
+            Title = "Xoá tất cả khỏi danh sách?",
+            Content = "Tất cả ảnh và file PDF sẽ bị xoá khỏi danh sách. File gốc trên máy không bị ảnh hưởng.",
             PrimaryButtonText = "Xoá tất cả",
             CloseButtonText = "Huỷ",
             DefaultButton = ContentDialogButton.Close,

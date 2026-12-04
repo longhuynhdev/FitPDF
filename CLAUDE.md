@@ -22,7 +22,7 @@
 
 Đây đồng thời là **dự án học WinUI 3** của tôi, nên:
 - Ưu tiên code **dễ đọc, đúng chuẩn MVVM** hơn là code ngắn hoặc "thông minh".
-- Mỗi lần dùng một control, API hoặc khái niệm WinUI mới, giải thích ngắn 1–2 câu: nó là gì và vì sao dùng nó.
+- Mỗi lần dùng một control, API hoặc khái niệm WinUI mới, giải thích ngắn 1–2 câu **trong câu trả lời chat** (không viết vào comment trong code): nó là gì và vì sao dùng nó.
 
 ---
 
@@ -182,6 +182,7 @@ Namespace giữ như cũ (`ImageMerger.Models`, `ImageMerger.Services...`, `Imag
 - Mọi đối tượng `MagickImage` / `MagickImageCollection` đều dùng `using`.
 - Đặt tên: class/method dùng `PascalCase`, field private dùng `_camelCase`, file XAML trùng tên class.
 - Chuỗi hiển thị cho người dùng viết bằng tiếng Việt. Có thể chuyển sang `.resw` sau.
+- Comment trong code viết bằng **tiếng Anh**, cô đọng; chỉ giải thích *tại sao* (ràng buộc kỹ thuật, bẫy dễ gặp, quyết định không hiển nhiên). Không comment nhắc lại điều code đã rõ, không viết giải thích học WinUI hay tham chiếu phase/tài liệu (`BUILD_PLAN`, `DESIGN_SPEC`) trong code.
 
 ---
 
@@ -213,6 +214,6 @@ Chạy và debug bằng **Visual Studio** (bản hỗ trợ .NET 10, đã cài w
 
 1. **Đọc `BUILD_PLAN.md` trước** để biết đang ở phase nào. Làm đúng phase được yêu cầu, không làm trước các phase sau.
 2. Mỗi phase xong phải **build được và chạy được**. Đánh dấu `[x]` vào các task đã xong trong `BUILD_PLAN.md`.
-3. Khi giới thiệu control hoặc khái niệm WinUI mới, giải thích ngắn gọn (tôi đang học).
+3. Khi giới thiệu control hoặc khái niệm WinUI mới, giải thích ngắn gọn **trong câu trả lời chat**, không nhét vào comment trong code (tôi đang học).
 4. Trước khi thay đổi kiến trúc hoặc thêm package, **hỏi tôi trước**.
 5. Thay đổi nhỏ và có thể review được. Không viết lại cả file khi chỉ cần sửa vài dòng.

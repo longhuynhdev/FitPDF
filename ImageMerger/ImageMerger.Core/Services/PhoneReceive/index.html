@@ -5,46 +5,106 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gửi ảnh lên máy tính</title>
 <style>
-  :root { color-scheme: light dark; --accent: #0a66c2; --ok: #1a7f37; --err: #c62828; }
+  /* Hex instead of oklch: older iOS Safari (< 15.4) ignores oklch colors. */
+  :root {
+    color-scheme: light dark;
+    --background: #fcfcfc; --foreground: #171717;
+    --card: #fcfcfc; --muted: #ededed; --muted-foreground: #5c5c5c;
+    --border: #dfdfdf;
+    --primary: #72e3ad; --primary-foreground: #1e2723;
+    --ok: #15803d; --ok-bg: #dcfce7;
+    --err: #ca3214; --err-bg: #fde8e4;
+    --radius: 8px;
+    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / .17), 0 1px 2px -1px rgb(0 0 0 / .17);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: #121212; --foreground: #e2e8f0;
+      --card: #171717; --muted: #1f1f1f; --muted-foreground: #a3a3a3;
+      --border: #2a2a2a;
+      --primary: #006239; --primary-foreground: #dde8e3;
+      --ok: #4ade80; --ok-bg: #0f2e1d;
+      --err: #f87171; --err-bg: #3a1714;
+    }
+  }
   * { box-sizing: border-box; }
   body {
-    margin: 0; padding: 24px 16px 48px;
-    font: 18px/1.5 -apple-system, system-ui, sans-serif;
-    max-width: 560px; margin-inline: auto;
+    margin: 0;
+    background: var(--background); color: var(--foreground);
+    font: 18px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif;
+    letter-spacing: .025em;
   }
-  h1 { font-size: 24px; margin: 0 0 8px; }
-  p.hint { margin: 0 0 24px; opacity: .75; }
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    font-weight: 600; font-size: 16px;
+  }
+  main { max-width: 560px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 26px; font-weight: 600; letter-spacing: 0; margin: 0 0 6px; }
+  p.hint { margin: 0 0 24px; color: var(--muted-foreground); }
   input[type=file] { display: none; }
   .pick {
-    display: block; width: 100%; padding: 20px; border-radius: 14px;
-    background: var(--accent); color: #fff; text-align: center;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; min-height: 60px; padding: 16px;
+    border-radius: var(--radius); box-shadow: var(--shadow-sm);
+    background: var(--primary); color: var(--primary-foreground);
     font-size: 20px; font-weight: 600; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
-  ul { list-style: none; padding: 0; margin: 24px 0 0; }
-  li { padding: 12px 0; border-bottom: 1px solid rgba(127,127,127,.25); }
-  .row { display: flex; justify-content: space-between; gap: 12px; }
+  .pick:active { opacity: .85; }
+  .pick svg { width: 24px; height: 24px; flex: none; }
+  ul {
+    list-style: none; padding: 0; margin: 24px 0 0;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; box-shadow: var(--shadow-sm); overflow: hidden;
+  }
+  ul:empty { display: none; }
+  li { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  li:last-child { border-bottom: 0; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .status { flex: none; max-width: 65%; text-align: right; }
-  .ok { color: var(--ok); }
-  .err { color: var(--err); }
-  progress { width: 100%; height: 8px; margin-top: 6px; }
-  button.retry {
-    margin-top: 8px; padding: 8px 16px; font-size: 16px; border-radius: 8px;
-    border: 1px solid var(--err); background: none; color: var(--err);
+  .status {
+    flex: none; max-width: 65%; text-align: right;
+    font-size: 15px; font-weight: 500;
+    padding: 2px 10px; border-radius: 6px;
+    background: var(--muted); color: var(--muted-foreground);
   }
-  .summary { margin-top: 24px; font-weight: 600; }
+  .status.ok { background: var(--ok-bg); color: var(--ok); }
+  .status.err { background: var(--err-bg); color: var(--err); }
+  progress {
+    display: block; width: 100%; height: 6px; margin-top: 8px;
+    -webkit-appearance: none; appearance: none;
+    border: 0; border-radius: 3px; background: var(--muted); overflow: hidden;
+  }
+  progress::-webkit-progress-bar { background: var(--muted); }
+  progress::-webkit-progress-value { background: var(--primary); }
+  progress::-moz-progress-bar { background: var(--primary); }
+  button.retry {
+    margin-top: 10px; padding: 8px 16px; min-height: 40px;
+    font: inherit; font-size: 16px; font-weight: 500;
+    border-radius: var(--radius); border: 1px solid var(--border);
+    background: var(--background); color: var(--foreground);
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / .09);
+  }
+  .summary { margin-top: 20px; font-weight: 600; color: var(--ok); }
 </style>
 </head>
 <body>
+<header>Minh Chứng Ơi</header>
+<main>
 <h1>Gửi ảnh lên máy tính</h1>
-<p class="hint">Bấm nút bên dưới để chụp ảnh, chọn ảnh có sẵn, hoặc chọn file PDF (mục “Chọn tệp”). Ảnh sẽ hiện ngay trên máy tính.</p>
+<p class="hint">Chụp ảnh mới hoặc chọn ảnh có sẵn. Gửi xong, ảnh hiện ngay trên máy tính.<br>Gửi PDF: bấm nút rồi chọn “Chọn tệp”.</p>
 
-<label class="pick" for="files">📷 Chụp hoặc chọn ảnh</label>
+<label class="pick" for="files">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+  Chụp hoặc chọn ảnh
+</label>
 <!-- Omitting image/heic lets iOS auto-convert Photo Library picks to JPEG while keeping PDF selection available. -->
 <input id="files" type="file" accept="image/*,application/pdf" multiple>
 
 <ul id="list"></ul>
 <p id="summary" class="summary"></p>
+</main>
 
 <script>
   const token = new URLSearchParams(location.search).get("t") || "";
@@ -65,7 +125,7 @@
 
   function addRow(file) {
     const li = document.createElement("li");
-    li.innerHTML = '<div class="row"><span class="name"></span><span class="status">Đang chờ…</span></div>';
+    li.innerHTML = '<div class="row"><span class="name"></span><span class="status">Chờ gửi</span></div>';
     li.querySelector(".name").textContent = file.name;
     list.appendChild(li);
     return { file, li };
@@ -76,7 +136,7 @@
     sending = true;
     while (queue.length > 0) await upload(queue.shift());
     sending = false;
-    if (sentCount > 0) summary.textContent = `Đã gửi ${sentCount} tệp ✓`;
+    if (sentCount > 0) summary.textContent = `Đã gửi ${sentCount} tệp. Mời xem trên máy tính.`;
   }
 
   // Use XHR instead of fetch for upload progress events.
@@ -101,15 +161,15 @@
           status.className = "status ok";
           status.textContent = "Đã gửi ✓";
         } else {
-          fail(item, xhr.status === 401 ? "Hết hạn, quét lại mã QR"
-            : xhr.status === 413 ? "File quá lớn"
-            : xhr.status === 415 ? "Định dạng không hỗ trợ"
-            : "Lỗi",
-            xhr.status !== 415);
+          fail(item, xhr.status === 401 ? "Mã QR đã hết hạn. Hãy quét lại mã trên máy tính"
+            : xhr.status === 413 ? "Tệp quá lớn"
+            : xhr.status === 415 ? "Chỉ nhận ảnh hoặc PDF"
+            : "Gửi không được",
+            xhr.status !== 415 && xhr.status !== 401); // retrying with an expired token always fails
         }
         resolve();
       };
-      xhr.onerror = () => { bar.remove(); fail(item, "Mất kết nối. Mở lại “Từ điện thoại” trên máy tính rồi bấm Gửi lại"); resolve(); };
+      xhr.onerror = () => { bar.remove(); fail(item, "Mất kết nối. Trên máy tính, mở lại “Gửi từ điện thoại” rồi bấm Gửi lại"); resolve(); };
       xhr.send(item.file);
     });
   }

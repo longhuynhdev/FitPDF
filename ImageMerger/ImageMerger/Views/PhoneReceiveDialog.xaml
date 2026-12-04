@@ -36,7 +36,7 @@
                     </Grid.RowDefinitions>
                     <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="1." />
                     <TextBlock Grid.Column="1" Style="{StaticResource McoBodyTextStyle}">
-                        Mở <Bold>Camera</Bold> trên iPhone, quét mã bên cạnh.
+                        Mở <Bold>Camera</Bold> trên điện thoại, quét mã <Bold>QR</Bold> bên cạnh.
                     </TextBlock>
                     <TextBlock
                         Grid.Row="1"
@@ -46,7 +46,7 @@
                         Grid.Row="1"
                         Grid.Column="1"
                         Style="{StaticResource McoBodyTextStyle}">
-                        Bấm vào đường link hiện ra, chọn ảnh giấy tờ rồi bấm <Bold>Gửi</Bold>.
+                        Bấm vào đường dẫn hiện ra, rồi bấm vào nút "Chụp hoặc chọn ảnh". Ở đây sẽ hiện hộp thoại 3 lựa chọn, chọn lựa chọn phù hợp rồi bấm <Bold>Gửi</Bold>
                     </TextBlock>
                     <TextBlock
                         Grid.Row="2"
@@ -56,7 +56,7 @@
                         Grid.Row="2"
                         Grid.Column="1"
                         Style="{StaticResource McoBodyTextStyle}"
-                        Text="Ảnh sẽ tự vào cuối danh sách trên máy tính." />
+                        Text="Ảnh sẽ tự động được thêm vào cuối danh sách." />
                 </Grid>
 
                 <Grid
@@ -119,9 +119,5 @@
             IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
             Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
             Severity="Error" />
-
-        <TextBlock Style="{StaticResource McoCaptionTextStyle}" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.IsRunning), Mode=OneWay}">
-            Cửa sổ này tự đóng khi nhận được ảnh đầu tiên. Đóng cửa sổ thì máy vẫn tiếp tục nhận ảnh.
-        </TextBlock>
     </StackPanel>
 </ContentDialog>

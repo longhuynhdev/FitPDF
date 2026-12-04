@@ -37,7 +37,7 @@ public static partial class PageRangeParser
 
             if (first > last)
             {
-                error = $"Khoảng \"{part}\" bị ngược, hãy viết {last}-{first}";
+                error = $"Số trang \"{part}\" bị ngược, hãy nhập {last}-{first}";
                 return false;
             }
 
@@ -46,7 +46,7 @@ public static partial class PageRangeParser
 
         if (result.Count == 0)
         {
-            error = "Chưa chọn trang nào";
+            error = "Chưa nhập số trang hợp lệ. Ví dụ: 1-3, 5";
             return false;
         }
 

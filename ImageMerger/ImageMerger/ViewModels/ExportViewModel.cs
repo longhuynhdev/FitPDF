@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using ImageMerger.Helpers;
 using ImageMerger.Models;
 using ImageMerger.Services;
@@ -198,24 +199,24 @@ public sealed class ExportViewModel : BindableBase
 
         if (_isDone)
         {
-            return (StatusTone.Ok, $"File đã vừa giới hạn {LimitText}.", "");
+            return (StatusTone.Ok, $"File nằm trong giới hạn {LimitText}.", "");
         }
 
-        if (HasValidationError) return (StatusTone.Warning, "Sửa chiều rộng tối đa để tính dung lượng.", ValidationMessage);
-        if (_hasPageRangeErrors) return (StatusTone.Warning, "Sửa ô chọn trang để tính dung lượng.", "Ô bị sai có chữ đỏ ngay bên dưới, trong danh sách trang.");
+        if (HasValidationError) return (StatusTone.Warning, "Chiều rộng tối đa chưa hợp lệ.", ValidationMessage);
+        if (_hasPageRangeErrors) return (StatusTone.Warning, "Sửa ô chọn trang để tính dung lượng.", "Kiểm tra ô chọn trang có dòng báo lỗi màu đỏ ở danh sách bên trái.");
         if (IsEstimating) return (StatusTone.Busy, "Đang tính lại dung lượng…", "");
         if (_estimateFailed || _estimate is null)
         {
-            return (StatusTone.Info, "Chưa ước tính được dung lượng.", "Vẫn xuất được. App sẽ kiểm tra dung lượng file thật sau khi xuất.");
+            return (StatusTone.Info, "Chưa ước tính được dung lượng.", "Bạn vẫn có thể xuất file PDF bình thường. Ứng dụng sẽ kiểm tra dung lượng thực tế sau khi tạo file.");
         }
         if (IsCannotFit) return (StatusTone.None, "", ""); // handled by the dedicated cannot-fit banner
 
         if (IsOverLimit)
         {
-            return (StatusTone.Warning, $"Vượt giới hạn {LimitText}.", "Chọn mức nén nhẹ hơn để file vừa giới hạn.");
+            return (StatusTone.Warning, $"Vượt giới hạn {LimitText}.", "Chọn mức nén mạnh hơn để file nằm trong giới hạn.");
         }
 
-        return (StatusTone.Ok, $"Vừa giới hạn {LimitText}.", "");
+        return (StatusTone.Ok, $"Nằm trong giới hạn {LimitText}.", "");
     }
 
     public bool IsCannotFit => _itemCount > 0 && !_isDone && IsAutoMode && !IsEstimating && _autoResult is { Fits: false };
@@ -223,8 +224,8 @@ public sealed class ExportViewModel : BindableBase
     public string CannotFitTitle => $"{_pageCount} trang không vừa {LimitText}";
 
     public string CannotFitMessage =>
-        $"Nén mạnh nhất vẫn còn khoảng {FileSizeFormatter.Format(_autoResult?.Estimate.Bytes ?? 0)}. " +
-        "Nén thêm nữa chữ sẽ mờ, khó đọc, nên app dừng ở đây.";
+        $"Dù đã nén tối đa, file vẫn khoảng {FileSizeFormatter.Format(_autoResult?.Estimate.Bytes ?? 0)}. " +
+        "Nén thêm sẽ làm chữ bị mờ, khó đọc. Hãy bỏ bớt trang hoặc chọn giới hạn lớn hơn.";
 
     private int NextLimitIndex => Array.FindIndex(LimitPresetsMb, mb => mb > LimitMb);
 
@@ -313,7 +314,7 @@ public sealed class ExportViewModel : BindableBase
 
     public string ValidationMessage =>
         IsCustom && !double.IsNaN(CustomMaxWidth) && CustomMaxWidth is < MinMaxWidth or > MaxMaxWidth
-            ? $"Chiều rộng tối đa phải từ {MinMaxWidth} đến {MaxMaxWidth} px (để trống nếu giữ nguyên)."
+            ? $"Chiều rộng tối đa từ {MinMaxWidth} đến {MaxMaxWidth.ToString("N0", CultureInfo.GetCultureInfo("vi-VN"))} px (để trống để giữ kích thước gốc)."
             : "";
 
     public bool HasValidationError => ValidationMessage.Length > 0;
@@ -368,7 +369,7 @@ public sealed class ExportViewModel : BindableBase
         _itemCount == 0 ? "Cần ít nhất 1 trang để xuất."
         : IsCannotFit ? "Chưa xuất được vì file sẽ vượt giới hạn."
         : _hasPageRangeErrors ? "Sửa ô chọn trang để xuất."
-        : HasValidationError ? "Sửa chiều rộng tối đa để xuất."
+        : HasValidationError ? "Sửa chiều rộng tối đa trong mục Tuỳ chỉnh mức nén để xuất."
         : "";
 
     public bool HasExportBlockedText => ExportBlockedText.Length > 0;
@@ -596,7 +597,7 @@ public sealed class ExportViewModel : BindableBase
         QualityGrade grade = CurrentGrade;
         SizeEstimate? estimate = IsEstimating ? null : _estimate;
 
-        string? outputPath = await _filePickerService.PickSaveFileAsync(ResolvedFileName, "Tệp PDF", FileExtension);
+        string? outputPath = await _filePickerService.PickSaveFileAsync(ResolvedFileName, "File PDF", FileExtension);
         if (outputPath is null) return;
 
         IReadOnlyList<ImageSourceInfo> sources = _getSources();
@@ -604,7 +605,7 @@ public sealed class ExportViewModel : BindableBase
 
         _exportCts = new CancellationTokenSource();
         Progress = 0;
-        ProgressText = "Đang tạo file PDF";
+        ProgressText = "Đang tạo file PDF…";
         HasResult = false;
         IsExporting = true;
         try
@@ -622,7 +623,7 @@ public sealed class ExportViewModel : BindableBase
                 options = step.ToOptions();
                 grade = step.Grade;
                 Progress = 0;
-                ProgressText = "File còn hơi nặng, đang nén thêm cho vừa";
+                ProgressText = "File vẫn vượt giới hạn, đang nén thêm…";
                 pageCount = await _pdfExporter.ExportAsync(sources, outputPath, options, progress, _exportCts.Token);
                 size = new FileInfo(outputPath).Length;
             }
@@ -635,8 +636,8 @@ public sealed class ExportViewModel : BindableBase
             {
                 ShowResult(
                     InfoBarSeverity.Warning,
-                    $"Đã lưu {Path.GetFileName(outputPath)}, nhưng file nặng {FileSizeFormatter.Format(size)}, vượt giới hạn {FileSizeFormatter.Format(limitBytes)}",
-                    "Hãy bỏ bớt vài trang hoặc chọn giới hạn lớn hơn rồi xuất lại.",
+                    $"Đã lưu {Path.GetFileName(outputPath)}, nhưng vẫn vượt giới hạn",
+                    $"Dung lượng thực tế là {FileSizeFormatter.Format(size)} (giới hạn {FileSizeFormatter.Format(limitBytes)}). Hãy bỏ bớt trang hoặc chọn giới hạn lớn hơn rồi xuất lại.",
                     outputPath);
             }
         }
@@ -781,5 +782,5 @@ public sealed class ExportViewModel : BindableBase
             $"uncorrected={estimate.UncorrectedBytes} scale={estimate.TypicalScale:0.0} k gợi ý={suggestedK}");
     }
 
-    private static string FallbackFileName() => $"ImageMerger_{DateTime.Now:yyyy-MM-dd}";
+    private static string FallbackFileName() => $"MinhChung_{DateTime.Now:yyyy-MM-dd}";
 }

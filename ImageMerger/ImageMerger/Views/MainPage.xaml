@@ -69,7 +69,7 @@
                         Grid.Column="1"
                         VerticalAlignment="Center"
                         Style="{StaticResource McoSubtitleTextStyle}"
-                        Text="Thêm ảnh, sắp xếp ảnh theo thứ tự mong muốn"
+                        Text="Thêm và sắp xếp ảnh hoặc file PDF"
                         TextWrapping="Wrap" />
 
                     <StackPanel
@@ -166,7 +166,7 @@
                             Grid.Column="1"
                             VerticalAlignment="Center"
                             Style="{StaticResource McoBodyTextStyle}"
-                            Text="Đang xuất PDF, tạm khoá danh sách để không bị lệch trang."
+                            Text="Đang xuất file PDF, tạm khoá danh sách để giữ nguyên thứ tự trang"
                             TextTrimming="CharacterEllipsis"
                             TextWrapping="NoWrap" />
                     </Grid>
@@ -238,7 +238,7 @@
                                                     Style="{StaticResource McoCommandIconStyle}" />
                                             </Border>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="Chọn ảnh từ máy" />
+                                                <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="Chọn từ máy tính" />
                                             </StackPanel>
                                         </Grid>
                                     </Button>
@@ -417,7 +417,9 @@
                                                     VerticalContentAlignment="Center"
                                                     AutomationProperties.Name="Chọn trang"
                                                     IsEnabled="{x:Bind IsPageRangeEnabled, Mode=OneWay}"
-                                                    Text="{x:Bind PageRangeText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                                    PlaceholderText="Tất cả"
+                                                    Text="{x:Bind PageRangeText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                    ToolTipService.ToolTip="Để trống để lấy tất cả. Ví dụ: 1-3, 5" />
                                                 
                                             </StackPanel>
 
@@ -436,13 +438,13 @@
                                                                 <FontIcon Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xEDDB;" />
                                                             </MenuFlyoutItem.Icon>
                                                         </MenuFlyoutItem>
-                                                        <MenuFlyoutItem Command="{x:Bind MoveUpCommand}" Text="Lên 1 trang">
+                                                        <MenuFlyoutItem Command="{x:Bind MoveUpCommand}" Text="Lên 1 bậc">
                                                             <MenuFlyoutItem.Icon>
                                                                 <FontIcon Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xE74A;" />
                                                             </MenuFlyoutItem.Icon>
                                                         </MenuFlyoutItem>
                                                         <MenuFlyoutSeparator />
-                                                        <MenuFlyoutItem Command="{x:Bind MoveDownCommand}" Text="Xuống 1 trang">
+                                                        <MenuFlyoutItem Command="{x:Bind MoveDownCommand}" Text="Xuống 1 bậc">
                                                             <MenuFlyoutItem.Icon>
                                                                 <FontIcon Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xE74B;" />
                                                             </MenuFlyoutItem.Icon>
@@ -457,16 +459,17 @@
                                             </Button>
 
                                             <Button
-                                                AutomationProperties.Name="Xoá tất cả"
-                                                Click="OnClearAllClick"
-                                                IsEnabled="{x:Bind ViewModel.Export.IsNotExporting, Mode=OneWay}"
-                                                Style="{StaticResource McoButtonStyle}">        
-                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                Grid.Column="6"
+                                                VerticalAlignment="Center"
+                                                AutomationProperties.Name="Xoá trang"
+                                                Command="{x:Bind RemoveCommand}"
+                                                Style="{StaticResource McoButtonStyle}"
+                                                ToolTipService.ToolTip="Bỏ trang này khỏi hồ sơ">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <FontIcon Glyph="&#xE74D;" Style="{StaticResource McoCommandIconStyle}" />
-                                                    <TextBlock Text="Xoá tất cả" VerticalAlignment="Center" />
+                                                    <TextBlock Text="Xoá" />
                                                 </StackPanel>
                                             </Button>
-
                                         </Grid>
                                     </DataTemplate>
                                 </ListView.ItemTemplate>
@@ -494,7 +497,7 @@
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock
                                                 Style="{StaticResource McoBodyStrongTextStyle}"
-                                                Text="Thêm ảnh"
+                                                Text="Thêm trang"
                                                 TextTrimming="CharacterEllipsis"
                                                 TextWrapping="NoWrap" />
                                             <TextBlock
@@ -514,7 +517,7 @@
                                                     Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                                     Glyph="&#xE8B7;"
                                                     Style="{StaticResource McoCommandIconStyle}" />
-                                                <TextBlock Text="Chọn ảnh từ máy" />
+                                                <TextBlock Text="Chọn từ máy tính" />
                                             </StackPanel>
                                         </Button>
                                         <Button
@@ -750,7 +753,7 @@
                                         Grid.Column="1"
                                         Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                         Style="{StaticResource McoBodyTextStyle}"
-                                        Text="Bạn đang tự chỉnh mức nén. Ứng dụng sẽ báo khi file vượt quá giới hạn đã chọn" />
+                                        Text="Bạn đang tự chỉnh mức nén, ứng dụng sẽ không tự động nén nữa và chỉ cảnh báo khi file vượt giới hạn." />
                                     <Button
                                         Grid.Row="1"
                                         Grid.Column="1"
@@ -900,7 +903,7 @@
                                     <TextBlock
                                         VerticalAlignment="Center"
                                         Style="{StaticResource McoCaptionTextStyle}"
-                                        Text="(bấm vào để sửa)" />
+                                        Text="(có thể đổi tên)" />
                                 </StackPanel>
 
                                 <Grid
@@ -1053,7 +1056,7 @@
                                 MinHeight="{StaticResource McoControlHeight}"
                                 HorizontalAlignment="Center"
                                 Command="{x:Bind ViewModel.Export.DismissDoneCommand}"
-                                Content="Quay lại"
+                                Content="Tiếp tục chỉnh sửa"
                                 FontWeight="SemiBold" />
                         </StackPanel>
                     </Grid>
