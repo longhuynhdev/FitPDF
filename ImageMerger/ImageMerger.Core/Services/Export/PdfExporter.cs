@@ -11,11 +11,6 @@ namespace ImageMerger.Services.Export;
 /// </summary>
 public sealed class PdfExporter
 {
-    private const double PointsPerPixel = 72.0 / 96.0;
-
-    // Acrobat refuses pages larger than 200 inches (14400 pt).
-    private const double MaxPageSizePoints = 14400;
-
     public Task<int> ExportAsync(
         IReadOnlyList<ImageSourceInfo> sources,
         string outputPath,
@@ -108,10 +103,10 @@ public sealed class PdfExporter
     private static void AddImagePage(PdfDocumentBuilder builder, ImageSourceInfo source, ExportOptions options)
     {
         EncodedPage page = EncodePage(source, options);
-        (double width, double height) = GetPageSize(page.PixelWidth, page.PixelHeight);
+        PageGeometry g = PageLayout.ForImage(page.PixelWidth, page.PixelHeight, options.PageMode);
 
-        PdfPageBuilder pdfPage = builder.AddPage(width, height);
-        pdfPage.AddJpeg(page.Jpeg, new PdfRectangle(0, 0, width, height));
+        PdfPageBuilder pdfPage = builder.AddPage(g.PageWidth, g.PageHeight);
+        pdfPage.AddJpeg(page.Jpeg, new PdfRectangle(g.ImageX, g.ImageY, g.ImageX + g.ImageWidth, g.ImageY + g.ImageHeight));
     }
 
     private sealed record EncodedPage(byte[] Jpeg, int PixelWidth, int PixelHeight);
@@ -131,14 +126,5 @@ public sealed class PdfExporter
             // The file may have been moved, deleted or corrupted after it was added to the list.
             throw new InvalidDataException($"Không đọc được ảnh \"{Path.GetFileName(source.Path)}\".", ex);
         }
-    }
-
-    private static (double Width, double Height) GetPageSize(int pixelWidth, int pixelHeight)
-    {
-        double width = pixelWidth * PointsPerPixel;
-        double height = pixelHeight * PointsPerPixel;
-
-        double scale = Math.Min(1.0, MaxPageSizePoints / Math.Max(width, height));
-        return (width * scale, height * scale);
     }
 }

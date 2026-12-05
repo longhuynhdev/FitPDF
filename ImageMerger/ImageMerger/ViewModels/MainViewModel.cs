@@ -35,6 +35,9 @@ public sealed class MainViewModel : BindableBase
     private ImageItemViewModel? _lastMovedItem;
     private long _lastMoveTicks;
 
+    // One entry per user delete (a single row, or every row for "Xoá tất cả"), kept in ascending index order.
+    private readonly Stack<List<(int Index, ImageItemViewModel Item)>> _deletedBatches = new();
+
     public MainViewModel(
         IFilePickerService filePickerService,
         ThumbnailService thumbnailService,
@@ -67,6 +70,12 @@ public sealed class MainViewModel : BindableBase
         SortByNameCommand = new RelayCommand(SortByName, () => HasItems);
         SortByDateCommand = new RelayCommand(SortByDate, () => HasItems);
         ClearAllCommand = new RelayCommand(ClearAll, () => HasItems);
+        // The list is locked during export to keep page order stable.
+        UndoDeleteCommand = new RelayCommand(UndoDelete, () => !Export.IsExporting);
+        Export.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ExportViewModel.IsExporting)) UndoDeleteCommand.NotifyCanExecuteChanged();
+        };
 
         Items.CollectionChanged += OnItemsChanged;
     }
@@ -79,10 +88,21 @@ public sealed class MainViewModel : BindableBase
 
     public bool HasItems => !IsEmpty;
 
+    /// <summary>True while list thumbnails are still being read; until then new items have no pixel size.</summary>
+    public bool IsLoadingThumbnails
+    {
+        get => _isProcessingThumbnails;
+        private set => SetProperty(ref _isProcessingThumbnails, value);
+    }
+
     public bool IsStatusOpen
     {
         get => _isStatusOpen;
-        set => SetProperty(ref _isStatusOpen, value);
+        set
+        {
+            // The undo button lives on this InfoBar, so closing it ends the chance to undo.
+            if (SetProperty(ref _isStatusOpen, value) && !value) ForgetDeletions();
+        }
     }
 
     public string StatusTitle
@@ -110,6 +130,10 @@ public sealed class MainViewModel : BindableBase
     public RelayCommand SortByDateCommand { get; }
 
     public RelayCommand ClearAllCommand { get; }
+
+    public RelayCommand UndoDeleteCommand { get; }
+
+    public bool CanUndoDelete => _deletedBatches.Count > 0;
 
     private async Task AddImagesAsync()
     {
@@ -172,8 +196,8 @@ public sealed class MainViewModel : BindableBase
     // Process thumbnails sequentially so only one full-resolution source is decoded in RAM at a time.
     private async Task ProcessThumbnailQueueAsync()
     {
-        if (_isProcessingThumbnails) return;
-        _isProcessingThumbnails = true;
+        if (IsLoadingThumbnails) return;
+        IsLoadingThumbnails = true;
         var unreadable = new List<string>();
         try
         {
@@ -184,14 +208,15 @@ public sealed class MainViewModel : BindableBase
                 // Drop unreadable files so they never reach export, where one bad file would fail the whole PDF.
                 if (!loaded && Items.Contains(item))
                 {
-                    RemoveItem(item);
+                    Items.Remove(item);
+                    _receivedFiles.TryDelete(item.Path);
                     unreadable.Add(item.DisplayName);
                 }
             }
         }
         finally
         {
-            _isProcessingThumbnails = false;
+            IsLoadingThumbnails = false;
         }
 
         if (unreadable.Count > 0)
@@ -204,6 +229,8 @@ public sealed class MainViewModel : BindableBase
     }
 
     public ExportViewModel Export { get; }
+
+    public PreviewViewModel CreatePreview() => new(this, _thumbnailService, _pdfThumbnailService);
 
     /// <summary>Raised after a row is moved by its buttons or context menu, so the view can keep it in sight.</summary>
     public event Action<ImageItemViewModel, MoveTarget>? ItemMoved;
@@ -253,11 +280,67 @@ public sealed class MainViewModel : BindableBase
         Items.Insert(to, moving);
     }
 
-    // Delete phone temp files here rather than in CollectionChanged, since drag-reorder emits Remove + Insert.
     private void RemoveItem(ImageItemViewModel item)
     {
-        Items.Remove(item);
-        _receivedFiles.TryDelete(item.Path);
+        int index = Items.IndexOf(item);
+        if (index < 0) return;
+
+        Items.RemoveAt(index);
+        PushDeleted([(index, item)]);
+    }
+
+    private void PushDeleted(List<(int Index, ImageItemViewModel Item)> batch)
+    {
+        _deletedBatches.Push(batch);
+        ShowUndoStatus();
+    }
+
+    private void UndoDelete()
+    {
+        if (!_deletedBatches.TryPop(out var batch)) return;
+
+        // Ascending order, so each saved index is valid once the rows before it are back.
+        // Clamp because rows may have been removed by other means since this delete.
+        foreach (var (index, item) in batch)
+        {
+            Items.Insert(Math.Clamp(index, 0, Items.Count), item);
+            // Rows deleted before their thumbnail finished were dropped from the queue.
+            if (item.Thumbnail is null) _thumbnailQueue.Enqueue(item);
+        }
+        _ = ProcessThumbnailQueueAsync();
+
+        ShowUndoStatus();
+    }
+
+    private void ShowUndoStatus()
+    {
+        OnPropertyChanged(nameof(CanUndoDelete));
+
+        int count = _deletedBatches.Sum(b => b.Count);
+        if (count == 0)
+        {
+            IsStatusOpen = false;
+            return;
+        }
+
+        string title = count == 1
+            ? $"Đã xoá \"{_deletedBatches.Peek()[0].Item.DisplayName}\" khỏi danh sách"
+            : $"Đã xoá {count} file khỏi danh sách";
+        SetStatus(InfoBarSeverity.Informational, title, "");
+    }
+
+    // Phone temp files are deleted only here, once undo is no longer possible. Not in CollectionChanged,
+    // since drag-reorder emits Remove + Insert.
+    private void ForgetDeletions()
+    {
+        if (_deletedBatches.Count == 0) return;
+
+        foreach (var batch in _deletedBatches)
+        {
+            foreach (var (_, item) in batch) _receivedFiles.TryDelete(item.Path);
+        }
+        _deletedBatches.Clear();
+        OnPropertyChanged(nameof(CanUndoDelete));
     }
 
     private void OnItemPagesChanged(ImageItemViewModel item)
@@ -274,10 +357,10 @@ public sealed class MainViewModel : BindableBase
 
     private void ClearAll()
     {
-        var paths = Items.Select(i => i.Path).ToList();
+        var batch = Items.Select((item, index) => (index, item)).ToList();
         Items.Clear();
         _thumbnailQueue.Clear();
-        foreach (string path in paths) _receivedFiles.TryDelete(path);
+        PushDeleted(batch);
     }
 
     public void CleanupOnExit() => _receivedFiles.Clear();
@@ -321,7 +404,14 @@ public sealed class MainViewModel : BindableBase
         Export.SetPageCount(nextPage - 1);
     }
 
+    // Any other message replaces the undo InfoBar, so it also ends the chance to undo.
     private void ShowStatus(InfoBarSeverity severity, string title, string message)
+    {
+        ForgetDeletions();
+        SetStatus(severity, title, message);
+    }
+
+    private void SetStatus(InfoBarSeverity severity, string title, string message)
     {
         _phoneImageCount = 0;
         _phonePdfCount = 0;

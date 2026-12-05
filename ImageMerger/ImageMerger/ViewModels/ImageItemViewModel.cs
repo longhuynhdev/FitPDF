@@ -116,6 +116,9 @@ public sealed class ImageItemViewModel : BindableBase
         return _selectedPages.Select(index => new ImageSourceInfo(Path, index, 0, 0, pdfPageCount));
     }
 
+    /// <summary>0-based PDF pages that go into the output; empty until the PDF has loaded (or for images).</summary>
+    public IReadOnlyList<int> SelectedPdfPages => _selectedPages ?? (int[])[.. Enumerable.Range(0, _pdfPageCount)];
+
     public long FileSizeBytes => _fileSizeBytes;
 
     public DateTime LastWriteTime { get; }

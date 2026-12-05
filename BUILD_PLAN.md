@@ -21,6 +21,7 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
 | R | Đổi tên: hiển thị "Minh Chứng Ơi" (đã chốt), tên trong code (lên plan sau) | 1–4h | |
 | C | Tách nghiệp vụ ra thư viện `ImageMerger.Core` (làm dần, xen kẽ Phase 7–8) | 4–8h | |
 | P | Nhận ảnh từ iPhone qua Wi-Fi (Safari + mã QR) | 10–16h | |
+| E | Báo lỗi (crash) và góp ý từ người dùng | 8–14h | Trước khi lên Store |
 | W | Bản web cho điện thoại (**đang cân nhắc, chưa làm**) | — | |
 
 ---
@@ -66,6 +67,7 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
 - [x] Nút tay cầm bên trái mỗi item, mở `MenuFlyout`: **Lên đầu / Lên 1 / Xuống 1 / Xuống cuối**.
 - [x] Nút **Xoá** bên phải mỗi item.
 - [x] Item giữ callback về `MainViewModel` để tự di chuyển hoặc xoá mình.
+- [x] **Hoàn tác khi xoá** (một ảnh hoặc "Xoá tất cả"): InfoBar trạng thái hiện "Đã xoá … khỏi danh sách" kèm nút **Hoàn tác**, hoàn tác được nhiều lần, ảnh về đúng vị trí cũ. Không tự đóng; đóng InfoBar hoặc có thông báo khác thì hết hoàn tác, lúc đó mới xoá file tạm nhận từ điện thoại. ⚠️ Chưa chạy thử trong app.
 - [x] Nút **Thêm ảnh** đặt trong `ListView.Footer`, luôn nằm sau ảnh cuối.
 - [x] `CommandBar` phía trên: **Thêm ảnh**, **Sắp xếp ▾** (theo tên, theo ngày), **Xoá hết**.
 - [x] Kéo file từ Explorer thả vào cửa sổ để thêm ảnh. Bỏ qua và báo các file không được hỗ trợ.
@@ -235,7 +237,8 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
   > - [x] Đổi tên project: đã chốt tên hiển thị "Minh Chứng Ơi", xem Phase R.
   >
   > *Phương án cũ, đã cân nhắc và tạm bỏ:* chuyển mọi trang PDF thành ảnh (đơn giản, không cần thư viện, nhưng mất chữ, link và bookmark).
-- [ ] File hỏng hoặc không đọc được: bỏ qua, gom lỗi lại và hiện một `InfoBar` tổng hợp, không dừng cả lô.
+- [x] File hỏng hoặc không đọc được: bỏ qua, gom lỗi lại và hiện một `InfoBar` tổng hợp, không dừng cả lô.
+  - Đọc thumbnail lỗi thì tự gỡ item khỏi danh sách (không để tới lúc xuất mới hỏng cả file PDF). File bị xoá hoặc hỏng *sau khi* thêm: `PdfExporter` báo lỗi tiếng Việt kèm tên file. ⚠️ Chưa chạy thử trong app.
 - [ ] Thử với ảnh HEIC từ iPhone và ảnh chụp dọc để kiểm tra xoay EXIF.
 
 **Xong khi:** trộn lẫn PNG, HEIC và một file PDF 5 trang trong cùng danh sách và xuất ra đúng.
@@ -248,8 +251,17 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
 - [ ] Phím tắt: `Ctrl+O` thêm ảnh, `Delete` xoá, `Ctrl+E` xuất (`KeyboardAccelerator`).
 - [ ] Hỗ trợ theme Sáng/Tối, nền `Mica` cho cửa sổ.
 - [ ] Kiểm tra với 50+ ảnh: RAM, tốc độ, ListView cuộn mượt.
-- [ ] Đặt icon app và tên hiển thị trong `Package.appxmanifest`.
+- [ ] Đặt icon app và tên hiển thị trong `Package.appxmanifest`. Icon trong `Assets/` hiện vẫn là placeholder của template.
+- [ ] Dọn manifest: bỏ `systemai:Capability systemAIModels` (không dùng), bỏ `TargetDeviceFamily Windows.Universal` (chỉ cần `Windows.Desktop`).
 - [ ] Đóng gói MSIX và cài thử trên một máy khác (hoặc máy ảo).
+
+### Phát hành lên Microsoft Store (đã chọn Store, không làm `.msi`)
+> Lý do: Store ký số giúp (không bị SmartScreen cảnh báo), tự cập nhật, tự cài Windows App Runtime. `.msi` cần chuyển sang unpackaged (mất `ApplicationData`, `LocalSettings`) và cần mua chứng chỉ ký code.
+
+- [ ] Đăng ký tài khoản Partner Center, giữ tên "Minh Chứng Ơi", Associate app với Store (thay `Identity Name` và `Publisher`; chưa phát hành nên đổi được).
+- [ ] Privacy policy (bắt buộc vì có nhận file qua LAN và gửi báo lỗi, xem Phase E), host ở trang tĩnh.
+- [ ] Ảnh chụp màn hình, mô tả (ghi rõ "công cụ miễn phí, không phải dịch vụ nhà nước"), xếp hạng độ tuổi, lý do dùng `runFullTrust`.
+- [ ] Kiến trúc phát hành: x64 và ARM64.
 
 **Xong khi:** cài được app trên máy sạch, dùng trọn luồng thêm → sắp xếp → chọn mức nén → xuất mà không có lỗi.
 
@@ -298,6 +310,9 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
   - [x] DLL native `Magick.Native-Q8-x64.dll` vẫn được copy vào output của app (Debug x64).
   - [x] Chạy app, thêm ảnh và PDF, xuất thử một PDF.
   - [ ] Kiểm tra bản publish Release, vì app bật `PublishTrimmed` (trimming chỉ chạy lúc publish).
+    - [x] Publish Release x64 và tạo MSIX được, không có cảnh báo trim (`IL2xxx`). Gói MSIX 52,8 MB.
+    - [ ] Cài bản đã trim và chạy thử đủ luồng (thêm ảnh + PDF, ước tính, xuất, nhận từ điện thoại).
+    - [ ] Sửa cảnh báo `CsWinRT1032` ở `ImageItemViewModel.GetSources()` (collection expression trả về `IEnumerable`, không an toàn khi trim).
 - [x] **C2. Chuyển code thuần C#** (không dùng thư viện ngoài): `Models/*`, `Helpers/NaturalStringComparer.cs`, `Helpers/PageRangeParser.cs`, `Helpers/FileSizeFormatter.cs`, `Services/SupportedFormats.cs`.
 - [x] **C3. Chuyển các service dùng Magick.NET / PdfPig:** `Services/ImageHeader.cs`, `Services/MagickSetup.cs`, `Services/Export/*`, `Services/Compression/*`.
 - [x] **C4. Tách đôi `ThumbnailService`** (đây là file duy nhất trong Services vừa có phần thuần vừa có phần Windows):
@@ -395,6 +410,76 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 - [x] Cập nhật `CLAUDE.md` mục 4 (tech stack) và mục 6 (cây thư mục).
 
 **Xong khi:** trên iPhone thật cùng Wi-Fi, quét QR, chụp 3 ảnh và chọn thêm 5 ảnh từ Thư viện; cả 8 ảnh hiện trong danh sách trên PC, xuất PDF được. Sau khi dialog tự đóng, điện thoại vẫn gửi thêm được bằng trang cũ. Bấm "Dừng nhận" hoặc tắt app thì không gửi được nữa (tắt app thì link cũ hết hiệu lực hẳn). Bản cài MSIX không hiện cảnh báo tường lửa, hoặc nếu có thì đã có hướng dẫn trong app.
+
+---
+
+## Phase E — Báo lỗi (crash) và góp ý từ người dùng
+
+**Bối cảnh:** app đã lên máy người dùng thì log chỉ nằm trên máy họ, tác giả không biết app crash ra sao. Chi tiết thiết kế, quyền riêng tư và so sánh nền tảng: `ImageMerger/docs/crash-report-feedback.md`.
+
+**Học được:** `Application.UnhandledException`, `HttpClient` + `System.Text.Json` source generator (an toàn khi trim), thiết kế endpoint công khai, quyền riêng tư (Nghị định 13/2023).
+
+### Quyết định đã chốt
+- **Báo cáo lỗi của Store** (Partner Center → Health) dùng sẵn, không cần code.
+- **Người dùng chủ động gửi**: không gửi ngầm. Dialog hiện nguyên văn nội dung sẽ gửi, người dùng bấm "Gửi lỗi cho nhà phát triển".
+- **Ảnh và PDF không bao giờ được gửi đi.** Lọc đường dẫn, tên file, tên user khỏi stack trace trước khi gửi.
+- Lúc crash **chỉ ghi file log**. **Lần mở sau** mới hỏi người dùng có gửi không (gửi mạng lúc đang crash không ổn định).
+- Một endpoint dùng chung cho báo lỗi và góp ý. URL dùng **tên miền riêng có version** (ví dụ `https://api.<tên-miền>/v1/reports`) để sau này đổi nền tảng không phải cập nhật app.
+
+### Cần chốt trước khi code
+- [ ] Nền tảng endpoint: server sẵn có, Cloudflare Workers, AWS Lambda hay Azure Functions (so sánh ở doc, mục 7).
+- [ ] Tên miền.
+- [ ] Nơi nhận báo cáo: database, bot Telegram hay email. *(Đang nghiêng về bot Telegram, luồng và chi phí ở doc, mục 6.)*
+
+### Task
+**E1. Phía app (chưa cần server)**
+- [ ] Bắt lỗi toàn cục (`Application.UnhandledException`, `AppDomain.UnhandledException`, `TaskScheduler.UnobservedTaskException`), ghi log vào `LocalFolder`.
+- [ ] Lọc dữ liệu cá nhân khỏi log (thư mục user, tên file).
+- [ ] Lần mở sau có log chưa gửi: dialog "Lần trước ứng dụng bị tắt đột ngột…" với các nút [Xem nội dung] [Sao chép] [Bỏ qua].
+
+**E2. Endpoint**
+- [ ] Giới hạn kích thước request, rate limit theo IP, kiểm tra schema, không lưu IP, không log body, đặt ngân sách hoặc trần chi phí.
+- [ ] Nút "Gửi" trong dialog. Không có mạng: báo và giữ log để hỏi lại lần sau.
+
+**E3. Góp ý**
+- [ ] Form góp ý trong app, dùng chung endpoint. Trường liên hệ không bắt buộc.
+
+**E4. Pháp lý và Store**
+- [ ] Privacy policy: thu thập gì, không thu thập gì, giữ bao lâu, cách yêu cầu xoá. Link trong app và trang Store.
+- [ ] Khai báo thu thập dữ liệu ở Partner Center.
+
+**Xong khi:** cho app crash có chủ đích, mở lại thấy dialog với nội dung đã lọc (không có tên user, tên file), bấm Gửi thì báo cáo tới nơi nhận. Gửi được góp ý. Privacy policy đã có link trong app.
+
+---
+
+## Phase L — Khổ trang và xem trước bố cục
+
+**Bối cảnh:** trước đây kích thước trang lấy theo số pixel của ảnh (1 px = 0,75 pt). Ảnh điện thoại 4000 px thành trang rất to, ảnh chụp màn hình nhỏ thành trang rất nhỏ, ghép lại trông mất cân đối. Số pixel chỉ nói ảnh nét đến đâu, không nói ảnh nên hiện to bao nhiêu.
+
+### Quyết định đã chốt
+- Ba khổ trang: **Vừa khít ảnh** (mặc định; trang rộng bằng A4, cao theo tỉ lệ ảnh, không viền), **Trang A4** (tự xoay dọc/ngang theo ảnh, ảnh vừa khung và căn giữa, lề 1 cm) và **Bản gốc** (như trước đây: 1 px = 0,75 pt).
+- Không làm chế độ "Tự động": Vừa khít ảnh đã cho trang đúng A4 với ảnh có dáng giấy A4, và trang dài với ảnh chụp màn hình, nên một chế độ tự động riêng gần như trùng.
+- Ở Bản gốc, chiều rộng tối đa của mức nén làm trang nhỏ đi; xem trước có tính đến điều này.
+- Khổ trang chỉ đổi bố cục, không đổi ảnh JPEG nhúng bên trong, nên **không ảnh hưởng dung lượng** và không cần ước tính lại.
+- Không crop ảnh: minh chứng có thể mất chữ ký hoặc con dấu ở mép.
+- Xem trước **bố cục** ngay trong app, dựng từ thumbnail sẵn có, không encode. Không xem trước chất lượng nén (đó là việc riêng ở mục mở rộng).
+- Trang chép từ PDF đầu vào giữ nguyên khổ. Xem trước tách PDF thành **từng trang đã chọn**, chỉ render khi cuộn tới (lazy) để PDF lớn vẫn nhẹ; trước khi render xong hiện khung A4 dọc.
+
+### Task
+- [x] `PageMode` + `ExportOptions.PageMode` (Core).
+- [x] `PageLayout` (Core): hàm thuần tính kích thước trang và vị trí ảnh, dùng chung cho `PdfExporter` và xem trước.
+- [x] `PdfExporter` dùng `PageLayout`.
+- [x] `ExportViewModel`: chọn khổ trang (chip), giữ ngoài `ToOptions()` để không kích hoạt ước tính lại.
+- [x] `PreviewViewModel` + `PreviewDialog`: chọn khổ trang, xem danh sách trang theo đúng tỉ lệ.
+- [x] Xem trước từng trang PDF đã chọn, render lazy qua `ItemsRepeater.ElementPrepared`, đúng khổ thật của trang.
+- [x] Phần "Tuỳ chỉnh khổ trang" thu gọn ở panel xuất, dùng chung trạng thái với dialog xem trước.
+- [x] Xem trước tự thu nhỏ khi có trang rộng hơn khung (Bản gốc), vẫn giữ đúng tỉ lệ giữa các trang.
+- [x] Dialog rộng hơn (trang A4 hiện rộng 360 px). Ảnh cũng render lại ở 560 px khi cuộn tới (thumbnail 240 px của danh sách bị mờ khi phóng lên), hiện thumbnail cũ trong lúc chờ. Chú thích chỉ ghi "Trang N".
+- [x] Sửa lỗi: mở xem trước khi danh sách còn đang tải thì ảnh chưa có kích thước, trang bị vẽ thành A4 và không tự sửa. Giờ dialog hiện "Đang đọc ảnh…" và chỉ dựng trang khi tải xong (dựng lại nếu có file mới từ điện thoại). Trang chưa có ảnh hiện vòng xoay; trang đã cuộn qua khi còn chờ render thì bỏ qua.
+- [x] Hàng nút ở thanh đáy: "Xuất PDF" và "Xem trước" (có icon) tỉ lệ 3:2. 2:1 không đủ chỗ cho icon và dễ vỡ khi tăng cỡ chữ Windows.
+- [ ] Kiểm tra trên app: ảnh to và ảnh nhỏ cạnh nhau, ảnh ngang, ảnh chụp màn hình dài, PDF đầu vào (có và không có ô chọn trang, file vài trăm trang cuộn nhanh), giao diện sáng/tối, cỡ chữ Windows 125–150%.
+
+**Xong khi:** xuất một ảnh điện thoại và một ảnh nhỏ, mở PDF thấy hai trang cùng khổ (A4) hoặc cùng chiều rộng (Vừa khít ảnh). Xem trước khớp với file xuất ra.
 
 ---
 

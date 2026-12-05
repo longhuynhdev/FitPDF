@@ -175,6 +175,16 @@ public sealed partial class MainPage : Page
         await dialog.ShowAsync();
     }
 
+    private async void OnPreviewClick(object sender, RoutedEventArgs e)
+    {
+        var dialog = new PreviewDialog(ViewModel.CreatePreview())
+        {
+            XamlRoot = XamlRoot,
+            RequestedTheme = ActualTheme,
+        };
+        await dialog.ShowAsync();
+    }
+
     private void OnFileNameGotFocus(object sender, RoutedEventArgs e) => FileNameUnderline.Height = 3;
 
     private void OnFileNameLostFocus(object sender, RoutedEventArgs e) => FileNameUnderline.Height = 2;
