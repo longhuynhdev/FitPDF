@@ -62,8 +62,13 @@ public sealed class PhoneReceiveViewModel : BindableBase
     public string Url
     {
         get => _url;
-        private set => SetProperty(ref _url, value);
+        private set
+        {
+            if (SetProperty(ref _url, value)) OnPropertyChanged(nameof(HasUrl));
+        }
     }
+
+    public bool HasUrl => Url.Length > 0;
 
     public string NetworkName
     {

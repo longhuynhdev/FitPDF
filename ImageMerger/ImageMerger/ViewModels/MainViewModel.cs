@@ -30,6 +30,11 @@ public sealed class MainViewModel : BindableBase
     private readonly Queue<ImageItemViewModel> _thumbnailQueue = new();
     private bool _isProcessingThumbnails;
 
+    // Honours the user's double-click speed setting, which is often slowed down for older users.
+    private readonly long _doubleClickMs = new Windows.UI.ViewManagement.UISettings().DoubleClickTime;
+    private ImageItemViewModel? _lastMovedItem;
+    private long _lastMoveTicks;
+
     public MainViewModel(
         IFilePickerService filePickerService,
         ThumbnailService thumbnailService,
@@ -200,22 +205,52 @@ public sealed class MainViewModel : BindableBase
 
     public ExportViewModel Export { get; }
 
+    /// <summary>Raised after a row is moved by its buttons or context menu, so the view can keep it in sight.</summary>
+    public event Action<ImageItemViewModel, MoveTarget>? ItemMoved;
+
     private void MoveItem(ImageItemViewModel item, MoveTarget target)
     {
-        int oldIndex = Items.IndexOf(item);
-        if (oldIndex < 0) return;
+        // A moved row slides away from under a still pointer, so the second click of a double-click
+        // lands on the neighbour's button and would swap the two rows straight back.
+        long now = Environment.TickCount64;
+        bool isDoubleClickTail = item != _lastMovedItem && now - _lastMoveTicks < _doubleClickMs;
+        if (isDoubleClickTail) return;
 
-        int newIndex = target switch
+        int index = Items.IndexOf(item);
+        if (index < 0) return;
+
+        switch (target)
         {
-            MoveTarget.Top => 0,
-            MoveTarget.Up => oldIndex - 1,
-            MoveTarget.Down => oldIndex + 1,
-            MoveTarget.Bottom => Items.Count - 1,
-            _ => oldIndex,
-        };
-        newIndex = Math.Clamp(newIndex, 0, Items.Count - 1);
+            // Shift the neighbour instead of the clicked item: the clicked row (and its focused button)
+            // stays alive and slides into place, so pressing the same key again keeps moving the same item.
+            case MoveTarget.Up when index > 0:
+                MoveByRemoveInsert(index - 1, index);
+                break;
+            case MoveTarget.Down when index < Items.Count - 1:
+                MoveByRemoveInsert(index + 1, index);
+                break;
+            case MoveTarget.Top when index > 0:
+                MoveByRemoveInsert(index, 0);
+                break;
+            case MoveTarget.Bottom when index < Items.Count - 1:
+                MoveByRemoveInsert(index, Items.Count - 1);
+                break;
+            default:
+                return;
+        }
 
-        if (newIndex != oldIndex) Items.Move(oldIndex, newIndex);
+        _lastMovedItem = item;
+        _lastMoveTicks = now;
+        ItemMoved?.Invoke(item, target);
+    }
+
+    // ListView rebuilds every row on ObservableCollection.Move (the whole list blinks and focus is lost);
+    // Remove + Insert only animates the rows involved, like drag-reorder does.
+    private void MoveByRemoveInsert(int from, int to)
+    {
+        ImageItemViewModel moving = Items[from];
+        Items.RemoveAt(from);
+        Items.Insert(to, moving);
     }
 
     // Delete phone temp files here rather than in CollectionChanged, since drag-reorder emits Remove + Insert.

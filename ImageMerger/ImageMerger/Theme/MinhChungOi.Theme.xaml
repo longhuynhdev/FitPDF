@@ -9,8 +9,8 @@
 
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Light">
-      <SolidColorBrush x:Key="McoAppBackgroundBrush" Color="#EFEADF" />
-      <SolidColorBrush x:Key="McoSurfaceBrush" Color="#FAF7F0" />
+      <SolidColorBrush x:Key="McoAppBackgroundBrush" Color="#E4DDCE" />
+      <SolidColorBrush x:Key="McoSurfaceBrush" Color="#EFEADF" />
       <SolidColorBrush x:Key="McoAccentSoftBrush" Color="{ThemeResource SystemAccentColor}" Opacity="0.15" />
       <SolidColorBrush x:Key="McoNeutralSoftBrush" Color="{ThemeResource TextFillColorPrimary}" Opacity="0.08" />
     </ResourceDictionary>

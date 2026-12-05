@@ -56,7 +56,7 @@
                         Grid.Row="2"
                         Grid.Column="1"
                         Style="{StaticResource McoBodyTextStyle}"
-                        Text="Ảnh sẽ tự động được thêm vào cuối danh sách." />
+                        Text="Ảnh sẽ tự động được thêm vào cuối danh sách của ứng dụng." />
                 </Grid>
 
                 <Grid
@@ -105,12 +105,42 @@
                         Source="{x:Bind ViewModel.QrCode, Mode=OneWay}" />
                 </Grid>
 
-                <TextBlock
-                    HorizontalAlignment="Center"
-                    IsTextSelectionEnabled="True"
-                    Style="{StaticResource McoCaptionTextStyle}"
-                    Text="{x:Bind ViewModel.Url, Mode=OneWay}"
-                    TextAlignment="Center" />
+                <!-- Whole block is one button: a larger click target than a separate icon button -->
+                <Button
+                    Padding="12,8"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    AutomationProperties.Name="Chép đường dẫn"
+                    Click="OnCopyUrlClick"
+                    Style="{StaticResource McoButtonStyle}"
+                    ToolTipService.ToolTip="Chép đường dẫn"
+                    Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.HasUrl), Mode=OneWay}">
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            x:Name="UrlText"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource McoCaptionTextStyle}"
+                            Text="{x:Bind ViewModel.Url, Mode=OneWay}"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            x:Name="CopiedText"
+                            VerticalAlignment="Center"
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                            Style="{StaticResource McoBodyStrongTextStyle}"
+                            Text="Đã chép đường dẫn"
+                            Visibility="Collapsed" />
+                        <FontIcon
+                            x:Name="CopyUrlIcon"
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            FontSize="16"
+                            Glyph="&#xE8C8;" />
+                    </Grid>
+                </Button>
             </StackPanel>
         </Grid>
 

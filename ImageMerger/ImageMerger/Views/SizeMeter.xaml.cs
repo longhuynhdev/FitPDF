@@ -1,13 +1,12 @@
-using ImageMerger.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
 namespace ImageMerger.Views;
 
-/// <summary>Displays file size against a 0-120% limit ruler.</summary>
+/// <summary>Displays file size against a 0-120% limit bar.</summary>
 public sealed partial class SizeMeter : UserControl
 {
-    private const double RulerSpan = 1.2;
+    private const double BarSpan = 1.2;
 
     public SizeMeter()
     {
@@ -87,65 +86,34 @@ public sealed partial class SizeMeter : UserControl
         set => SetValue(IsMutedProperty, value);
     }
 
-    public static readonly DependencyProperty IsCompactProperty =
-        DependencyProperty.Register(nameof(IsCompact), typeof(bool), typeof(SizeMeter), new PropertyMetadata(false, OnVisualPropertyChanged));
+    public static readonly DependencyProperty FooterProperty =
+        DependencyProperty.Register(nameof(Footer), typeof(object), typeof(SizeMeter), new PropertyMetadata(null));
 
-    public bool IsCompact
+    public object? Footer
     {
-        get => (bool)GetValue(IsCompactProperty);
-        set => SetValue(IsCompactProperty, value);
+        get => GetValue(FooterProperty);
+        set => SetValue(FooterProperty, value);
     }
 
     private static void OnVisualPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
         ((SizeMeter)d).UpdateVisuals();
 
-    private void OnRulerSizeChanged(object sender, SizeChangedEventArgs e) => UpdateGeometry();
+    private void OnBarSizeChanged(object sender, SizeChangedEventArgs e) => UpdateFill();
+
+    private Visibility VisibleIfNotEmpty(string text) =>
+        string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
 
     private void UpdateVisuals()
     {
         // Muted takes precedence over Over while re-estimating.
         string tone = IsMuted ? "Muted" : IsOverLimit ? "Over" : "Normal";
         VisualStateManager.GoToState(this, tone, useTransitions: false);
-        VisualStateManager.GoToState(this, IsCompact ? "Compact" : "Full", useTransitions: false);
-        UpdateTickLabels();
-        UpdateGeometry();
+        UpdateFill();
     }
 
-    private void UpdateTickLabels()
+    private void UpdateFill()
     {
-        double limitMb = LimitBytes / FileSizeFormatter.BytesPerMegabyte;
-        TickLabel1.Text = FileSizeFormatter.FormatNumber(limitMb / 4);
-        TickLabel2.Text = FileSizeFormatter.FormatNumber(limitMb / 2);
-        TickLabel3.Text = FileSizeFormatter.FormatNumber(limitMb * 3 / 4);
-        LimitLabel.Text = $"{FileSizeFormatter.FormatMegabytes(limitMb)} · giới hạn";
-    }
-
-    private void UpdateGeometry()
-    {
-        double ratio = LimitBytes > 0 ? Math.Clamp(SizeBytes / (LimitBytes * RulerSpan), 0, 1) : 0;
-        Fill.Width = ratio * Ruler.ActualWidth;
-        CompactFill.Width = ratio * CompactBar.ActualWidth;
-
-        double width = Ruler.ActualWidth;
-        if (width <= 0) return;
-
-        double X(double fractionOfLimit) => fractionOfLimit / RulerSpan * width;
-
-        Canvas.SetLeft(Tick1, X(0.25));
-        Canvas.SetLeft(Tick2, X(0.5));
-        Canvas.SetLeft(Tick3, X(0.75));
-        PlaceLabel(TickLabel0, 0, width);
-        PlaceLabel(TickLabel1, X(0.25), width);
-        PlaceLabel(TickLabel2, X(0.5), width);
-        PlaceLabel(TickLabel3, X(0.75), width);
-        PlaceLabel(LimitLabel, X(1), width);
-    }
-
-    private static void PlaceLabel(TextBlock label, double x, double rulerWidth)
-    {
-        // Measure explicitly because ActualWidth isn't updated yet right after Text changes.
-        label.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-        double labelWidth = label.DesiredSize.Width;
-        Canvas.SetLeft(label, Math.Clamp(x - labelWidth / 2, 0, Math.Max(0, rulerWidth - labelWidth)));
+        double ratio = LimitBytes > 0 ? Math.Clamp(SizeBytes / (LimitBytes * BarSpan), 0, 1) : 0;
+        Fill.Width = ratio * Bar.ActualWidth;
     }
 }

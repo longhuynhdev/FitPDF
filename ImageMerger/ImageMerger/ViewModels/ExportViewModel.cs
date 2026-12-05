@@ -56,6 +56,9 @@ public sealed class ExportViewModel : BindableBase
     private bool _isEstimating;
     private bool _estimateFailed;
 
+    // Inputs behind the current _estimate, so a pure reorder (which emits Remove + Insert) reuses it.
+    private EstimateKey? _estimateKey;
+
     private CancellationTokenSource? _estimateCts;
     private bool _isEstimatePaused;
     private bool _hasPendingEstimate;
@@ -162,13 +165,13 @@ public sealed class ExportViewModel : BindableBase
     public double MeterBytes => _isDone ? _doneBytes : _estimate?.Bytes ?? 0;
 
     public string MeterPillText =>
-        _itemCount == 0 ? "Chưa có trang"
+        _itemCount == 0 ? ""
         : !_isDone && IsEstimating ? "Đang tính…"
         : IsOverLimit ? "Vượt giới hạn"
         : !_isDone && _estimate is null ? "Chưa tính"
         : GradeText(_isDone ? _doneGrade : CurrentGrade);
 
-    public bool IsMeterMuted => _itemCount == 0 || (!_isDone && (IsEstimating || _estimate is null));
+    public bool IsMeterMuted => _itemCount > 0 && !_isDone && (IsEstimating || _estimate is null);
 
     public bool IsOverLimit =>
         _itemCount > 0 && (_isDone ? _doneBytes > LimitBytes
@@ -199,7 +202,7 @@ public sealed class ExportViewModel : BindableBase
 
         if (_isDone)
         {
-            return (StatusTone.Ok, $"File nằm trong giới hạn {LimitText}.", "");
+            return (StatusTone.Ok, "File nằm trong giới hạn.", "");
         }
 
         if (HasValidationError) return (StatusTone.Warning, "Chiều rộng tối đa chưa hợp lệ.", ValidationMessage);
@@ -216,7 +219,7 @@ public sealed class ExportViewModel : BindableBase
             return (StatusTone.Warning, $"Vượt giới hạn {LimitText}.", "Chọn mức nén mạnh hơn để file nằm trong giới hạn.");
         }
 
-        return (StatusTone.Ok, $"Nằm trong giới hạn {LimitText}.", "");
+        return (StatusTone.Ok, "Nằm trong giới hạn.", "");
     }
 
     public bool IsCannotFit => _itemCount > 0 && !_isDone && IsAutoMode && !IsEstimating && _autoResult is { Fits: false };
@@ -525,8 +528,17 @@ public sealed class ExportViewModel : BindableBase
             _estimateCts = null;
             IsEstimating = false;
             _estimate = null;
+            _estimateKey = null;
             _autoResult = null;
             _estimateFailed = false;
+            RaiseDisplayChanged();
+            return;
+        }
+
+        if (_estimateKey is not null && _estimateKey == CreateEstimateKey(_getSources()))
+        {
+            _estimateCts = null;
+            IsEstimating = false;
             RaiseDisplayChanged();
             return;
         }
@@ -547,6 +559,7 @@ public sealed class ExportViewModel : BindableBase
             await Task.Delay(EstimateDebounce, token);
 
             IReadOnlyList<ImageSourceInfo> sources = _getSources();
+            EstimateKey key = CreateEstimateKey(sources);
 
             if (IsAutoMode)
             {
@@ -562,6 +575,7 @@ public sealed class ExportViewModel : BindableBase
                 _autoResult = null;
                 _estimate = estimate;
             }
+            _estimateKey = key;
             _estimateFailed = false;
         }
         catch (OperationCanceledException)
@@ -572,6 +586,7 @@ public sealed class ExportViewModel : BindableBase
             // Never block export if estimation fails; post-export size check acts as fallback.
             Debug.WriteLine($"[SizeEstimate] Lỗi: {ex}");
             _estimate = null;
+            _estimateKey = null;
             _autoResult = null;
             _estimateFailed = true;
         }
@@ -714,6 +729,16 @@ public sealed class ExportViewModel : BindableBase
             ShowResult(InfoBarSeverity.Error, "Không mở được thư mục", ex.Message, null);
         }
     }
+
+    // Sources are sorted because page order does not affect the PDF size.
+    // Auto mode leaves Options out: there ToOptions() is derived from the estimate itself.
+    private EstimateKey CreateEstimateKey(IReadOnlyList<ImageSourceInfo> sources) => new(
+        IsAutoMode,
+        LimitBytes,
+        IsAutoMode ? null : ToOptions(),
+        string.Join('\n', sources.Select(s => s.ToString()).Order(StringComparer.Ordinal)));
+
+    private sealed record EstimateKey(bool IsAutoMode, double LimitBytes, ExportOptions? Options, string Sources);
 
     public ExportOptions ToOptions() =>
         IsAutoMode

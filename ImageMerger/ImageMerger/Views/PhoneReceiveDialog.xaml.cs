@@ -1,5 +1,7 @@
 using ImageMerger.ViewModels;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Windows.ApplicationModel.DataTransfer;
 
 namespace ImageMerger.Views;
 
@@ -26,4 +28,32 @@ public sealed partial class PhoneReceiveDialog : ContentDialog
     public PhoneReceiveViewModel ViewModel { get; }
 
     private void OnFileArrived(object? sender, EventArgs e) => Hide();
+
+    private const string CopyGlyph = "";
+    private const string CopiedGlyph = "";
+
+    private int _copyClickCount;
+
+    private async void OnCopyUrlClick(object sender, RoutedEventArgs e)
+    {
+        var package = new DataPackage();
+        package.SetText(ViewModel.Url);
+        Clipboard.SetContent(package);
+
+        // Hide the URL with Opacity, not Collapsed, so the button keeps its height and the dialog does not jump.
+        UrlText.Opacity = 0;
+        CopiedText.Visibility = Visibility.Visible;
+        CopyUrlIcon.Glyph = CopiedGlyph;
+        CopyUrlIcon.Foreground = CopiedText.Foreground;
+
+        // A newer click restarts the timer; only the latest one may restore the normal state.
+        var click = ++_copyClickCount;
+        await Task.Delay(TimeSpan.FromSeconds(2));
+        if (click != _copyClickCount) return;
+
+        UrlText.Opacity = 1;
+        CopiedText.Visibility = Visibility.Collapsed;
+        CopyUrlIcon.Glyph = CopyGlyph;
+        CopyUrlIcon.ClearValue(IconElement.ForegroundProperty);
+    }
 }

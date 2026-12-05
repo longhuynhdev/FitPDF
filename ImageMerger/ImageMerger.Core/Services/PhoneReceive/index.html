@@ -93,7 +93,7 @@
 <header>Minh Chứng Ơi</header>
 <main>
 <h1>Gửi ảnh lên máy tính</h1>
-<p class="hint">Chụp ảnh mới hoặc chọn ảnh có sẵn. Gửi xong, ảnh hiện ngay trên máy tính.<br>Gửi PDF: bấm nút rồi chọn “Chọn tệp”.</p>
+<p class="hint">Chụp ảnh mới hoặc chọn ảnh có sẵn.</p>
 
 <label class="pick" for="files">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
@@ -136,7 +136,7 @@
     sending = true;
     while (queue.length > 0) await upload(queue.shift());
     sending = false;
-    if (sentCount > 0) summary.textContent = `Đã gửi ${sentCount} tệp. Mời xem trên máy tính.`;
+    if (sentCount > 0) summary.textContent = `Đã gửi ${sentCount} tệp qua ứng dụng.`;
   }
 
   // Use XHR instead of fetch for upload progress events.
@@ -161,15 +161,15 @@
           status.className = "status ok";
           status.textContent = "Đã gửi ✓";
         } else {
-          fail(item, xhr.status === 401 ? "Mã QR đã hết hạn. Hãy quét lại mã trên máy tính"
+          fail(item, xhr.status === 401 ? "Mã QR đã hết hạn. Hãy quét lại mã trên ứng dụng"
             : xhr.status === 413 ? "Tệp quá lớn"
-            : xhr.status === 415 ? "Chỉ nhận ảnh hoặc PDF"
+            : xhr.status === 415 ? "Chỉ nhận ảnh hoặc file PDF"
             : "Gửi không được",
             xhr.status !== 415 && xhr.status !== 401); // retrying with an expired token always fails
         }
         resolve();
       };
-      xhr.onerror = () => { bar.remove(); fail(item, "Mất kết nối. Trên máy tính, mở lại “Gửi từ điện thoại” rồi bấm Gửi lại"); resolve(); };
+      xhr.onerror = () => { bar.remove(); fail(item, "Mất kết nối. Trên ứng dụng, mở lại phần “Gửi từ điện thoại” rồi thử gửi lại"); resolve(); };
       xhr.send(item.file);
     });
   }
