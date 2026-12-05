@@ -342,6 +342,7 @@
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
 
+                                            <!-- Kept as separate Ellipses for readability: Segoe Fluent Icons has no 6-dot glyph, and a single Path's Data string is hard to read -->
                                             <Canvas
                                                 Width="20"
                                                 Height="20"
@@ -365,7 +366,7 @@
                                                 TextAlignment="Center"
                                                 TextWrapping="NoWrap" />
 
-                                            <Border
+                                            <Grid
                                                 Grid.Column="2"
                                                 Width="40"
                                                 Height="52"
@@ -373,14 +374,12 @@
                                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                                 BorderThickness="1"
                                                 CornerRadius="3">
-                                                <Grid>
-                                                    <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Stretch="Uniform" />
-                                                    <ProgressRing
-                                                        Width="20"
-                                                        Height="20"
-                                                        IsActive="{x:Bind IsLoading, Mode=OneWay}" />
-                                                </Grid>
-                                            </Border>
+                                                <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Stretch="Uniform" />
+                                                <ProgressRing
+                                                    Width="20"
+                                                    Height="20"
+                                                    IsActive="{x:Bind IsLoading, Mode=OneWay}" />
+                                            </Grid>
 
                                             <StackPanel Grid.Column="3" VerticalAlignment="Center">
                                                 <TextBlock
@@ -466,9 +465,8 @@
                                                 VerticalAlignment="Center"
                                                 AutomationProperties.Name="Xoá trang"
                                                 Command="{x:Bind RemoveCommand}"
-                                                Style="{StaticResource McoButtonStyle}"
-                                                ToolTipService.ToolTip="Bỏ trang này khỏi hồ sơ">
-                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                Style="{StaticResource McoButtonStyle}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <FontIcon Glyph="&#xE74D;" Style="{StaticResource McoCommandIconStyle}" />
                                                     <TextBlock Text="Xoá" />
                                                 </StackPanel>
