@@ -4,15 +4,11 @@ using System.Net.Sockets;
 
 namespace ImageMerger.Services.PhoneReceive;
 
-/// <summary>
-/// Tìm địa chỉ IPv4 của máy trong mạng LAN (mạng mà điện thoại cũng đang dùng).
-/// </summary>
 public static class LanAddress
 {
     /// <summary>
-    /// Chọn card mạng đang chạy và có gateway (tức là nối vào router). Card ảo của Hyper-V/WSL
-    /// thường không có gateway nên bị loại. Ưu tiên Wi-Fi, sau đó tới Ethernet.
-    /// Trả về <c>null</c> nếu không tìm thấy.
+    /// Finds an active LAN IPv4 address with a gateway (excludes virtual adapters like Hyper-V/WSL),
+    /// preferring Wi-Fi over Ethernet.
     /// </summary>
     public static IPAddress? Find()
     {
@@ -28,7 +24,7 @@ public static class LanAddress
             .FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork && !IsLinkLocal(a));
     }
 
-    /// <summary>169.254.x.x: địa chỉ Windows tự đặt khi không xin được IP từ router.</summary>
+    // APIPA link-local addresses (169.254.x.x) indicate no DHCP lease from router.
     private static bool IsLinkLocal(IPAddress address)
     {
         byte[] bytes = address.GetAddressBytes();

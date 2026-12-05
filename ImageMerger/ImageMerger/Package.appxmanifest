@@ -17,8 +17,8 @@
   <mp:PhoneIdentity PhoneProductId="f8a5bc72-9172-4fdd-87f4-a6c680c9d987" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
   <Properties>
-    <DisplayName>ImageMerger</DisplayName>
-    <PublisherDisplayName>suikadev</PublisherDisplayName>
+    <DisplayName>MinhChungOi</DisplayName>
+    <PublisherDisplayName>SuikaDev</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <uap10:PackageIntegrity>
       <uap10:Content Enforcement="on"/>
@@ -39,11 +39,10 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="$targetentrypoint$">
       <uap:VisualElements
-        DisplayName="ImageMerger"
-        Description="ImageMerger"
+        DisplayName="Minh Chứng Ơi"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
-        Square44x44Logo="Assets\Square44x44Logo.png">
+        Square44x44Logo="Assets\Square44x44Logo.png" Description="MinhChungOi">
         <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
         <uap:SplashScreen Image="Assets\SplashScreen.png" />
       </uap:VisualElements>

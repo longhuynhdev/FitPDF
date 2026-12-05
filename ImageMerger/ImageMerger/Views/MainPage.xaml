@@ -6,30 +6,20 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:helpers="using:ImageMerger.Helpers"
+    xmlns:views="using:ImageMerger.Views"
     xmlns:vm="using:ImageMerger.ViewModels"
     mc:Ignorable="d">
 
-    <!--
-        AllowDrop + Background (dù là Transparent) để cả trang nhận được file kéo từ Explorer.
-        Không có Background thì vùng trống không "bắt" được chuột/kéo thả.
-        Sự kiện DragOver/Drop được đăng ký trong code-behind (xem MainPage.xaml.cs).
-
-        Bố cục: hàng 0 là danh sách trang (chiếm hết chỗ còn lại), hàng 1 là thanh xuất PDF ở đáy.
-    -->
+    <!-- Transparent background is required for hit-testing drag-and-drop across empty space. -->
     <Grid
         x:Name="RootGrid"
         AllowDrop="True"
         Background="Transparent">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
 
-        <!--
-            AdaptiveTrigger: VisualStateManager tự chuyển trạng thái theo chiều rộng cửa sổ.
-            Cửa sổ hẹp (dưới 1100 DIP) thì ô "Tên file" xuống hàng thứ hai của thanh xuất,
-            để các nút không bị ép chồng lên nhau. Trạng thái nào có MinWindowWidth lớn nhất mà vẫn thoả thì thắng.
-        -->
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup>
                 <VisualState x:Name="WideState">
@@ -42,582 +32,1100 @@
                         <AdaptiveTrigger MinWindowWidth="0" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="FileNamePanel.(Grid.Row)" Value="1" />
-                        <Setter Target="FileNamePanel.(Grid.Column)" Value="0" />
-                        <Setter Target="FileNamePanel.(Grid.ColumnSpan)" Value="5" />
+                        <Setter Target="ExportPanel.Width" Value="360" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+            <!-- Over limit still allows export; the button is demoted from accent so the red banner's advice stands out. -->
+            <VisualStateGroup>
+                <VisualState x:Name="ExportOverLimitState">
+                    <VisualState.StateTriggers>
+                        <StateTrigger IsActive="{x:Bind ViewModel.Export.IsOverLimit, Mode=OneWay}" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="ExportButton.Style" Value="{StaticResource McoButtonStyle}" />
+                        <Setter Target="ExportButtonIcon.Glyph" Value="&#xE7BA;" />
+                        <Setter Target="ExportButtonIcon.Foreground" Value="{ThemeResource SystemFillColorCautionBrush}" />
+                        <Setter Target="ExportButtonText.Text" Value="Vẫn xuất PDF" />
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
 
-        <!--  ===== Hàng 0: danh sách trang =====  -->
-        <Grid Padding="24,0,24,12" RowSpacing="8">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-
-            <!--  Tiêu đề + các nút thao tác với danh sách  -->
-            <Grid ColumnSpacing="8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <StackPanel
-                    VerticalAlignment="Center"
-                    Orientation="Horizontal"
-                    Spacing="8">
-                    <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Merger" />
-                    <TextBlock
-                        VerticalAlignment="Center"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Text="{x:Bind ViewModel.PageCountText, Mode=OneWay}"
-                        Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.HasItems), Mode=OneWay}" />
-                </StackPanel>
-
-                <Button
-                    Grid.Column="1"
-                    BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
-                    Command="{x:Bind ViewModel.AddImagesCommand}"
-                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <SymbolIcon Symbol="Add" />
-                        <TextBlock Text="Thêm ảnh" />
-                    </StackPanel>
-                </Button>
-
-                <!--  Mở dialog là việc thuần UI nên xử lý ở code-behind (OnPhoneReceiveClick)  -->
-                <Button Grid.Column="2" Click="OnPhoneReceiveClick">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE8EA;" />
-                        <TextBlock Text="Từ điện thoại" />
-                    </StackPanel>
-                </Button>
-
-                <!--
-                    Chỉ báo server đang chạy (điện thoại gửi ảnh lên được bất cứ lúc nào).
-                    Bấm vào mở MenuFlyout: menu nhỏ bật ra ngay dưới nút, đóng khi bấm ra ngoài.
-                -->
-                <Button
-                    Grid.Column="3"
-                    Style="{StaticResource SubtleButtonStyle}"
-                    ToolTipService.ToolTip="Điện thoại đang gửi ảnh lên được"
-                    Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.PhoneReceive.IsRunning), Mode=OneWay}">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Ellipse
-                            Width="8"
-                            Height="8"
-                            Fill="{ThemeResource SystemFillColorSuccessBrush}" />
-                        <TextBlock Text="Đang nhận" />
-                    </StackPanel>
-                    <Button.Flyout>
-                        <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                            <MenuFlyoutItem Click="OnPhoneReceiveClick" Text="Hiện mã QR" />
-                            <MenuFlyoutItem Command="{x:Bind ViewModel.PhoneReceive.StopCommand}" Text="Dừng nhận" />
-                        </MenuFlyout>
-                    </Button.Flyout>
-                </Button>
-
-                <Button
-                    Grid.Column="4"
-                    Command="{x:Bind ViewModel.SortByNameCommand}"
-                    Style="{StaticResource SubtleButtonStyle}">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <SymbolIcon Symbol="Sort" />
-                        <TextBlock Text="Sắp xếp theo tên" />
-                    </StackPanel>
-                </Button>
-
-                <Button
-                    Grid.Column="5"
-                    AutomationProperties.Name="Thêm tuỳ chọn"
-                    Content="&#x22EF;"
-                    Style="{StaticResource SubtleButtonStyle}"
-                    ToolTipService.ToolTip="Thêm tuỳ chọn">
-                    <Button.Flyout>
-                        <MenuFlyout Placement="BottomEdgeAlignedRight">
-                            <MenuFlyoutItem Command="{x:Bind ViewModel.SortByDateCommand}" Text="Sắp xếp theo ngày sửa" />
-                            <MenuFlyoutSeparator />
-                            <!--  Xoá hết là thao tác phá huỷ nên hỏi lại bằng ContentDialog (xem OnClearAllClick)  -->
-                            <MenuFlyoutItem
-                                Click="OnClearAllClick"
-                                IsEnabled="{x:Bind ViewModel.HasItems, Mode=OneWay}"
-                                Text="Xoá tất cả…">
-                                <MenuFlyoutItem.Icon>
-                                    <SymbolIcon Symbol="Delete" />
-                                </MenuFlyoutItem.Icon>
-                            </MenuFlyoutItem>
-                        </MenuFlyout>
-                    </Button.Flyout>
-                </Button>
-            </Grid>
-
-            <!--  InfoBar chung: cảnh báo file không hỗ trợ khi thêm ảnh  -->
-            <InfoBar
-                Grid.Row="1"
-                IsOpen="{x:Bind ViewModel.IsStatusOpen, Mode=TwoWay}"
-                Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                Severity="{x:Bind ViewModel.StatusSeverity, Mode=OneWay}"
-                Title="{x:Bind ViewModel.StatusTitle, Mode=OneWay}" />
-
-            <!--  Danh sách trống: một vùng thả lớn ở giữa  -->
-            <Button
-                Grid.Row="2"
-                MaxWidth="560"
-                MaxHeight="320"
-                Padding="0"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Stretch"
-                HorizontalContentAlignment="Stretch"
-                VerticalContentAlignment="Stretch"
-                Background="Transparent"
-                BorderThickness="0"
-                Command="{x:Bind ViewModel.AddImagesCommand}"
-                Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.IsEmpty), Mode=OneWay}">
-                <Grid>
-                    <Rectangle
-                        RadiusX="8"
-                        RadiusY="8"
-                        Stroke="{ThemeResource ControlStrokeColorSecondaryBrush}"
-                        StrokeDashArray="4,3"
-                        StrokeThickness="2" />
-                    <StackPanel
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Spacing="12">
-                        <FontIcon
-                            FontSize="48"
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Glyph="&#xEB9F;" />
-                        <TextBlock
-                            HorizontalAlignment="Center"
-                            Style="{StaticResource SubtitleTextBlockStyle}"
-                            Text="Chưa có ảnh nào" />
-                        <TextBlock
-                            HorizontalAlignment="Center"
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Text="Bấm để thêm ảnh hoặc kéo thả tệp vào đây" />
-                    </StackPanel>
-                </Grid>
-            </Button>
-
-            <!--
-                CanReorderItems + CanDragItems + AllowDrop: ListView tự xử lý kéo thả để đổi thứ tự.
-                Khi thả, ListView gọi Remove + Insert trên ObservableCollection, nên ViewModel
-                luôn giữ đúng thứ tự mà không cần code thêm.
-            -->
-            <ListView
-                Grid.Row="2"
-                AllowDrop="True"
-                AutomationProperties.Name="Danh sách ảnh"
-                CanDragItems="True"
-                CanReorderItems="True"
-                ItemsSource="{x:Bind ViewModel.Items}"
-                SelectionMode="None"
-                Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.HasItems), Mode=OneWay}">
-                <ListView.ItemTemplate>
-                    <!--  x:DataType cho x:Bind biết kiểu của từng item để kiểm tra lúc compile  -->
-                    <DataTemplate x:DataType="vm:ImageItemViewModel">
-                        <!--  Background Transparent để PointerEntered/Exited bắt được cả vùng trống của dòng  -->
-                        <Grid
-                            Padding="0,6"
-                            Background="Transparent"
-                            ColumnSpacing="12"
-                            PointerEntered="OnItemPointerEntered"
-                            PointerExited="OnItemPointerExited">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <!--  Rộng 48 để vừa khoảng trang của PDF, ví dụ "12–31"  -->
-                                <ColumnDefinition Width="48" />
-                                <ColumnDefinition Width="72" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <!--
-                                Tay nắm. Cố ý dùng Border thay vì Button: Button "bắt" con trỏ ngay khi nhấn
-                                nên ListView không bao giờ nhận được thao tác kéo. Border thì không, nên:
-                                - Nhấn giữ rồi kéo lên/xuống: ListView tự đổi thứ tự (CanReorderItems).
-                                - Bấm (Tapped, chỉ xảy ra khi không kéo): mở menu, xem OnDragHandleTapped.
-                                - Chuột phải: ContextFlyout tự mở cùng menu đó.
-                            -->
-                            <Border
-                                Width="24"
-                                Height="40"
-                                VerticalAlignment="Center"
-                                AutomationProperties.Name="Di chuyển"
-                                Background="Transparent"
-                                CornerRadius="{StaticResource ControlCornerRadius}"
-                                Tapped="OnDragHandleTapped"
-                                ToolTipService.ToolTip="Kéo để di chuyển, bấm để mở menu">
-                                <FontIcon
-                                    FontSize="16"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Glyph="&#xE700;" />
-                                <Border.ContextFlyout>
-                                    <MenuFlyout>
-                                        <MenuFlyoutItem Command="{x:Bind MoveToTopCommand}" Text="Lên đầu">
-                                            <MenuFlyoutItem.Icon>
-                                                <FontIcon Glyph="&#xEDDB;" />
-                                            </MenuFlyoutItem.Icon>
-                                        </MenuFlyoutItem>
-                                        <MenuFlyoutItem Command="{x:Bind MoveUpCommand}" Text="Lên 1">
-                                            <MenuFlyoutItem.Icon>
-                                                <FontIcon Glyph="&#xE70E;" />
-                                            </MenuFlyoutItem.Icon>
-                                        </MenuFlyoutItem>
-                                        <MenuFlyoutItem Command="{x:Bind MoveDownCommand}" Text="Xuống 1">
-                                            <MenuFlyoutItem.Icon>
-                                                <FontIcon Glyph="&#xE70D;" />
-                                            </MenuFlyoutItem.Icon>
-                                        </MenuFlyoutItem>
-                                        <MenuFlyoutItem Command="{x:Bind MoveToBottomCommand}" Text="Xuống cuối">
-                                            <MenuFlyoutItem.Icon>
-                                                <FontIcon Glyph="&#xEDDC;" />
-                                            </MenuFlyoutItem.Icon>
-                                        </MenuFlyoutItem>
-                                    </MenuFlyout>
-                                </Border.ContextFlyout>
-                            </Border>
-
-                            <TextBlock
-                                Grid.Column="1"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Center"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Text="{x:Bind PageNumberText, Mode=OneWay}" />
-
-                            <Border
-                                Grid.Column="2"
-                                Width="72"
-                                Height="72"
-                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                CornerRadius="{StaticResource ControlCornerRadius}">
-                                <Grid>
-                                    <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Stretch="Uniform" />
-                                    <ProgressRing
-                                        Width="24"
-                                        Height="24"
-                                        IsActive="{x:Bind IsLoading, Mode=OneWay}" />
-                                </Grid>
-                            </Border>
-
-                            <StackPanel
-                                Grid.Column="3"
-                                VerticalAlignment="Center"
-                                Spacing="2">
-                                <TextBlock
-                                    Style="{StaticResource BodyStrongTextBlockStyle}"
-                                    Text="{x:Bind DisplayName}"
-                                    TextTrimming="CharacterEllipsis" />
-                                <TextBlock
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind SizeText, Mode=OneWay}" />
-
-                                <!--
-                                    Ô chọn trang, chỉ có ở file PDF. Cú pháp giống hộp thoại In ("1-3, 5"), để trống = tất cả.
-                                    Bị khoá (IsEnabled) cho tới khi đọc xong PDF. Lỗi hiện bằng dòng chữ đỏ ngay bên dưới.
-                                -->
-                                <StackPanel
-                                    Margin="0,4,0,0"
-                                    Orientation="Horizontal"
-                                    Spacing="8"
-                                    Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(IsPdf)}">
-                                    <TextBlock
-                                        VerticalAlignment="Center"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Style="{StaticResource CaptionTextBlockStyle}"
-                                        Text="Trang" />
-                                    <TextBox
-                                        Width="180"
-                                        AutomationProperties.Name="Chọn trang"
-                                        IsEnabled="{x:Bind IsPageRangeEnabled, Mode=OneWay}"
-                                        PlaceholderText="Tất cả (vd: 1-3, 5)"
-                                        Text="{x:Bind PageRangeText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                </StackPanel>
-                                <TextBlock
-                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind PageRangeError, Mode=OneWay}"
-                                    TextWrapping="Wrap"
-                                    Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(HasPageRangeError), Mode=OneWay}" />
-                            </StackPanel>
-
-                            <!--  Opacity 0: chỉ hiện khi rê chuột lên dòng (xem OnItemPointerEntered)  -->
-                            <Button
-                                x:Name="DeleteButton"
-                                Grid.Column="4"
-                                VerticalAlignment="Center"
-                                AutomationProperties.Name="Xoá ảnh"
-                                Command="{x:Bind RemoveCommand}"
-                                Opacity="0"
-                                Style="{StaticResource SubtleButtonStyle}"
-                                ToolTipService.ToolTip="Xoá khỏi danh sách">
-                                <SymbolIcon Symbol="Delete" />
-                            </Button>
-                        </Grid>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-
-                <!--  Footer luôn nằm sau trang cuối: vùng thả viền nét đứt để thêm tiếp  -->
-                <ListView.Footer>
-                    <Button
-                        Margin="0,8,0,0"
-                        Padding="0"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Stretch"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        Command="{x:Bind ViewModel.AddImagesCommand}">
-                        <Grid Height="56">
-                            <Rectangle
-                                RadiusX="6"
-                                RadiusY="6"
-                                Stroke="{ThemeResource ControlStrokeColorSecondaryBrush}"
-                                StrokeDashArray="4,3"
-                                StrokeThickness="1.5" />
-                            <StackPanel
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Orientation="Horizontal"
-                                Spacing="8">
-                                <SymbolIcon Foreground="{ThemeResource TextFillColorSecondaryBrush}" Symbol="Add" />
-                                <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Thêm ảnh hoặc kéo thả tệp vào đây" />
-                            </StackPanel>
-                        </Grid>
-                    </Button>
-                </ListView.Footer>
-            </ListView>
-        </Grid>
-
-        <!--  ===== Hàng 1: thanh xuất PDF =====  -->
-        <Border
-            Grid.Row="1"
-            Background="{ThemeResource LayerFillColorDefaultBrush}"
+        <Grid
+            Margin="24,20,24,24"
+            Padding="20,16,20,20"
+            Background="{ThemeResource McoSurfaceBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-            BorderThickness="0,1,0,0">
-            <StackPanel Padding="24,12" Spacing="12">
+            BorderThickness="1"
+            CornerRadius="{StaticResource McoCardCornerRadius}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
-                <!--  Kết quả xuất: dung lượng thật so với ước tính, kèm nút Mở file  -->
-                <InfoBar
-                    IsOpen="{x:Bind ViewModel.Export.HasResult, Mode=TwoWay}"
-                    Message="{x:Bind ViewModel.Export.ResultMessage, Mode=OneWay}"
-                    Severity="{x:Bind ViewModel.Export.ResultSeverity, Mode=OneWay}"
-                    Title="{x:Bind ViewModel.Export.ResultTitle, Mode=OneWay}">
-                    <InfoBar.ActionButton>
-                        <Button
-                            Command="{x:Bind ViewModel.Export.OpenResultCommand}"
-                            Content="Mở file"
-                            Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.CanOpenResult), Mode=OneWay}" />
-                    </InfoBar.ActionButton>
-                </InfoBar>
-
-                <!--  Tuỳ chỉnh: chỉ hiện khi chọn "Tuỳ chỉnh"  -->
-                <StackPanel Spacing="4" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsCustom), Mode=OneWay}">
-                    <Grid ColumnSpacing="24">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <Slider
-                            Header="Chất lượng JPEG"
-                            Maximum="100"
-                            Minimum="1"
-                            StepFrequency="1"
-                            Value="{x:Bind ViewModel.Export.CustomQuality, Mode=TwoWay}" />
-                        <!--  Để trống thì Value = NaN, ViewModel hiểu là "giữ nguyên chiều rộng".  -->
-                        <NumberBox
-                            Grid.Column="1"
-                            MinWidth="200"
-                            Header="Chiều rộng tối đa (px)"
-                            Maximum="20000"
-                            Minimum="64"
-                            PlaceholderText="Để trống: giữ nguyên"
-                            SmallChange="128"
-                            SpinButtonPlacementMode="Compact"
-                            Value="{x:Bind ViewModel.Export.CustomMaxWidth, Mode=TwoWay}" />
-                    </Grid>
-                    <TextBlock
-                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                        Text="{x:Bind ViewModel.Export.ValidationMessage, Mode=OneWay}"
-                        TextWrapping="Wrap"
-                        Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.HasValidationError), Mode=OneWay}" />
-                </StackPanel>
-
-                <!--
-                    Một hàng: Mức nén | Tên file | dung lượng ước tính | Xuất PDF.
-                    Hàng thứ hai chỉ dùng khi cửa sổ hẹp (xem NarrowState ở đầu trang).
-                -->
-                <Grid ColumnSpacing="16" RowSpacing="8">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                <Grid
+                    MinHeight="44"
+                    Margin="0,0,0,14"
+                    ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
+                    <Border Style="{StaticResource McoStepPillStyle}">
+                        <TextBlock Style="{StaticResource McoStepPillTextStyle}" Text="Bước 1" />
+                    </Border>
                     <TextBlock
-                        VerticalAlignment="Center"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="Mức nén" />
-
-                    <!--  Thứ tự item khớp enum CompressionPreset  -->
-                    <RadioButtons
                         Grid.Column="1"
                         VerticalAlignment="Center"
-                        MaxColumns="4"
-                        SelectedIndex="{x:Bind ViewModel.Export.SelectedPresetIndex, Mode=TwoWay}">
-                        <x:String>Gốc</x:String>
-                        <x:String>Cân bằng</x:String>
-                        <x:String>Nhỏ gọn</x:String>
-                        <x:String>Tuỳ chỉnh</x:String>
-                    </RadioButtons>
+                        Style="{StaticResource McoSubtitleTextStyle}"
+                        Text="Thêm và sắp xếp ảnh hoặc file PDF"
+                        TextWrapping="Wrap" />
 
-                    <!--
-                        Tên file. UpdateSourceTrigger=PropertyChanged: đẩy giá trị về ViewModel sau mỗi phím gõ
-                        (mặc định TextBox chỉ đẩy khi mất focus), nên lỗi ký tự không hợp lệ hiện ngay.
-                    -->
                     <StackPanel
-                        x:Name="FileNamePanel"
                         Grid.Column="2"
                         VerticalAlignment="Center"
-                        Spacing="2">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="Tên file" />
-                            <TextBox
-                                Width="200"
-                                AutomationProperties.Name="Tên file"
-                                PlaceholderText="{x:Bind ViewModel.Export.DefaultFileName, Mode=OneWay}"
-                                Text="{x:Bind ViewModel.Export.FileName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Text=".pdf" />
-                        </StackPanel>
+                        Orientation="Horizontal"
+                        Spacing="8"
+                        Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.HasItems), Mode=OneWay}">
+                        <Button
+                            AutomationProperties.Name="Sắp xếp"
+                            IsEnabled="{x:Bind ViewModel.Export.IsNotExporting, Mode=OneWay}"
+                            Style="{StaticResource McoButtonStyle}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE8CB;" Style="{StaticResource McoCommandIconStyle}" />
+                                <TextBlock Text="Sắp xếp" />
+                                <FontIcon
+                                    Margin="2,0,0,0"
+                                    FontSize="12"
+                                    Glyph="&#xE70D;" />
+                            </StackPanel>
+                            <Button.Flyout>
+                                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                    <MenuFlyoutItem Command="{x:Bind ViewModel.SortByNameCommand}" Text="Theo tên">
+                                        <MenuFlyoutItem.Icon>
+                                            <FontIcon Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xE8D2;" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutItem Command="{x:Bind ViewModel.SortByDateCommand}" Text="Theo ngày sửa đổi">
+                                        <MenuFlyoutItem.Icon>
+                                            <FontIcon Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xE787;" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button
+                            AutomationProperties.Name="Xoá tất cả"
+                            Click="OnClearAllClick"
+                            IsEnabled="{x:Bind ViewModel.Export.IsNotExporting, Mode=OneWay}"
+                            Style="{StaticResource McoButtonStyle}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE74D;" Style="{StaticResource McoCommandIconStyle}" />
+                                <TextBlock Text="Xoá tất cả" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Grid.Row="1">
+                    <Grid
+                        Margin="0,0,0,14"
+                        Padding="16,6,6,6"
+                        Background="{ThemeResource McoAccentSoftBrush}"
+                        ColumnSpacing="12"
+                        CornerRadius="6"
+                        Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.PhoneReceive.IsRunning), Mode=OneWay}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Ellipse
+                            Width="10"
+                            Height="10"
+                            Fill="{ThemeResource AccentFillColorDefaultBrush}" />
                         <TextBlock
-                            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                            Style="{StaticResource CaptionTextBlockStyle}"
-                            Text="{x:Bind ViewModel.Export.FileNameError, Mode=OneWay}"
-                            TextWrapping="Wrap"
-                            Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.HasFileNameError), Mode=OneWay}" />
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource McoBodyStrongTextStyle}"
+                            Text="Đang nhận ảnh, file từ điện thoại"
+                            TextWrapping="NoWrap" />
+                        <Button
+                            Grid.Column="3"
+                            AutomationProperties.Name="Hiện mã QR"
+                            Click="OnPhoneReceiveClick"
+                            Style="{StaticResource McoButtonStyle}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xED14;" Style="{StaticResource McoCommandIconStyle}" />
+                                <TextBlock Text="Hiện mã QR" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            Grid.Column="4"
+                            AutomationProperties.Name="Dừng nhận"
+                            Command="{x:Bind ViewModel.PhoneReceive.StopCommand}"
+                            Style="{StaticResource McoButtonStyle}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE71A;" Style="{StaticResource McoCommandIconStyle}" />
+                                <TextBlock Text="Dừng nhận" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <Grid
+                        Height="40"
+                        Margin="0,0,0,14"
+                        Padding="16,0"
+                        Background="{ThemeResource McoAccentSoftBrush}"
+                        ColumnSpacing="10"
+                        CornerRadius="6"
+                        Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsExporting), Mode=OneWay}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                            Glyph="&#xE72E;"
+                            Style="{StaticResource McoCommandIconStyle}" />
+                        <TextBlock
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource McoBodyTextStyle}"
+                            Text="Đang xuất file PDF, tạm khoá danh sách để giữ nguyên thứ tự trang"
+                            TextTrimming="CharacterEllipsis"
+                            TextWrapping="NoWrap" />
+                    </Grid>
+
+                    <InfoBar
+                        Margin="0,0,0,14"
+                        IsOpen="{x:Bind ViewModel.IsStatusOpen, Mode=TwoWay}"
+                        Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                        Severity="{x:Bind ViewModel.StatusSeverity, Mode=OneWay}"
+                        Title="{x:Bind ViewModel.StatusTitle, Mode=OneWay}" />
+                </StackPanel>
+
+                <Grid Grid.Row="2" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.IsEmpty), Mode=OneWay}">
+                    <Rectangle
+                        Fill="{ThemeResource McoAppBackgroundBrush}"
+                        RadiusX="8"
+                        RadiusY="8"
+                        Stroke="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                        StrokeDashArray="4,3"
+                        StrokeThickness="2" />
+                    <ScrollViewer Padding="32" VerticalScrollBarVisibility="Auto">
+                        <StackPanel
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="18">
+                            <FontIcon
+                                FontSize="56"
+                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                Glyph="&#xE7C3;" />
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                FontSize="24"
+                                FontWeight="SemiBold"
+                                LineHeight="32"
+                                Style="{StaticResource McoBaseTextStyle}"
+                                Text="Kéo thả ảnh hoặc file PDF vào đây"
+                                TextAlignment="Center" />
+                            <TextBlock
+                                MaxWidth="520"
+                                HorizontalAlignment="Center"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource McoBodyTextStyle}"
+                                Text="Hỗ trợ định dạng ảnh (JPG, PNG, HEIC) hoặc file PDF."
+                                TextAlignment="Center" />
+
+                            <Grid
+                                HorizontalAlignment="Center"
+                                Background="{ThemeResource McoSurfaceBrush}"
+                                BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+                                BorderThickness="1.5"
+                                CornerRadius="{StaticResource McoCardCornerRadius}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="1" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Button Command="{x:Bind ViewModel.AddImagesCommand}" Style="{StaticResource McoChoiceButtonStyle}">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Style="{StaticResource McoIconCircleStyle}">
+                                                <FontIcon
+                                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                    Glyph="&#xE8B7;"
+                                                    Style="{StaticResource McoCommandIconStyle}" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="Chọn từ máy tính" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+
+                                    <Rectangle Grid.Column="1" Fill="{ThemeResource CardStrokeColorDefaultBrush}" />
+
+                                    <Button
+                                        Grid.Column="2"
+                                        HorizontalContentAlignment="Center"
+                                        Click="OnPhoneReceiveClick"
+                                        Style="{StaticResource McoChoiceButtonStyle}">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Style="{StaticResource McoIconCircleStyle}">
+                                                <FontIcon
+                                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                    Glyph="&#xE8EA;"
+                                                    Style="{StaticResource McoCommandIconStyle}" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="Gửi từ điện thoại" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+
+                                    <Border
+                                        Grid.ColumnSpan="3"
+                                        Padding="6,2"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Background="{ThemeResource McoSurfaceBrush}"
+                                        CornerRadius="10"
+                                        IsHitTestVisible="False">
+                                        <TextBlock Style="{StaticResource McoCaptionTextStyle}" Text="hoặc" />
+                                    </Border>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+
+                <Border
+                    Grid.Row="2"
+                    Background="{ThemeResource McoSurfaceBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource McoCardCornerRadius}"
+                    Opacity="{x:Bind helpers:XamlFunctions.DimIf(ViewModel.Export.IsExporting), Mode=OneWay}"
+                    Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.HasItems), Mode=OneWay}">
+                    <!-- Wrapper disables the entire list and footer actions together while exporting -->
+                    <ContentControl
+                        HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch"
+                        IsEnabled="{x:Bind ViewModel.Export.IsNotExporting, Mode=OneWay}"
+                        IsTabStop="False">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <ListView
+                                x:Name="PageList"
+                                AllowDrop="True"
+                                AutomationProperties.Name="Danh sách trang"
+                                CanDragItems="True"
+                                CanReorderItems="True"
+                                ItemsSource="{x:Bind ViewModel.Items}"
+                                SelectionMode="None">
+                                <!-- Default AddDeleteThemeTransition fades a moved row out and back in, leaving a gap for ~1 s on each Lên/Xuống -->
+                                <ListView.ItemContainerTransitions>
+                                    <TransitionCollection>
+                                        <RepositionThemeTransition IsStaggeringEnabled="False" />
+                                        <ReorderThemeTransition />
+                                    </TransitionCollection>
+                                </ListView.ItemContainerTransitions>
+                                <ListView.ItemContainerStyle>
+                                    <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Margin" Value="0" />
+                                        <Setter Property="MinHeight" Value="{StaticResource McoPageRowHeight}" />
+                                        <Setter Property="CornerRadius" Value="0" />
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    </Style>
+                                </ListView.ItemContainerStyle>
+
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ImageItemViewModel">
+                                        <!-- Transparent background makes empty areas of the row hit-testable so right-click anywhere opens the menu -->
+                                        <Grid
+                                            Height="{StaticResource McoPageRowHeight}"
+                                            Padding="8,0,12,0"
+                                            Background="Transparent"
+                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                            BorderThickness="0,0,0,1"
+                                            ColumnSpacing="12">
+                                            <Grid.ContextFlyout>
+                                                <MenuFlyout>
+                                                    <MenuFlyoutItem Command="{x:Bind MoveToTopCommand}" Text="Lên đầu">
+                                                        <MenuFlyoutItem.Icon>
+                                                            <FontIcon Glyph="&#xEDDB;" />
+                                                        </MenuFlyoutItem.Icon>
+                                                    </MenuFlyoutItem>
+                                                    <MenuFlyoutItem Command="{x:Bind MoveUpCommand}" Text="Lên 1 bậc">
+                                                        <MenuFlyoutItem.Icon>
+                                                            <FontIcon Glyph="&#xE74A;" />
+                                                        </MenuFlyoutItem.Icon>
+                                                    </MenuFlyoutItem>
+                                                    <MenuFlyoutItem Command="{x:Bind MoveDownCommand}" Text="Xuống 1 bậc">
+                                                        <MenuFlyoutItem.Icon>
+                                                            <FontIcon Glyph="&#xE74B;" />
+                                                        </MenuFlyoutItem.Icon>
+                                                    </MenuFlyoutItem>
+                                                    <MenuFlyoutItem Command="{x:Bind MoveToBottomCommand}" Text="Xuống cuối">
+                                                        <MenuFlyoutItem.Icon>
+                                                            <FontIcon Glyph="&#xEDDC;" />
+                                                        </MenuFlyoutItem.Icon>
+                                                    </MenuFlyoutItem>
+                                                    <MenuFlyoutSeparator />
+                                                    <MenuFlyoutItem Command="{x:Bind RemoveCommand}" Text="Xoá">
+                                                        <MenuFlyoutItem.Icon>
+                                                            <FontIcon Glyph="&#xE74D;" />
+                                                        </MenuFlyoutItem.Icon>
+                                                    </MenuFlyoutItem>
+                                                </MenuFlyout>
+                                            </Grid.ContextFlyout>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="40" />
+                                                <ColumnDefinition Width="40" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Negative margin cancels the row padding so the flash covers the whole row -->
+                                            <Rectangle
+                                                x:Name="MoveHighlight"
+                                                Grid.ColumnSpan="7"
+                                                Margin="-8,0,-12,0"
+                                                Fill="{ThemeResource McoAccentSoftBrush}"
+                                                IsHitTestVisible="False"
+                                                Opacity="0" />
+
+                                            <!-- Kept as separate Ellipses for readability: Segoe Fluent Icons has no 6-dot glyph, and a single Path's Data string is hard to read -->
+                                            <Canvas
+                                                Width="20"
+                                                Height="20"
+                                                VerticalAlignment="Center"
+                                                Background="Transparent"
+                                                ToolTipService.ToolTip="Kéo để đổi chỗ">
+                                                <Ellipse Canvas.Left="5.5" Canvas.Top="3" Width="3" Height="3" Fill="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                <Ellipse Canvas.Left="11.5" Canvas.Top="3" Width="3" Height="3" Fill="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                <Ellipse Canvas.Left="5.5" Canvas.Top="8.5" Width="3" Height="3" Fill="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                <Ellipse Canvas.Left="11.5" Canvas.Top="8.5" Width="3" Height="3" Fill="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                <Ellipse Canvas.Left="5.5" Canvas.Top="14" Width="3" Height="3" Fill="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                <Ellipse Canvas.Left="11.5" Canvas.Top="14" Width="3" Height="3" Fill="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            </Canvas>
+
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{StaticResource McoBodyStrongTextStyle}"
+                                                Text="{x:Bind PageNumberText, Mode=OneWay}"
+                                                TextAlignment="Center"
+                                                TextWrapping="NoWrap" />
+
+                                            <Grid
+                                                Grid.Column="2"
+                                                Width="40"
+                                                Height="52"
+                                                Background="{ThemeResource McoNeutralSoftBrush}"
+                                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="3">
+                                                <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Stretch="Uniform" />
+                                                <ProgressRing
+                                                    Width="20"
+                                                    Height="20"
+                                                    IsActive="{x:Bind IsLoading, Mode=OneWay}" />
+                                            </Grid>
+
+                                            <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                                                <TextBlock
+                                                    Style="{StaticResource McoBodyTextStyle}"
+                                                    Text="{x:Bind DisplayName}"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    TextWrapping="NoWrap"
+                                                    ToolTipService.ToolTip="{x:Bind DisplayName}" />
+                                                <TextBlock
+                                                    Style="{StaticResource McoCaptionTextStyle}"
+                                                    Text="{x:Bind SizeText, Mode=OneWay}"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    TextWrapping="NoWrap" />
+                                                <TextBlock
+                                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                                    Style="{StaticResource McoCaptionTextStyle}"
+                                                    Text="{x:Bind PageRangeError, Mode=OneWay}"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    TextWrapping="NoWrap"
+                                                    ToolTipService.ToolTip="{x:Bind PageRangeError, Mode=OneWay}"
+                                                    Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(HasPageRangeError), Mode=OneWay}" />
+                                            </StackPanel>
+
+                                            <StackPanel
+                                                Grid.Column="4"
+                                                VerticalAlignment="Center"
+                                                Orientation="Horizontal"
+                                                Spacing="8"
+                                                Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(IsPdf)}">
+                                                <TextBlock
+                                                    VerticalAlignment="Center"
+                                                    Style="{StaticResource McoBodyTextStyle}"
+                                                    Text="Trang:" />
+                                                <TextBox
+                                                    Width="76"
+                                                    MinHeight="{StaticResource McoControlHeight}"
+                                                    VerticalContentAlignment="Center"
+                                                    AutomationProperties.Name="Chọn trang"
+                                                    IsEnabled="{x:Bind IsPageRangeEnabled, Mode=OneWay}"
+                                                    PlaceholderText="Tất cả"
+                                                    Text="{x:Bind PageRangeText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                    ToolTipService.ToolTip="Để trống để lấy tất cả. Ví dụ: 1-3, 5" />
+                                                
+                                            </StackPanel>
+
+                                            <!-- Extra right margin keeps the move buttons visually apart from Xoá to avoid mis-clicks -->
+                                            <StackPanel
+                                                Grid.Column="5"
+                                                Margin="0,0,8,0"
+                                                VerticalAlignment="Center"
+                                                Orientation="Horizontal"
+                                                Spacing="6">
+                                                <Button
+                                                    AutomationProperties.Name="Lên 1 bậc"
+                                                    Command="{x:Bind MoveUpCommand}"
+                                                    Style="{StaticResource McoButtonStyle}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <FontIcon Glyph="&#xE74A;" Style="{StaticResource McoCommandIconStyle}" />
+                                                        <TextBlock Text="Lên" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button
+                                                    AutomationProperties.Name="Xuống 1 bậc"
+                                                    Command="{x:Bind MoveDownCommand}"
+                                                    Style="{StaticResource McoButtonStyle}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <FontIcon Glyph="&#xE74B;" Style="{StaticResource McoCommandIconStyle}" />
+                                                        <TextBlock Text="Xuống" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </StackPanel>
+
+                                            <Button
+                                                Grid.Column="6"
+                                                VerticalAlignment="Center"
+                                                AutomationProperties.Name="Xoá trang"
+                                                Command="{x:Bind RemoveCommand}"
+                                                Style="{StaticResource McoButtonStyle}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <FontIcon Glyph="&#xE74D;" Style="{StaticResource McoCommandIconStyle}" />
+                                                    <TextBlock Text="Xoá" />
+                                                </StackPanel>
+                                            </Button>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+
+                            <Border
+                                Grid.Row="1"
+                                Padding="12"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="0,1,0,0">
+                                <Grid MinHeight="72">
+                                    <Rectangle
+                                        Fill="{ThemeResource McoAppBackgroundBrush}"
+                                        RadiusX="6"
+                                        RadiusY="6"
+                                        Stroke="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                                        StrokeDashArray="4,3"
+                                        StrokeThickness="2" />
+                                    <Grid Padding="16,12,12,12" ColumnSpacing="14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock
+                                                Style="{StaticResource McoBodyStrongTextStyle}"
+                                                Text="Thêm trang"
+                                                TextTrimming="CharacterEllipsis"
+                                                TextWrapping="NoWrap" />
+                                            <TextBlock
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{StaticResource McoBodyTextStyle}"
+                                                Text="Kéo thả ảnh hoặc file PDF vào đây"
+                                                TextTrimming="CharacterEllipsis"
+                                                TextWrapping="NoWrap" />
+                                        </StackPanel>
+                                        <Button
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Command="{x:Bind ViewModel.AddImagesCommand}"
+                                            Style="{StaticResource McoButtonStyle}">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <FontIcon
+                                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                    Glyph="&#xE8B7;"
+                                                    Style="{StaticResource McoCommandIconStyle}" />
+                                                <TextBlock Text="Chọn từ máy tính" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button
+                                            Grid.Column="2"
+                                            VerticalAlignment="Center"
+                                            Click="OnPhoneReceiveClick"
+                                            Style="{StaticResource McoButtonStyle}"
+                                            Visibility="{x:Bind helpers:XamlFunctions.ToVisibilityInverse(ViewModel.PhoneReceive.IsRunning), Mode=OneWay}">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <FontIcon
+                                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                    Glyph="&#xE8EA;"
+                                                    Style="{StaticResource McoCommandIconStyle}" />
+                                                <TextBlock Text="Gửi từ điện thoại" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </ContentControl>
+                </Border>
+        </Grid>
+
+        <Grid
+            x:Name="ExportPanel"
+            Grid.Column="1"
+            Width="{StaticResource McoExportPanelWidth}"
+            Margin="0,20,24,24"
+            Background="{ThemeResource McoSurfaceBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{StaticResource McoCardCornerRadius}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Padding="20,16,20,16" Spacing="14">
+                    <Grid MinHeight="44" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource McoStepPillStyle}">
+                            <TextBlock Style="{StaticResource McoStepPillTextStyle}" Text="Bước 2" />
+                        </Border>
+                        <TextBlock
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource McoSubtitleTextStyle}"
+                                Text="Chọn giới hạn dung lượng" />
+                    </Grid>
+
+                    <ItemsRepeater AutomationProperties.Name="Giới hạn dung lượng" ItemsSource="{x:Bind ViewModel.Export.LimitChoices}">
+                        <ItemsRepeater.Layout>
+                            <UniformGridLayout
+                                    ItemsStretch="Fill"
+                                    MaximumRowsOrColumns="5"
+                                    MinColumnSpacing="6"
+                                    MinItemWidth="56" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ChoiceViewModel">
+                                <RadioButton
+                                        Content="{x:Bind Label}"
+                                        GroupName="SizeLimit"
+                                        IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                                        Style="{StaticResource McoChipRadioButtonStyle}" />
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+
+                    <StackPanel
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsCustomLimit), Mode=OneWay}">
+                        <TextBlock
+                                VerticalAlignment="Center"
+                                Style="{StaticResource McoBodyTextStyle}"
+                                Text="Giới hạn của nơi nộp:" />
+                        <NumberBox
+                                Width="110"
+                                MinHeight="{StaticResource McoControlHeight}"
+                                AutomationProperties.Name="Giới hạn dung lượng (MB)"
+                                LargeChange="5"
+                                Maximum="1000"
+                                Minimum="0.5"
+                                SmallChange="0.5"
+                                SpinButtonPlacementMode="Compact"
+                                Value="{x:Bind ViewModel.Export.CustomLimitMb, Mode=TwoWay}" />
+                        <TextBlock
+                                VerticalAlignment="Center"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource McoBodyTextStyle}"
+                                Text="MB" />
                     </StackPanel>
 
-                    <!--  Dung lượng ước tính; bấm để xem chi tiết từng mức nén  -->
-                    <Button
-                        Grid.Column="3"
-                        VerticalAlignment="Center"
-                        Style="{StaticResource SubtleButtonStyle}">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <StackPanel>
+                    <views:SizeMeter
+                            IsMuted="{x:Bind ViewModel.Export.IsMeterMuted, Mode=OneWay}"
+                            IsOverLimit="{x:Bind ViewModel.Export.IsOverLimit, Mode=OneWay}"
+                            LimitBytes="{x:Bind ViewModel.Export.LimitBytes, Mode=OneWay}"
+                            LimitText="{x:Bind ViewModel.Export.MeterLimitText, Mode=OneWay}"
+                            PillText="{x:Bind ViewModel.Export.MeterPillText, Mode=OneWay}"
+                            SizeBytes="{x:Bind ViewModel.Export.MeterBytes, Mode=OneWay}"
+                            TabText="{x:Bind ViewModel.Export.MeterTabText, Mode=OneWay}"
+                            ValueText="{x:Bind ViewModel.Export.MeterValueText, Mode=OneWay}">
+                        <views:SizeMeter.Footer>
+                            <!-- Fixed MinHeight prevents layout jump as status messages change -->
+                            <Grid
+                                    MinHeight="44"
+                                    Margin="0,10,0,0"
+                                    Padding="0,10,0,0"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="0,1,0,0"
+                                    ColumnSpacing="12"
+                                    Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.HasStatus), Mode=OneWay}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="24" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid Height="24" VerticalAlignment="Top">
+                                    <FontIcon
+                                            FontSize="22"
+                                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                            Glyph="&#xEC61;"
+                                            Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsStatusOk), Mode=OneWay}" />
+                                    <ProgressRing
+                                            Width="20"
+                                            Height="20"
+                                            IsActive="{x:Bind ViewModel.Export.IsStatusBusy, Mode=OneWay}" />
+                                    <FontIcon
+                                            FontSize="22"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Glyph="&#xE946;"
+                                            Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsStatusInfo), Mode=OneWay}" />
+                                    <FontIcon
+                                            FontSize="22"
+                                            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                            Glyph="&#xE814;"
+                                            Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsStatusWarning), Mode=OneWay}" />
+                                </Grid>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="{x:Bind ViewModel.Export.StatusTitle, Mode=OneWay}" />
+                                    <TextBlock
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource McoBodyTextStyle}"
+                                            Text="{x:Bind ViewModel.Export.StatusDetail, Mode=OneWay}"
+                                            Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.HasStatusDetail), Mode=OneWay}" />
+                                </StackPanel>
+                            </Grid>
+                        </views:SizeMeter.Footer>
+                    </views:SizeMeter>
+
+                    <StackPanel
+                            Padding="16,14"
+                            Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
+                            CornerRadius="{StaticResource McoCardCornerRadius}"
+                            Spacing="10"
+                            Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsCannotFit), Mode=OneWay}">
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon
+                                        VerticalAlignment="Top"
+                                        FontSize="20"
+                                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                        Glyph="&#xE7BA;" />
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock
+                                            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                            Style="{StaticResource McoBodyStrongTextStyle}"
+                                            Text="{x:Bind ViewModel.Export.CannotFitTitle, Mode=OneWay}" />
+                                    <TextBlock Style="{StaticResource McoBodyTextStyle}" Text="{x:Bind ViewModel.Export.CannotFitMessage, Mode=OneWay}" />
+                                </StackPanel>
+                            </Grid>
+                            <Button
+                                    HorizontalAlignment="Stretch"
+                                    Command="{x:Bind ViewModel.Export.ChooseNextLimitCommand}"
+                                    Content="{x:Bind ViewModel.Export.NextLimitText, Mode=OneWay}"
+                                    FontWeight="SemiBold"
+                                    Style="{StaticResource McoButtonStyle}"
+                                    Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.HasNextLimit), Mode=OneWay}" />
+                    </StackPanel>
+
+                    <Expander
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch"
+                            IsExpanded="{x:Bind ViewModel.Export.IsAdvancedExpanded, Mode=TwoWay}">
+                        <Expander.Header>
+                            <Grid MinHeight="44">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
                                 <TextBlock
-                                    HorizontalAlignment="Right"
-                                    Style="{StaticResource BodyStrongTextBlockStyle}"
-                                    Text="{x:Bind ViewModel.Export.EstimatedSizeText, Mode=OneWay}" />
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource McoBodyTextStyle}"
+                                        Text="Tuỳ chỉnh mức nén" />
+                                <TextBlock
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource McoCaptionTextStyle}"
+                                        Text="{x:Bind ViewModel.Export.AdvancedHintText, Mode=OneWay}" />
+                            </Grid>
+                        </Expander.Header>
+
+                        <StackPanel Spacing="10">
+                            <Grid
+                                    Padding="12,10,12,12"
+                                    Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
+                                    ColumnSpacing="10"
+                                    CornerRadius="6"
+                                    RowSpacing="10"
+                                    Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsManualMode), Mode=OneWay}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <FontIcon
+                                        Margin="0,2,0,0"
+                                        VerticalAlignment="Top"
+                                        FontSize="18"
+                                        Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                        Glyph="&#xE946;" />
+                                <TextBlock
+                                        Grid.Column="1"
+                                        Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                        Style="{StaticResource McoBodyTextStyle}"
+                                        Text="Bạn đang tự chỉnh mức nén." />
+                                <Button
+                                        Grid.Row="1"
+                                        Grid.Column="1"
+                                        HorizontalAlignment="Left"
+                                        Command="{x:Bind ViewModel.Export.ReturnToAutoCommand}"
+                                        Content="Về lại chế độ nén tự động"
+                                        Style="{StaticResource McoButtonStyle}" />
+                            </Grid>
+
+                            <TextBlock
+                                    Style="{StaticResource McoCaptionTextStyle}"
+                                    Text="Chọn mức nén:"
+                                    Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsAutoMode), Mode=OneWay}" />
+
+                            <ItemsRepeater AutomationProperties.Name="Mức nén" ItemsSource="{x:Bind ViewModel.Export.PresetChoices}">
+                                <ItemsRepeater.Layout>
+                                    <UniformGridLayout
+                                            ItemsStretch="Fill"
+                                            MaximumRowsOrColumns="4"
+                                            MinColumnSpacing="4"
+                                            MinItemWidth="64" />
+                                </ItemsRepeater.Layout>
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ChoiceViewModel">
+                                        <RadioButton
+                                                Content="{x:Bind Label}"
+                                                FontSize="14"
+                                                GroupName="CompressionPreset"
+                                                IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                                                Style="{StaticResource McoChipRadioButtonStyle}" />
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
+
+                            <StackPanel Spacing="6" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsCustom), Mode=OneWay}">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="118" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="32" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
+                                            VerticalAlignment="Center"
+                                            Style="{StaticResource McoBodyTextStyle}"
+                                            Text="Chất lượng ảnh" />
+                                    <Slider
+                                            x:Name="QualitySlider"
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.Name="Chất lượng ảnh"
+                                            Maximum="100"
+                                            Minimum="1"
+                                            StepFrequency="1"
+                                            Value="{x:Bind ViewModel.Export.CustomQuality, Mode=TwoWay}" />
+                                    <TextBlock
+                                            Grid.Column="2"
+                                            VerticalAlignment="Center"
+                                            Style="{StaticResource McoBodyStrongTextStyle}"
+                                            Text="{x:Bind QualitySlider.Value, Mode=OneWay}"
+                                            TextAlignment="Right" />
+                                </Grid>
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="118" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
+                                            VerticalAlignment="Center"
+                                            Style="{StaticResource McoBodyTextStyle}"
+                                            Text="Chiều rộng tối đa" />
+                                    <!-- Empty value yields NaN (keep original width) -->
+                                    <NumberBox
+                                            Grid.Column="1"
+                                            Width="110"
+                                            MinHeight="{StaticResource McoControlHeight}"
+                                            AutomationProperties.Name="Chiều rộng tối đa (px)"
+                                            Maximum="20000"
+                                            Minimum="64"
+                                            PlaceholderText="Giữ nguyên"
+                                            SmallChange="128"
+                                            SpinButtonPlacementMode="Compact"
+                                            Value="{x:Bind ViewModel.Export.CustomMaxWidth, Mode=TwoWay}" />
+                                    <TextBlock
+                                            Grid.Column="2"
+                                            VerticalAlignment="Center"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource McoBodyTextStyle}"
+                                            Text="px" />
+                                </Grid>
+                                <TextBlock
+                                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                        Style="{StaticResource McoCaptionTextStyle}"
+                                        Text="{x:Bind ViewModel.Export.ValidationMessage, Mode=OneWay}"
+                                        Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.HasValidationError), Mode=OneWay}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+
+
+                <!-- Opaque background and matching bottom corners prevent scrolled content bleeding through -->
+                <Grid
+                    Grid.Row="1"
+                    Padding="20,18,20,20"
+                    Background="{ThemeResource McoSurfaceBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="0,1,0,0"
+                    CornerRadius="0,0,8,8">
+                        <StackPanel Spacing="12" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsFooterIdle), Mode=OneWay}">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource McoStepPillStyle}">
+                                    <TextBlock Style="{StaticResource McoStepPillTextStyle}" Text="Bước 3" />
+                                </Border>
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource McoSubtitleTextStyle}"
+                                    Text="Xuất PDF" />
+                            </Grid>
+
+                            <InfoBar
+                                IsOpen="{x:Bind ViewModel.Export.HasResult, Mode=TwoWay}"
+                                Message="{x:Bind ViewModel.Export.ResultMessage, Mode=OneWay}"
+                                Severity="{x:Bind ViewModel.Export.ResultSeverity, Mode=OneWay}"
+                                Title="{x:Bind ViewModel.Export.ResultTitle, Mode=OneWay}">
+                                <InfoBar.ActionButton>
+                                    <Button
+                                        Command="{x:Bind ViewModel.Export.OpenResultCommand}"
+                                        Content="Mở file"
+                                        Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.CanOpenResult), Mode=OneWay}" />
+                                </InfoBar.ActionButton>
+                            </InfoBar>
+
+                            <StackPanel Spacing="6">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon
+                                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                        Glyph="&#xE70F;"
+                                        Style="{StaticResource McoCommandIconStyle}" />
+                                    <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="Đặt tên file" />
+                                </StackPanel>
+
+                                <Grid
+                                    Height="44"
+                                    Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{StaticResource McoControlCornerRadius}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox
+                                        VerticalAlignment="Center"
+                                        AutomationProperties.Name="Tên file"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        FontWeight="SemiBold"
+                                        GotFocus="OnFileNameGotFocus"
+                                        LostFocus="OnFileNameLostFocus"
+                                        PlaceholderText="{x:Bind ViewModel.Export.DefaultFileName, Mode=OneWay}"
+                                        Text="{x:Bind ViewModel.Export.FileName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                    <Border
+                                        Grid.Column="1"
+                                        Padding="12,0"
+                                        Background="{ThemeResource McoAppBackgroundBrush}"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="1,0,0,0">
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource McoBodyTextStyle}"
+                                            Text=".pdf" />
+                                    </Border>
+                                    <Rectangle
+                                        x:Name="FileNameUnderline"
+                                        Grid.ColumnSpan="2"
+                                        Height="2"
+                                        VerticalAlignment="Bottom"
+                                        Fill="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                </Grid>
+                                <TextBlock
+                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                    Style="{StaticResource McoCaptionTextStyle}"
+                                    Text="{x:Bind ViewModel.Export.FileNameError, Mode=OneWay}"
+                                    Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.HasFileNameError), Mode=OneWay}" />
+                            </StackPanel>
+
+                            <Button
+                                x:Name="ExportButton"
+                                Height="{StaticResource McoPrimaryButtonHeight}"
+                                HorizontalAlignment="Stretch"
+                                Command="{x:Bind ViewModel.Export.ExportCommand}"
+                                FontSize="16"
+                                FontWeight="SemiBold"
+                                Style="{StaticResource AccentButtonStyle}">
+                                <Button.KeyboardAccelerators>
+                                    <KeyboardAccelerator Key="E" Modifiers="Control" />
+                                </Button.KeyboardAccelerators>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <FontIcon
+                                        x:Name="ExportButtonIcon"
+                                        Glyph="&#xE896;"
+                                        Style="{StaticResource McoCommandIconStyle}" />
+                                    <TextBlock x:Name="ExportButtonText" Text="Xuất PDF" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock
+                                Margin="0,-4,0,0"
+                                HorizontalAlignment="Center"
+                                Style="{StaticResource McoCaptionTextStyle}"
+                                Text="{x:Bind ViewModel.Export.ExportBlockedText, Mode=OneWay}"
+                                TextAlignment="Center"
+                                Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.HasExportBlockedText), Mode=OneWay}" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="12" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsExporting), Mode=OneWay}">
+                            <TextBlock Style="{StaticResource McoSubtitleTextStyle}" Text="Đang xuất PDF…" />
+                            <Grid>
+                                <TextBlock Style="{StaticResource McoBodyTextStyle}" Text="{x:Bind ViewModel.Export.ProgressText, Mode=OneWay}" />
                                 <TextBlock
                                     HorizontalAlignment="Right"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind ViewModel.Export.CompareText, Mode=OneWay}" />
-                            </StackPanel>
-                            <ProgressRing
-                                Width="16"
-                                Height="16"
-                                IsActive="{x:Bind ViewModel.Export.IsEstimating, Mode=OneWay}" />
-                        </StackPanel>
-                        <Button.Flyout>
-                            <Flyout Placement="TopEdgeAlignedRight">
-                                <StackPanel MinWidth="300" Spacing="12">
-                                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Dung lượng ước tính" />
-                                    <ItemsControl ItemsSource="{x:Bind ViewModel.Export.Presets}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:PresetOptionViewModel">
-                                                <Grid Padding="0,4" ColumnSpacing="16">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <StackPanel>
-                                                        <TextBlock Text="{x:Bind Name}" />
-                                                        <TextBlock
-                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                            Style="{StaticResource CaptionTextBlockStyle}"
-                                                            Text="{x:Bind Description}" />
-                                                    </StackPanel>
-                                                    <TextBlock
-                                                        Grid.Column="1"
-                                                        VerticalAlignment="Center"
-                                                        Text="{x:Bind EstimatedSizeText, Mode=OneWay}" />
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                    <StackPanel Spacing="4" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.HasEstimate), Mode=OneWay}">
-                                        <ProgressBar
-                                            AutomationProperties.Name="Tỉ lệ so với ảnh gốc"
-                                            Maximum="100"
-                                            Value="{x:Bind ViewModel.Export.EstimateRatio, Mode=OneWay}" />
-                                        <TextBlock
-                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                            Style="{StaticResource CaptionTextBlockStyle}"
-                                            Text="Sai số thường trong khoảng ±20%" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </Flyout>
-                        </Button.Flyout>
-                    </Button>
-
-                    <!--  Nút Xuất PDF; Ctrl+E gọi cùng command  -->
-                    <Button
-                        Grid.Column="4"
-                        MinWidth="120"
-                        VerticalAlignment="Center"
-                        Command="{x:Bind ViewModel.Export.ExportCommand}"
-                        Style="{StaticResource AccentButtonStyle}"
-                        Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsNotExporting), Mode=OneWay}">
-                        <Button.KeyboardAccelerators>
-                            <KeyboardAccelerator Key="E" Modifiers="Control" />
-                        </Button.KeyboardAccelerators>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <SymbolIcon Symbol="Save" />
-                            <TextBlock Text="Xuất PDF" />
-                        </StackPanel>
-                    </Button>
-
-                    <!--  Đang xuất: thay nút Xuất bằng tiến độ + Huỷ  -->
-                    <StackPanel
-                        Grid.Column="4"
-                        VerticalAlignment="Center"
-                        Orientation="Horizontal"
-                        Spacing="12"
-                        Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsExporting), Mode=OneWay}">
-                        <StackPanel Width="180" VerticalAlignment="Center" Spacing="4">
-                            <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind ViewModel.Export.ProgressText, Mode=OneWay}" />
+                                    Style="{StaticResource McoBodyTextStyle}"
+                                    Text="{x:Bind ViewModel.Export.ProgressPercentText, Mode=OneWay}" />
+                            </Grid>
                             <ProgressBar
                                 AutomationProperties.Name="Tiến độ xuất"
                                 Maximum="100"
                                 Value="{x:Bind ViewModel.Export.Progress, Mode=OneWay}" />
+                            <TextBlock Style="{StaticResource McoCaptionTextStyle}" Text="Vẫn có thể dùng máy bình thường trong lúc chờ." />
+                            <Button
+                                Height="44"
+                                HorizontalAlignment="Stretch"
+                                Command="{x:Bind ViewModel.Export.CancelCommand}"
+                                Content="Huỷ"
+                                Style="{StaticResource McoButtonStyle}" />
                         </StackPanel>
-                        <Button Command="{x:Bind ViewModel.Export.CancelCommand}" Content="Huỷ" />
-                    </StackPanel>
+
+                        <StackPanel Spacing="12" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsDone), Mode=OneWay}">
+                            <StackPanel
+                                Padding="16"
+                                Background="{ThemeResource McoAccentSoftBrush}"
+                                CornerRadius="{StaticResource McoCardCornerRadius}"
+                                Spacing="6">
+                                    <Grid ColumnSpacing="10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon
+                                            VerticalAlignment="Top"
+                                            FontSize="26"
+                                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                            Glyph="&#xEC61;" />
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            Style="{StaticResource McoSubtitleTextStyle}"
+                                            Text="Xong rồi! Sẵn sàng để nộp" />
+                                    </Grid>
+                                    <TextBlock
+                                        Style="{StaticResource McoBodyStrongTextStyle}"
+                                        Text="{x:Bind ViewModel.Export.ResultFileName, Mode=OneWay}"
+                                        TextTrimming="CharacterEllipsis"
+                                        TextWrapping="NoWrap" />
+                                    <TextBlock
+                                        IsTextSelectionEnabled="True"
+                                        Style="{StaticResource McoCaptionTextStyle}"
+                                        Text="{x:Bind ViewModel.Export.ResultFolderText, Mode=OneWay}" />
+                            </StackPanel>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button
+                                    Height="{StaticResource McoPrimaryButtonHeight}"
+                                    HorizontalAlignment="Stretch"
+                                    Command="{x:Bind ViewModel.Export.OpenResultCommand}"
+                                    Content="Mở file"
+                                    FontSize="16"
+                                    FontWeight="SemiBold"
+                                    Style="{StaticResource AccentButtonStyle}" />
+                                <Button
+                                    Grid.Column="1"
+                                    Height="{StaticResource McoPrimaryButtonHeight}"
+                                    HorizontalAlignment="Stretch"
+                                    Command="{x:Bind ViewModel.Export.OpenFolderCommand}"
+                                    Content="Mở thư mục"
+                                    Style="{StaticResource McoButtonStyle}" />
+                            </Grid>
+                            <HyperlinkButton
+                                MinHeight="{StaticResource McoControlHeight}"
+                                HorizontalAlignment="Center"
+                                Command="{x:Bind ViewModel.Export.DismissDoneCommand}"
+                                Content="Tiếp tục chỉnh sửa"
+                                FontWeight="SemiBold" />
+                        </StackPanel>
                 </Grid>
-            </StackPanel>
-        </Border>
+        </Grid>
     </Grid>
 </Page>

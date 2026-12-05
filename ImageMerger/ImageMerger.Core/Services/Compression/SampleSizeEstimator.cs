@@ -8,66 +8,41 @@ using ImageMerger.Services.Export;
 namespace ImageMerger.Services.Compression;
 
 /// <summary>
-/// Ước tính dung lượng PDF bằng cách lấy mẫu (CLAUDE.md mục 3.2):
-/// 1. Mỗi ảnh có một bản mẫu thu nhỏ (cạnh dài <see cref="SampleMaxSize"/> px), tạo một lần rồi cache.
-/// 2. Nén bản mẫu thành JPEG với đúng quality đang chọn để đo số byte trên mỗi pixel (bpp).
-/// 3. dung lượng ≈ Σ (bpp_i × số pixel đầu ra_i × hiệu chỉnh_i) + overhead của PDF.
-///
-/// Ảnh thu nhỏ có nhiều chi tiết trên mỗi pixel hơn ảnh lớn, nên bpp đo trên mẫu thường cao hơn thực tế.
-/// Mức chênh tăng theo độ phóng từ mẫu lên ảnh đầu ra, nên hệ số hiệu chỉnh có dạng
-/// <c>scale^(-ScaleExponent)</c>, với scale = số pixel đầu ra / số pixel mẫu.
-/// Ví dụ: ảnh 12 MP so với mẫu 0,2 MP thì scale ≈ 60; ảnh nhỏ hơn mẫu thì scale = 1, không hiệu chỉnh.
-///
-/// Class này dùng được từ nhiều luồng: lần ước tính cũ (đã huỷ) có thể chưa dừng hẳn khi lần mới bắt đầu.
+/// Estimates PDF size via cached downscaled samples (<see cref="SampleMaxSize"/> px):
+/// <c>size ≈ Σ(bpp_i * outputPixels_i * scale_i^(-ScaleExponent)) + PDF overhead</c>.
+/// Downscaled samples have higher detail density than full-size images, so <c>scale^(-ScaleExponent)</c>
+/// corrects the overestimate. Thread-safe across overlapping canceled estimates.
 /// </summary>
 public sealed class SampleSizeEstimator : ISizeEstimator
 {
-    /// <summary>Cạnh dài của bản mẫu.</summary>
     public const uint SampleMaxSize = 512;
 
-    /// <summary>
-    /// Số mũ hiệu chỉnh theo độ phóng. 0 = không hiệu chỉnh.
-    /// GIÁ TRỊ TẠM, CHƯA ĐO TRÊN ẢNH THẬT: chỉnh lại theo cột "k gợi ý" trong log Debug sau khi xuất
-    /// khoảng 5 bộ ảnh khác nhau (xem ExportViewModel.LogEstimateAccuracy).
-    /// </summary>
+    // Provisional calibration exponent (0 = uncorrected); tune via "k gợi ý" in Debug logs.
     internal const double ScaleExponent = 0.1;
 
-    /// <summary>Phần chữ của mỗi trang ảnh do PdfPig ghi: object ảnh, nội dung, trang, xref (đo thực tế khoảng 560 byte).</summary>
+    // Measured PdfPig per-page object/content/xref overhead (~560 B) and file header/trailer (~200 B).
     private const int PageOverheadBytes = 560;
-
-    /// <summary>Header, Catalog, Pages, trailer của file PDF.</summary>
     private const int FileOverheadBytes = 200;
 
-    /// <summary>Số ảnh tạo mẫu cùng lúc. Đo thử 20 ảnh 12 MP: 1 luồng 1,6 s, 4 luồng 0,7 s; thêm luồng lợi ít.</summary>
+    // Capped at 4: diminishing returns beyond 4 threads on 20×12 MP photos (1.6 s → 0.7 s).
     private static readonly int MaxParallelSamples = Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
 
     private readonly record struct SampleKey(string Path, int? PageIndex);
 
-    /// <summary>
-    /// Bản mẫu của một ảnh: pixel RGB thô (3 byte/pixel) để đọc lại cực nhanh, không phải decode như PNG.
-    /// Giữ byte[] thay vì MagickImage để không phải Dispose khi xoá khỏi cache (một luồng khác có thể đang dùng).
-    /// </summary>
+    // Stores raw RGB bytes instead of MagickImage so cache eviction needs no Dispose coordination across threads.
     private sealed class Sample(byte[] rgbPixels, int width, int height, int sourceWidth, int sourceHeight)
     {
         public byte[] RgbPixels { get; } = rgbPixels;
         public int Width { get; } = width;
         public int Height { get; } = height;
-
-        /// <summary>Kích thước ảnh gốc (đã xoay theo EXIF), để tính số pixel đầu ra.</summary>
         public int SourceWidth { get; } = sourceWidth;
         public int SourceHeight { get; } = sourceHeight;
-
-        /// <summary>
-        /// bpp đã đo theo từng quality. Kéo slider qua lại hoặc đổi preset thì quality cũ không phải đo lại.
-        /// Đổi chiều rộng tối đa không cần đo lại: chỉ số pixel đầu ra thay đổi.
-        /// </summary>
         public ConcurrentDictionary<int, double> BytesPerPixelByQuality { get; } = new();
     }
 
-    /// <summary><c>null</c> = ảnh không đọc được; cache luôn để không thử decode lại mỗi lần ước tính.</summary>
+    // Null entries cache unreadable files to avoid retrying decode on every estimate.
     private readonly ConcurrentDictionary<SampleKey, Sample?> _samples = new();
 
-    /// <inheritdoc />
     public Task<SizeEstimate> EstimateAsync(
         IReadOnlyList<ImageSourceInfo> sources,
         ExportOptions options,
@@ -80,10 +55,7 @@ public sealed class SampleSizeEstimator : ISizeEstimator
     {
         RemoveStaleSamples(sources);
 
-        // Bước 1 (song song): tạo bản mẫu còn thiếu và đo bpp cho quality này. Kết quả nằm trong cache.
-        // Lần đầu với ảnh mới, việc decode chiếm gần hết thời gian (khoảng 50–90 ms/ảnh 12 MP),
-        // nên chạy vài ảnh cùng lúc. Mỗi luồng chỉ decode ảnh ở 1/8 kích thước nên RAM tăng không đáng kể,
-        // khác với lúc xuất (ảnh full size, phải làm lần lượt).
+        // Decode missing samples and measure bpp in parallel (1/8-scale decodes keep RAM low).
         var parallelOptions = new ParallelOptions
         {
             CancellationToken = cancellationToken,
@@ -91,12 +63,11 @@ public sealed class SampleSizeEstimator : ISizeEstimator
         };
         Parallel.ForEach(sources, parallelOptions, source =>
         {
-            if (SupportedFormats.IsPdf(source.Path)) return; // PDF không lấy mẫu, xem bước 2
+            if (SupportedFormats.IsPdf(source.Path)) return;
             Sample? sample = GetSample(source);
             sample?.BytesPerPixelByQuality.GetOrAdd(options.Quality, quality => MeasureBytesPerPixel(sample, quality));
         });
 
-        // Bước 2 (tuần tự, rất nhanh): cộng dồn từ cache.
         double corrected = FileOverheadBytes;
         double uncorrected = FileOverheadBytes;
         double weightedLogScale = 0;
@@ -106,8 +77,7 @@ public sealed class SampleSizeEstimator : ISizeEstimator
         {
             if (SupportedFormats.IsPdf(source.Path))
             {
-                // File PDF được chép nguyên trang, không phụ thuộc mức nén: lấy luôn dung lượng file gốc.
-                // Cộng vào cả hai số, nên log "k gợi ý" bị lệch nhẹ khi bộ test có PDF: hiệu chỉnh hệ số bằng bộ chỉ có ảnh.
+                // Source PDFs are copied verbatim regardless of compression settings.
                 double pdfBytes = PdfBytes(source);
                 corrected += pdfBytes;
                 uncorrected += pdfBytes;
@@ -115,7 +85,7 @@ public sealed class SampleSizeEstimator : ISizeEstimator
             }
 
             Sample? sample = GetSample(source);
-            if (sample is null) continue; // ảnh hỏng: lúc xuất sẽ báo lỗi riêng
+            if (sample is null) continue;
 
             double bytesPerPixel = sample.BytesPerPixelByQuality.GetOrAdd(
                 options.Quality, quality => MeasureBytesPerPixel(sample, quality));
@@ -136,13 +106,9 @@ public sealed class SampleSizeEstimator : ISizeEstimator
         return new SizeEstimate((long)corrected, (long)uncorrected, typicalScale);
     }
 
-    /// <summary>
-    /// Lấy bản mẫu từ cache, chưa có thì tạo. Hai luồng cùng tạo một ảnh thì một bản bị bỏ, vô hại.
-    /// </summary>
     private Sample? GetSample(ImageSourceInfo source) =>
         _samples.GetOrAdd(new SampleKey(source.Path, source.PageIndex), _ => CreateSample(source));
 
-    /// <summary>Xoá bản mẫu của ảnh không còn trong danh sách, để cache không phình mãi.</summary>
     private void RemoveStaleSamples(IReadOnlyList<ImageSourceInfo> sources)
     {
         var current = sources.Select(s => new SampleKey(s.Path, s.PageIndex)).ToHashSet();
@@ -152,19 +118,13 @@ public sealed class SampleSizeEstimator : ISizeEstimator
         }
     }
 
-    /// <summary>
-    /// Đọc ảnh gốc, thu nhỏ về cạnh dài <see cref="SampleMaxSize"/> và chuẩn hoá giống lúc xuất.
-    /// Ảnh gốc được Dispose ngay; chỉ giữ lại pixel của bản mẫu.
-    /// </summary>
     private static Sample? CreateSample(ImageSourceInfo source)
     {
         try
         {
             (int sourceWidth, int sourceHeight) = ImageHeader.ReadOrientedSize(source.Path);
 
-            // Giống ThumbnailService: JPEG được decode thẳng ở độ phân giải thấp (libjpeg chọn tỉ lệ n/8 nhỏ nhất
-            // mà vẫn ≥ kích thước gợi ý). Gợi ý đúng 512 thay vì 1024 giúp ảnh 4032 px decode ở 1/8 thay vì 3/8,
-            // nhanh gấp đôi (đo thử: 20 ảnh từ 3,6 s xuống 1,8 s trước khi chạy song song).
+            // Hint exact SampleMaxSize so libjpeg decodes 12 MP photos at 1/8 scale (~2x faster than 2x hint).
             var settings = new MagickReadSettings();
             settings.SetDefines(new JpegReadDefines { Size = new MagickGeometry(SampleMaxSize, SampleMaxSize) });
 
@@ -183,10 +143,8 @@ public sealed class SampleSizeEstimator : ISizeEstimator
         }
     }
 
-    /// <summary>Nén bản mẫu thành JPEG trong bộ nhớ với <paramref name="quality"/> và trả về số byte trên mỗi pixel.</summary>
     private static double MeasureBytesPerPixel(Sample sample, int quality)
     {
-        // Dữ liệu RGB thô không có header, nên phải báo cho Magick.NET định dạng và kích thước.
         var settings = new MagickReadSettings
         {
             Format = MagickFormat.Rgb,
@@ -201,11 +159,7 @@ public sealed class SampleSizeEstimator : ISizeEstimator
         return stream.Length / ((double)sample.Width * sample.Height);
     }
 
-    /// <summary>
-    /// Phần dung lượng của file PDF nguồn mà <paramref name="source"/> đóng góp: cả file (PageIndex = null),
-    /// hoặc chia đều cho mỗi trang. Chỉ gần đúng: trang thật có thể nặng nhẹ khác nhau, và font, ảnh dùng chung
-    /// giữa các trang có thể chỉ được chép một lần hoặc chép lặp lại (chưa kiểm chứng với PdfPig). File không đọc được thì tính 0, lúc xuất sẽ báo lỗi riêng.
-    /// </summary>
+    // Approximate PDF contribution as whole file or even split per page.
     private static double PdfBytes(ImageSourceInfo source)
     {
         long fileBytes;
@@ -223,7 +177,6 @@ public sealed class SampleSizeEstimator : ISizeEstimator
             : fileBytes;
     }
 
-    /// <summary>Kích thước ảnh trong PDF: giống ExportImageLoader, chỉ thu nhỏ khi rộng hơn <paramref name="maxWidth"/>.</summary>
     private static (int Width, int Height) OutputSize(int width, int height, int? maxWidth)
     {
         if (maxWidth is int limit && width > limit)

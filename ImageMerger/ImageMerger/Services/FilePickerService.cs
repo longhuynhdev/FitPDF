@@ -3,11 +3,6 @@ using Microsoft.Windows.Storage.Pickers;
 
 namespace ImageMerger.Services;
 
-/// <summary>
-/// Dùng <see cref="FileOpenPicker"/> mới của Windows App SDK. Picker này nhận
-/// <see cref="WindowId"/> (lấy từ <c>AppWindow.Id</c>) để biết cửa sổ cha,
-/// thay cho cách cũ <c>InitializeWithWindow</c> với HWND.
-/// </summary>
 public sealed class FilePickerService(WindowId windowId) : IFilePickerService
 {
     public async Task<IReadOnlyList<string>> PickImagesAsync()
@@ -36,7 +31,6 @@ public sealed class FilePickerService(WindowId windowId) : IFilePickerService
         };
         picker.FileTypeChoices.Add(fileTypeLabel, [extension]);
 
-        // Người dùng bấm Huỷ thì kết quả là null.
         PickFileResult? result = await picker.PickSaveFileAsync();
         return result?.Path;
     }

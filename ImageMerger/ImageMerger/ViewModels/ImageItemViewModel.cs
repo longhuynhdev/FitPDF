@@ -6,18 +6,17 @@ using Microsoft.UI.Xaml.Media.Imaging;
 
 namespace ImageMerger.ViewModels;
 
-/// <summary>
-/// Một dòng trong danh sách ảnh. Chỉ giữ thumbnail nhỏ, không giữ ảnh gốc.
-/// </summary>
+/// <summary>Item in the page list. Holds only a thumbnail, never the full-resolution image.</summary>
 public sealed class ImageItemViewModel : BindableBase
 {
     private readonly long _fileSizeBytes;
+    private readonly string _kindText;
     private int _pageCount = 1;
     private string _pageNumberText = "";
-    private int _pdfPageCount; // 0 = chưa đọc xong file PDF (hoặc không phải PDF)
+    private int _pdfPageCount; // 0 until PDF is loaded (or non-PDF)
     private string _pageRangeText = "";
     private string _pageRangeError = "";
-    private IReadOnlyList<int>? _selectedPages; // null = tất cả trang
+    private IReadOnlyList<int>? _selectedPages; // null = all pages
     private bool _isFirst;
     private bool _isLast;
     private string _sizeText;
@@ -27,32 +26,27 @@ public sealed class ImageItemViewModel : BindableBase
     private readonly Action<ImageItemViewModel> _removeCallback;
     private readonly Action<ImageItemViewModel> _pagesChangedCallback;
 
-    /// <param name="path">Đường dẫn file ảnh.</param>
-    /// <param name="moveCallback">Gọi về MainViewModel để di chuyển item này (item không tự biết vị trí của mình).</param>
-    /// <param name="removeCallback">Gọi về MainViewModel để xoá item này khỏi danh sách.</param>
-    /// <param name="pagesChangedCallback">
-    /// Gọi về MainViewModel khi số trang hoặc ô chọn trang của file PDF đổi, để đánh số lại và bật/tắt nút Xuất.
-    /// </param>
     public ImageItemViewModel(
         string path,
         Action<ImageItemViewModel, MoveTarget> moveCallback,
         Action<ImageItemViewModel> removeCallback,
-        Action<ImageItemViewModel> pagesChangedCallback)
+        Action<ImageItemViewModel> pagesChangedCallback,
+        bool isFromPhone = false)
     {
         Path = path;
         DisplayName = System.IO.Path.GetFileName(path);
         IsPdf = SupportedFormats.IsPdf(path);
+        _kindText = IsPdf ? "PDF" : isFromPhone ? "Ảnh từ điện thoại" : "Ảnh";
 
         var fileInfo = new FileInfo(path);
         _fileSizeBytes = fileInfo.Length;
         LastWriteTime = fileInfo.LastWriteTime;
-        _sizeText = FileSizeFormatter.Format(_fileSizeBytes);
+        _sizeText = $"{_kindText} · {FileSizeFormatter.Format(_fileSizeBytes)}";
 
         _moveCallback = moveCallback;
         _removeCallback = removeCallback;
         _pagesChangedCallback = pagesChangedCallback;
 
-        // Mỗi command là một object ICommand; XAML bind vào các property command bên dưới.
         MoveToTopCommand = new RelayCommand(() => _moveCallback(this, MoveTarget.Top), () => !IsFirst);
         MoveUpCommand = new RelayCommand(() => _moveCallback(this, MoveTarget.Up), () => !IsFirst);
         MoveDownCommand = new RelayCommand(() => _moveCallback(this, MoveTarget.Down), () => !IsLast);
@@ -64,13 +58,11 @@ public sealed class ImageItemViewModel : BindableBase
 
     public string DisplayName { get; }
 
-    /// <summary>File PDF: cả file là một item, các trang được chép nguyên khi xuất.</summary>
     public bool IsPdf { get; }
 
     /// <summary>
-    /// Số trang item này chiếm trong file xuất: ảnh là 1, PDF là số trang đã chọn (mặc định cả file).
-    /// Với PDF, chỉ biết sau khi tạo xong thumbnail; trước đó tạm tính 1.
-    /// Khi ô chọn trang đang sai, giữ số của lần nhập đúng gần nhất để cột vị trí không nhảy lung tung.
+    /// Output page count contributed by this item. Retains the last valid count while
+    /// <see cref="PageRangeText"/> has an error so page numbers do not jump.
     /// </summary>
     public int PageCount
     {
@@ -78,12 +70,6 @@ public sealed class ImageItemViewModel : BindableBase
         private set => SetProperty(ref _pageCount, value);
     }
 
-    // --- Chọn trang (chỉ với PDF) ---
-
-    /// <summary>
-    /// Chữ người dùng gõ vào ô "Trang", ví dụ "1-3, 5". Để trống = tất cả trang.
-    /// Bind với UpdateSourceTrigger=PropertyChanged nên setter chạy sau mỗi phím gõ, lỗi hiện ngay.
-    /// </summary>
     public string PageRangeText
     {
         get => _pageRangeText;
@@ -93,7 +79,6 @@ public sealed class ImageItemViewModel : BindableBase
         }
     }
 
-    /// <summary>Chuỗi rỗng nghĩa là ô chọn trang hợp lệ.</summary>
     public string PageRangeError
     {
         get => _pageRangeError;
@@ -103,13 +88,11 @@ public sealed class ImageItemViewModel : BindableBase
         }
     }
 
-    /// <summary>Hiện dòng chữ đỏ dưới ô chọn trang.</summary>
     public bool HasPageRangeError => PageRangeError.Length > 0;
 
-    /// <summary>Khoá ô chọn trang cho tới khi đọc xong PDF, vì chưa biết file có bao nhiêu trang để kiểm tra.</summary>
+    // Disabled until PDF page count is known for validation.
     public bool IsPageRangeEnabled => _pdfPageCount > 0;
 
-    /// <summary>Kiểm tra ô chọn trang, cập nhật số trang và báo cho MainViewModel.</summary>
     private void ApplyPageRange()
     {
         if (_pdfPageCount == 0) return;
@@ -123,10 +106,7 @@ public sealed class ImageItemViewModel : BindableBase
         _pagesChangedCallback(this);
     }
 
-    /// <summary>
-    /// Nguồn cho exporter và bộ ước tính, theo đúng thứ tự trang trong file xuất.
-    /// PDF để trống ô chọn trang thì trả về một nguồn "cả file" (PageIndex = null), dùng được cả khi chưa đọc xong file.
-    /// </summary>
+    /// <summary>Returns export/estimation sources in output order; PDFs with no range yield a single whole-file entry.</summary>
     public IEnumerable<ImageSourceInfo> GetSources()
     {
         if (!IsPdf) return [Source ?? new ImageSourceInfo(Path, null, 0, 0)];
@@ -136,29 +116,19 @@ public sealed class ImageItemViewModel : BindableBase
         return _selectedPages.Select(index => new ImageSourceInfo(Path, index, 0, 0, pdfPageCount));
     }
 
-    /// <summary>Dung lượng file gốc, để so sánh với dung lượng PDF ước tính.</summary>
     public long FileSizeBytes => _fileSizeBytes;
 
-    /// <summary>Ngày sửa file, dùng cho "Sắp xếp theo ngày".</summary>
     public DateTime LastWriteTime { get; }
 
-    /// <summary>Vị trí trong file xuất, ví dụ "3" (ảnh) hoặc "3–22" (PDF 20 trang).</summary>
     public string PageNumberText
     {
         get => _pageNumberText;
         private set => SetProperty(ref _pageNumberText, value);
     }
 
-    /// <summary>MainViewModel gọi mỗi khi danh sách hoặc số trang đổi.</summary>
-    /// <param name="firstPage">Số trang (bắt đầu từ 1) của trang đầu tiên của item này.</param>
     public void SetFirstPage(int firstPage) =>
         PageNumberText = PageCount > 1 ? $"{firstPage}–{firstPage + PageCount - 1}" : firstPage.ToString();
 
-    /// <summary>
-    /// MainViewModel cập nhật hai cờ này mỗi khi danh sách thay đổi.
-    /// Khi cờ đổi, báo cho các command liên quan kiểm tra lại CanExecute,
-    /// nhờ đó mục menu "Lên 1" tự mờ đi khi ảnh đã ở đầu.
-    /// </summary>
     public bool IsFirst
     {
         get => _isFirst;
@@ -195,13 +165,8 @@ public sealed class ImageItemViewModel : BindableBase
 
     public RelayCommand RemoveCommand { get; }
 
-    /// <summary>Thông tin ảnh nguồn, có sau khi đọc xong header. Dùng cho Export ở Phase 3.</summary>
     public ImageSourceInfo? Source { get; private set; }
 
-    // Mỗi property có field riêng; setter gọi SetProperty để raise PropertyChanged,
-    // nhờ đó x:Bind Mode=OneWay tự cập nhật UI.
-
-    /// <summary>Ví dụ "4032×3024 · 3.1 MB". Trước khi đọc xong ảnh chỉ có dung lượng.</summary>
     public string SizeText
     {
         get => _sizeText;
@@ -221,11 +186,10 @@ public sealed class ImageItemViewModel : BindableBase
     }
 
     /// <summary>
-    /// Tạo thumbnail. Phải được gọi từ UI thread: phần decode chạy nền trong <c>Task.Run</c>,
-    /// còn sau <c>await</c> code tự quay lại UI thread (nhờ SynchronizationContext của WinUI),
-    /// nên tạo <see cref="BitmapImage"/> ở đây là an toàn.
+    /// Must be called on the UI thread; decoding runs off-thread while <see cref="BitmapImage"/> is created on UI.
+    /// Returns false if the file cannot be read (corrupt, password-protected, inaccessible).
     /// </summary>
-    public async Task LoadThumbnailAsync(
+    public async Task<bool> LoadThumbnailAsync(
         ThumbnailService thumbnailService,
         PdfThumbnailService pdfThumbnailService,
         CancellationToken cancellationToken)
@@ -238,10 +202,10 @@ public sealed class ImageItemViewModel : BindableBase
                     Path, ThumbnailService.DefaultMaxSize, cancellationToken);
                 _pdfPageCount = pdf.PageCount;
                 OnPropertyChanged(nameof(IsPageRangeEnabled));
-                ApplyPageRange(); // cập nhật PageCount và báo MainViewModel đánh số lại
-                SizeText = $"PDF · {pdf.PageCount} trang · {FileSizeFormatter.Format(_fileSizeBytes)}";
+                ApplyPageRange();
+                SizeText = $"{_kindText} {pdf.PageCount} trang · {FileSizeFormatter.Format(_fileSizeBytes)}";
                 Thumbnail = await BitmapFactory.CreateAsync(pdf.EncodedPng);
-                return;
+                return true;
             }
 
             ThumbnailResult result = await Task.Run(
@@ -249,18 +213,17 @@ public sealed class ImageItemViewModel : BindableBase
                 cancellationToken);
 
             Source = new ImageSourceInfo(Path, null, result.PixelWidth, result.PixelHeight);
-            SizeText = $"{result.PixelWidth}×{result.PixelHeight} · {FileSizeFormatter.Format(_fileSizeBytes)}";
             Thumbnail = await BitmapFactory.CreateAsync(result.EncodedPng);
+            return true;
         }
         catch (OperationCanceledException)
         {
-            // Bị huỷ (ví dụ đóng app): không làm gì.
+            return true;
         }
-        catch (Exception ex) when (ex is ImageMagick.MagickException or IOException || IsPdf)
+        catch (Exception ex) when (ex is ImageMagick.MagickException or IOException or UnauthorizedAccessException || IsPdf)
         {
-            // Windows.Data.Pdf báo lỗi (PDF có mật khẩu, file hỏng) bằng Exception chung kèm HResult,
-            // nên với PDF bắt mọi lỗi. Lúc xuất, PdfExporter sẽ báo lỗi chi tiết hơn.
-            SizeText = IsPdf ? "Không đọc được file PDF" : "Không đọc được ảnh";
+            // Windows.Data.Pdf reports password-protected/corrupt PDFs via generic Exception with HResult.
+            return false;
         }
         finally
         {

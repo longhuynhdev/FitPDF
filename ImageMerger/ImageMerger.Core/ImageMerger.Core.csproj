@@ -1,9 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!--
-    Nghiệp vụ dùng chung: models, xử lý ảnh, ước tính dung lượng, xuất PDF.
-    TFM net10.0 thuần (không có "-windows"), nên project này không thể tham chiếu WinUI/WinRT.
-    Nhờ vậy compiler tự kiểm tra quy tắc "Service không tham chiếu WinUI" (CLAUDE.md mục 6).
-  -->
+  <!-- Pure net10.0 (no Windows TFM) to keep core business logic free of WinUI/WinRT dependencies. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>ImageMerger</RootNamespace>
@@ -17,15 +13,10 @@
     <PackageReference Include="PdfPig" Version="0.1.16" />
   </ItemGroup>
 
-  <!--
-    Kestrel (web server của ASP.NET Core) cho tính năng nhận ảnh từ điện thoại (Phase P).
-    Đây là shared framework có sẵn trong .NET, không phải gói NuGet. App nhận lại qua project reference.
-  -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
-  <!-- Trang upload cho điện thoại, nhúng vào DLL để không phải copy file đi kèm. -->
   <ItemGroup>
     <EmbeddedResource Include="Services\PhoneReceive\index.html" LogicalName="PhoneReceive.index.html" />
   </ItemGroup>

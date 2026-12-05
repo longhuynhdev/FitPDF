@@ -4,7 +4,6 @@
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>ImageMerger</RootNamespace>
-	<GenerateDocumentationFile>true</GenerateDocumentationFile>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon Condition="Exists('Assets\AppIcon.ico')">Assets\AppIcon.ico</ApplicationIcon>
     <Platforms>x86;x64;ARM64</Platforms>
@@ -18,15 +17,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="Assets\SplashScreen.scale-200.png" />
-    <Content Include="Assets\LockScreenLogo.scale-200.png" />
-    <Content Include="Assets\Square150x150Logo.scale-200.png" />
-    <Content Include="Assets\Square44x44Logo.scale-200.png" />
-    <Content Include="Assets\Square44x44Logo.targetsize-24_altform-unplated.png" />
-    <Content Include="Assets\Square44x44Logo.targetsize-48_altform-lightunplated.png" />
-    <Content Include="Assets\StoreLogo.png" />
-    <Content Include="Assets\AppIcon.ico" />
-    <Content Include="Assets\Wide310x150Logo.scale-200.png" />
+    <Content Remove="Assets\AppIcon.svg" />
+    <None Include="Assets\AppIcon.svg" />
   </ItemGroup>
 
   <ItemGroup>
@@ -57,7 +49,6 @@
     <PackageReference Include="QRCoder" Version="1.9.0" />
   </ItemGroup>
 
-  <!-- Magick.NET và PdfPig đến từ ImageMerger.Core (package đi theo project reference). -->
   <ItemGroup>
     <ProjectReference Include="..\ImageMerger.Core\ImageMerger.Core.csproj" />
   </ItemGroup>

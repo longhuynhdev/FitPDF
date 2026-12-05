@@ -5,12 +5,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:ImageMerger">
     <Application.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
-                <!-- Other merged dictionaries here -->
-            </ResourceDictionary.MergedDictionaries>
-            <!-- Other app resources here -->
-        </ResourceDictionary>
+        <!-- Merged inside XamlControlsResources so Fluent brushes inherit the overridden SystemAccentColor ramp. -->
+        <XamlControlsResources>
+            <XamlControlsResources.MergedDictionaries>
+                <ResourceDictionary Source="ms-appx:///Theme/MinhChungOi.Theme.xaml" />
+                <ResourceDictionary Source="ms-appx:///Theme/MinhChungOi.Styles.xaml" />
+            </XamlControlsResources.MergedDictionaries>
+        </XamlControlsResources>
     </Application.Resources>
 </Application>
