@@ -10,4 +10,7 @@ public sealed record ExportOptions
 
     /// <summary>Maximum image width in pixels; <c>null</c> keeps original size.</summary>
     public int? MaxWidth { get; init; }
+
+    /// <summary>Only affects page layout, not the encoded image data, so size estimation ignores it.</summary>
+    public PageMode PageMode { get; init; } = PageMode.UniformWidth;
 }

@@ -15,14 +15,10 @@
   - Tên hiển thị cho người dùng: **Minh Chứng Ơi** (đã chốt).
   - Tên trong code (namespace, repo, project) dùng **tiếng Anh**, hiện tại vẫn là `ImageMerger`. Sẽ đổi sang tên tiếng Anh khác, xem `BUILD_PLAN.md` Phase R.
 - **Tagline (chưa chốt, đang cân nhắc):**
-  - "Nộp là lọt, không lo quá dung lượng."
-  - "Gộp giấy tờ thành một file PDF, vừa đúng giới hạn cổng nộp."
-  - "Cổng giới hạn 5 MB? Có ngay file vừa đủ."
 - **Lưu ý khi đặt tên và viết nội dung:** không dùng từ pháp lý ("chứng thực", "công chứng", "sao y"), không làm giống app hoặc cổng của nhà nước. Ghi rõ đây là công cụ miễn phí, không phải dịch vụ của cơ quan nhà nước.
 
 Đây đồng thời là **dự án học WinUI 3** của tôi, nên:
 - Ưu tiên code **dễ đọc, đúng chuẩn MVVM** hơn là code ngắn hoặc "thông minh".
-- Mỗi lần dùng một control, API hoặc khái niệm WinUI mới, giải thích ngắn 1–2 câu **trong câu trả lời chat** (không viết vào comment trong code): nó là gì và vì sao dùng nó.
 
 ---
 
@@ -113,9 +109,6 @@ Target framework:
 
 - **Đầu vào:** `.png`, `.jpg`, `.jpeg`, `.webp`, `.heic`, `.heif`, `.pdf` (mỗi trang PDF trở thành một item riêng).
 - **Đầu ra:** `.pdf`.
-- **Giai đoạn MVP**
-	- Đầu vào: `.png`
-	- Đầu ra: `.pdf`
 
 ---
 
@@ -133,7 +126,8 @@ ImageMerger/                         // thư mục solution, chứa ImageMerger.
 │   │   ├─ ThumbnailService.cs       // thumbnail ảnh bằng Magick.NET, khoảng 240 px
 │   │   ├─ ImageHeader.cs, MagickSetup.cs, SupportedFormats.cs
 │   │   ├─ Export/
-│   │   │   └─ PdfExporter.cs        // PdfPig: ảnh nén JPEG một trang, PDF đầu vào chép nguyên trang
+│   │   │   ├─ PdfExporter.cs        // PdfPig: ảnh nén JPEG một trang, PDF đầu vào chép nguyên trang
+│   │   │   └─ PageLayout.cs         // khổ trang (A4 / theo khổ ảnh), dùng chung cho xuất và xem trước
 │   │   ├─ Compression/
 │   │   │   ├─ ISizeEstimator.cs
 │   │   │   └─ SampleSizeEstimator.cs
@@ -151,6 +145,7 @@ ImageMerger/                         // thư mục solution, chứa ImageMerger.
     │   ├─ MainViewModel.cs          // ObservableCollection<ImageItemViewModel>, các command
     │   ├─ ImageItemViewModel.cs     // Thumbnail, DisplayName, Move/Remove commands
     │   ├─ ExportViewModel.cs        // tuỳ chọn xuất + EstimatedSize
+    │   ├─ PreviewViewModel.cs       // xem trước bố cục trang từ thumbnail
     │   └─ PhoneReceiveViewModel.cs  // bật/tắt server, mã QR, số ảnh đã nhận
     ├─ Services/
     │   ├─ FilePickerService.cs      // Microsoft.Windows.Storage.Pickers
@@ -161,7 +156,8 @@ ImageMerger/                         // thư mục solution, chứa ImageMerger.
     │   └─ XamlFunctions.cs
     └─ Views/
         ├─ MainPage.xaml             // tuỳ chọn xuất nằm ở thanh đáy (đã gỡ ExportDialog)
-        └─ PhoneReceiveDialog.xaml   // mã QR để điện thoại gửi ảnh lên
+        ├─ PhoneReceiveDialog.xaml   // mã QR để điện thoại gửi ảnh lên
+        └─ PreviewDialog.xaml        // xem trước bố cục, chọn khổ trang
 ```
 
 Namespace giữ như cũ (`ImageMerger.Models`, `ImageMerger.Services...`, `ImageMerger.Helpers`) dù file nằm ở project nào.
@@ -214,6 +210,5 @@ Chạy và debug bằng **Visual Studio** (bản hỗ trợ .NET 10, đã cài w
 
 1. **Đọc `BUILD_PLAN.md` trước** để biết đang ở phase nào. Làm đúng phase được yêu cầu, không làm trước các phase sau.
 2. Mỗi phase xong phải **build được và chạy được**. Đánh dấu `[x]` vào các task đã xong trong `BUILD_PLAN.md`.
-3. Khi giới thiệu control hoặc khái niệm WinUI mới, giải thích ngắn gọn **trong câu trả lời chat**, không nhét vào comment trong code (tôi đang học).
-4. Trước khi thay đổi kiến trúc hoặc thêm package, **hỏi tôi trước**.
-5. Thay đổi nhỏ và có thể review được. Không viết lại cả file khi chỉ cần sửa vài dòng.
+3. Trước khi thay đổi kiến trúc hoặc thêm package, **hỏi tôi trước**.
+4. Thay đổi nhỏ và có thể review được. Không viết lại cả file khi chỉ cần sửa vài dòng.

@@ -40,8 +40,10 @@ public sealed class ExportViewModel : BindableBase
     private double _customLimitMb = LimitPresetsMb[DefaultLimitIndex];
     private bool _isAutoMode = true;
     private bool _isAdvancedExpanded;
+    private bool _isPageModeExpanded;
 
     private CompressionPreset _preset = CompressionPreset.Balanced;
+    private PageMode _pageMode = PageMode.UniformWidth;
     private double _customQuality = 85;
     private double _customMaxWidth = 2048;
 
@@ -106,6 +108,15 @@ public sealed class ExportViewModel : BindableBase
             new ChoiceViewModel((int)CompressionPreset.Custom, "Tuỳ chỉnh", OnPresetChosen),
         ];
 
+        // Order matches PageMode enum values.
+        PageModeChoices = (ChoiceViewModel[])
+        [
+            new ChoiceViewModel((int)PageMode.UniformWidth, "Vừa khít ảnh", OnPageModeChosen),
+            new ChoiceViewModel((int)PageMode.A4, "Trang A4", OnPageModeChosen),
+            new ChoiceViewModel((int)PageMode.Original, "Bản gốc", OnPageModeChosen),
+        ];
+        PageModeChoices[(int)_pageMode].SetSelected(true);
+
         ExportCommand = new AsyncRelayCommand(ExportAsync, () => CanExport);
         CancelCommand = new RelayCommand(() => _exportCts?.Cancel(), () => IsExporting);
         OpenResultCommand = new RelayCommand(OpenResult, () => _resultPath is not null);
@@ -126,8 +137,17 @@ public sealed class ExportViewModel : BindableBase
         get => _customLimitMb;
         set
         {
-            if (double.IsNaN(value) || value <= 0) return;
-            if (SetProperty(ref _customLimitMb, value) && IsCustomLimit) OnInputsChanged();
+            if (double.IsNaN(value)) return;
+            var rounded = Math.Max(1, Math.Round(value, MidpointRounding.AwayFromZero));
+            if (SetProperty(ref _customLimitMb, rounded))
+            {
+                if (IsCustomLimit) OnInputsChanged();
+            }
+            else if (rounded != value)
+            {
+                // Typed "14.6" while already at 15: no change, but the box must still drop the fraction.
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -207,10 +227,10 @@ public sealed class ExportViewModel : BindableBase
 
         if (HasValidationError) return (StatusTone.Warning, "Chiều rộng tối đa chưa hợp lệ.", ValidationMessage);
         if (_hasPageRangeErrors) return (StatusTone.Warning, "Sửa ô chọn trang để tính dung lượng.", "Kiểm tra ô chọn trang có dòng báo lỗi màu đỏ ở danh sách bên trái.");
-        if (IsEstimating) return (StatusTone.Busy, "Đang tính lại dung lượng…", "");
+        if (IsEstimating) return (StatusTone.Busy, "Đang tính dung lượng…", "");
         if (_estimateFailed || _estimate is null)
         {
-            return (StatusTone.Info, "Chưa ước tính được dung lượng.", "Bạn vẫn có thể xuất file PDF bình thường. Ứng dụng sẽ kiểm tra dung lượng thực tế sau khi tạo file.");
+            return (StatusTone.Info, "Chưa ước tính được dung lượng.", "Bạn vẫn có thể xuất file PDF. Ứng dụng sẽ kiểm tra dung lượng thực tế sau khi tạo file.");
         }
         if (IsCannotFit) return (StatusTone.None, "", ""); // handled by the dedicated cannot-fit banner
 
@@ -229,7 +249,7 @@ public sealed class ExportViewModel : BindableBase
     public string CannotFitMessage =>
         $"Dù đã nén tối đa, file vẫn khoảng {FileSizeFormatter.Format(_autoResult?.Estimate.Bytes ?? 0)}. " +
         "Nén thêm sẽ làm chữ bị mờ, khó đọc. Hãy bỏ bớt trang hoặc chọn giới hạn lớn hơn. " +
-        "Bạn vẫn có thể xuất file, nhưng cổng nộp có thể không nhận.";
+        "Bạn vẫn có thể xuất file .pdf, nhưng có thể vượt dung lượng giới hạn.";
 
     private int NextLimitIndex => Array.FindIndex(LimitPresetsMb, mb => mb > LimitMb);
 
@@ -239,6 +259,35 @@ public sealed class ExportViewModel : BindableBase
         NextLimitIndex >= 0 ? $"Chọn giới hạn {FileSizeFormatter.FormatMegabytes(LimitPresetsMb[NextLimitIndex])}" : "";
 
     public RelayCommand ChooseNextLimitCommand { get; }
+
+    public IReadOnlyList<ChoiceViewModel> PageModeChoices { get; }
+
+    public PageMode PageMode => _pageMode;
+
+    public string PageModeHint => _pageMode switch
+    {
+        PageMode.A4 => "Mỗi ảnh nằm giữa một trang A4 có lề.",
+        PageMode.Original => "Trang to hay nhỏ dựa theo số điểm ảnh, nên ảnh lớn và ảnh nhỏ sẽ chênh nhau nhiều.",
+        _ => "Trang rộng bằng A4, cao theo ảnh, không có viền trắng.",
+    };
+
+    public string PageModeHeaderText => PageModeChoices[(int)_pageMode].Label;
+
+    public bool IsPageModeExpanded
+    {
+        get => _isPageModeExpanded;
+        set => SetProperty(ref _isPageModeExpanded, value);
+    }
+
+    private void OnPageModeChosen(ChoiceViewModel choice)
+    {
+        _pageMode = (PageMode)choice.Index;
+        foreach (ChoiceViewModel c in PageModeChoices) c.SetSelected(c == choice);
+        OnPropertiesChanged(nameof(PageMode), nameof(PageModeHint), nameof(PageModeHeaderText));
+
+        // A finished export no longer matches the chosen layout; file size is unaffected, so no re-estimate.
+        SetDone(false);
+    }
 
     public bool IsAdvancedExpanded
     {
@@ -281,7 +330,7 @@ public sealed class ExportViewModel : BindableBase
         {
             ExportOptions current = ToOptions();
             _customQuality = current.Quality;
-            _customMaxWidth = current.MaxWidth ?? double.NaN;
+            _customMaxWidth = current.MaxWidth ?? WidestImageWidth();
             OnPropertiesChanged(nameof(CustomQuality), nameof(CustomMaxWidth));
         }
 
@@ -291,6 +340,14 @@ public sealed class ExportViewModel : BindableBase
 
         if (IsAutoMode) IsAutoMode = false; // setter invokes OnInputsChanged
         else OnInputsChanged();
+    }
+
+    // A concrete number tells the user what "keep original" means, so they know how far to reduce.
+    // PDF pages report width 0 because they are copied as-is and ignore the max width.
+    private double WidestImageWidth()
+    {
+        int widest = _getSources().Select(s => s.PixelWidth).DefaultIfEmpty(0).Max();
+        return widest > 0 ? Math.Clamp(widest, MinMaxWidth, MaxMaxWidth) : double.NaN;
     }
 
     public double CustomQuality
@@ -606,7 +663,9 @@ public sealed class ExportViewModel : BindableBase
     {
         bool isAuto = IsAutoMode;
         int stepIndex = _autoResult?.StepIndex ?? 0;
-        ExportOptions options = ToOptions();
+        // Page mode is kept out of ToOptions() so changing it never triggers a re-estimate.
+        PageMode pageMode = _pageMode;
+        ExportOptions options = ToOptions() with { PageMode = pageMode };
         long limitBytes = (long)LimitBytes;
         QualityGrade grade = CurrentGrade;
         SizeEstimate? estimate = IsEstimating ? null : _estimate;
@@ -634,7 +693,7 @@ public sealed class ExportViewModel : BindableBase
             {
                 stepIndex++;
                 CompressionStep step = CompressionLadder.Steps[stepIndex];
-                options = step.ToOptions();
+                options = step.ToOptions() with { PageMode = pageMode };
                 grade = step.Grade;
                 Progress = 0;
                 ProgressText = "File vẫn vượt giới hạn, đang nén thêm…";
