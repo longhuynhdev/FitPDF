@@ -11,7 +11,7 @@
   <Identity
     Name="SuikaDev.MinhChngi"
     Publisher="CN=2C0DCB2F-7CE8-40BF-B3FE-7E79E62A0668"
-    Version="1.0.0.0" />
+    Version="1.0.1.0" />
 
   <mp:PhoneIdentity PhoneProductId="e4ea152d-341e-4c58-ba89-60bebee22f88" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
