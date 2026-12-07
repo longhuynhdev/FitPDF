@@ -109,10 +109,10 @@ public sealed class ImageItemViewModel : BindableBase
     /// <summary>Returns export/estimation sources in output order; PDFs with no range yield a single whole-file entry.</summary>
     public IEnumerable<ImageSourceInfo> GetSources()
     {
-        if (!IsPdf) return [Source ?? new ImageSourceInfo(Path, null, 0, 0)];
+        if (!IsPdf) return (ImageSourceInfo[])[Source ?? new ImageSourceInfo(Path, null, 0, 0)];
 
         int? pdfPageCount = _pdfPageCount > 0 ? _pdfPageCount : null;
-        if (_selectedPages is null) return [new ImageSourceInfo(Path, null, 0, 0, pdfPageCount)];
+        if (_selectedPages is null) return (ImageSourceInfo[])[new ImageSourceInfo(Path, null, 0, 0, pdfPageCount)];
         return _selectedPages.Select(index => new ImageSourceInfo(Path, index, 0, 0, pdfPageCount));
     }
 
