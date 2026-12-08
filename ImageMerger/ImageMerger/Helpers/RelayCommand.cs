@@ -2,7 +2,7 @@ using System.Windows.Input;
 
 namespace ImageMerger.Helpers;
 
-public sealed class RelayCommand : ICommand
+public sealed partial class RelayCommand : ICommand
 {
     private readonly Action _execute;
     private readonly Func<bool>? _canExecute;
@@ -26,7 +26,7 @@ public sealed class RelayCommand : ICommand
 }
 
 /// <summary>Async <see cref="ICommand"/> that disables re-execution while running.</summary>
-public sealed class AsyncRelayCommand : ICommand
+public sealed partial class AsyncRelayCommand : ICommand
 {
     private readonly Func<Task> _execute;
     private readonly Func<bool>? _canExecute;

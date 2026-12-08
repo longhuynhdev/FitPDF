@@ -145,6 +145,7 @@ public sealed class SampleSizeEstimator : ISizeEstimator
 
     private static double MeasureBytesPerPixel(Sample sample, int quality)
     {
+        MagickSetup.Initialize();
         var settings = new MagickReadSettings
         {
             Format = MagickFormat.Rgb,

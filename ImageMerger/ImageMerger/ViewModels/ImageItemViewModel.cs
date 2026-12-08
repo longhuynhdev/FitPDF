@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml.Media.Imaging;
 namespace ImageMerger.ViewModels;
 
 /// <summary>Item in the page list. Holds only a thumbnail, never the full-resolution image.</summary>
-public sealed class ImageItemViewModel : BindableBase
+public sealed partial class ImageItemViewModel : BindableBase
 {
     private readonly long _fileSizeBytes;
     private readonly string _kindText;

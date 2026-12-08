@@ -14,7 +14,7 @@ namespace ImageMerger.ViewModels;
 /// Supports Auto mode (solver picks the sharpest compression step within the limit)
 /// and Manual mode (explicit preset/quality/max-width with over-limit warnings).
 /// </summary>
-public sealed class ExportViewModel : BindableBase
+public sealed partial class ExportViewModel : BindableBase
 {
     public const int MinMaxWidth = 64;
     public const int MaxMaxWidth = 20000;

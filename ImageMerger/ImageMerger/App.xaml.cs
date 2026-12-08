@@ -24,9 +24,11 @@ namespace ImageMerger
 
         protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
-            ImageMerger.Services.MagickSetup.Initialize();
             _window = new MainWindow();
             _window.Activate();
+
+            // Warm up ImageMagick after the window is visible; image code also calls Initialize, so no race.
+            _ = Task.Run(ImageMerger.Services.MagickSetup.Initialize);
         }
     }
 }

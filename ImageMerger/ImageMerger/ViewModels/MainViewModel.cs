@@ -10,7 +10,7 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace ImageMerger.ViewModels;
 
-public sealed class MainViewModel : BindableBase
+public sealed partial class MainViewModel : BindableBase
 {
     private bool _isStatusOpen;
     private string _statusTitle = "";

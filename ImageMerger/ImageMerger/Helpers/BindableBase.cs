@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace ImageMerger.Helpers;
 
-public abstract class BindableBase : INotifyPropertyChanged
+public abstract partial class BindableBase : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
 

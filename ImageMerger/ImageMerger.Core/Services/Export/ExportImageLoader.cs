@@ -8,6 +8,7 @@ internal static class ExportImageLoader
     /// <summary>Loads, auto-orients, and downscales an image if wider than <paramref name="maxWidth"/>. Caller owns disposal.</summary>
     public static MagickImage Load(ImageSourceInfo source, int? maxWidth)
     {
+        MagickSetup.Initialize();
         MagickImage? image = null;
         try
         {

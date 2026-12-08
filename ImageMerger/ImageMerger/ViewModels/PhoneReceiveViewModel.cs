@@ -12,7 +12,7 @@ namespace ImageMerger.ViewModels;
 /// Manages the phone upload server, QR code generation, and batching of incoming files.
 /// The server stays running after the dialog closes until app exit or explicit stop.
 /// </summary>
-public sealed class PhoneReceiveViewModel : BindableBase
+public sealed partial class PhoneReceiveViewModel : BindableBase
 {
     // Quiet window before treating a burst of incoming uploads as finished.
     private static readonly TimeSpan BatchQuietPeriod = TimeSpan.FromSeconds(3);
@@ -107,7 +107,12 @@ public sealed class PhoneReceiveViewModel : BindableBase
         }
     }
 
-    public Task StartAsync() => _startTask = StartCoreAsync();
+    public Task StartAsync()
+    {
+        // Dialog reopened while Kestrel is still starting: join that start instead of running a second one.
+        if (IsStarting) return _startTask;
+        return _startTask = StartCoreAsync();
+    }
 
     private async Task StartCoreAsync()
     {
@@ -118,8 +123,14 @@ public sealed class PhoneReceiveViewModel : BindableBase
         IsStarting = true;
         try
         {
-            Uri? url = await _server.StartAsync();
-            if (url is null)
+            // Kestrel startup (loading ~55 ASP.NET Core DLLs) and QR encoding run off the UI thread,
+            // so the dialog and its ProgressRing stay responsive. BitmapImage must still be created on the UI thread.
+            (Uri? url, byte[]? qrPng) = await Task.Run(async () =>
+            {
+                Uri? startedUrl = await _server.StartAsync();
+                return (startedUrl, startedUrl is null ? null : CreateQrPng(startedUrl.ToString()));
+            });
+            if (url is null || qrPng is null)
             {
                 IsRunning = false;
                 ErrorMessage = "Máy tính chưa kết nối Wi-Fi hoặc mạng nội bộ. Hãy kết nối cùng mạng Wi-Fi với điện thoại rồi thử lại.";
@@ -128,7 +139,7 @@ public sealed class PhoneReceiveViewModel : BindableBase
 
             IsRunning = true;
             Url = url.ToString();
-            QrCode = await BitmapFactory.CreateAsync(CreateQrPng(Url));
+            QrCode = await BitmapFactory.CreateAsync(qrPng);
             NetworkName = await TryGetNetworkNameAsync(url.Host);
         }
         catch (Exception ex)
