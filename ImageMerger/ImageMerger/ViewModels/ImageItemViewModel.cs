@@ -12,7 +12,9 @@ public sealed partial class ImageItemViewModel : BindableBase
     private readonly long _fileSizeBytes;
     private readonly string _kindText;
     private int _pageCount = 1;
-    private string _pageNumberText = "";
+    private string _firstPageText = "";
+    private string _lastPageText = "";
+    private string _pageNumberToolTip = "";
     private int _pdfPageCount; // 0 until PDF is loaded (or non-PDF)
     private string _pageRangeText = "";
     private string _pageRangeError = "";
@@ -123,14 +125,40 @@ public sealed partial class ImageItemViewModel : BindableBase
 
     public DateTime LastWriteTime { get; }
 
-    public string PageNumberText
+    public string FirstPageText
     {
-        get => _pageNumberText;
-        private set => SetProperty(ref _pageNumberText, value);
+        get => _firstPageText;
+        private set => SetProperty(ref _firstPageText, value);
     }
 
-    public void SetFirstPage(int firstPage) =>
-        PageNumberText = PageCount > 1 ? $"{firstPage}–{firstPage + PageCount - 1}" : firstPage.ToString();
+    /// <summary>Empty when this item contributes a single page.</summary>
+    public string LastPageText
+    {
+        get => _lastPageText;
+        private set
+        {
+            if (SetProperty(ref _lastPageText, value)) OnPropertyChanged(nameof(HasPageRange));
+        }
+    }
+
+    public bool HasPageRange => LastPageText.Length > 0;
+
+    public string PageNumberToolTip
+    {
+        get => _pageNumberToolTip;
+        private set => SetProperty(ref _pageNumberToolTip, value);
+    }
+
+    public void SetFirstPage(int firstPage)
+    {
+        int lastPage = firstPage + PageCount - 1;
+        // Range is stacked (no dash) so 4-digit numbers fit a narrow column and stay centred.
+        FirstPageText = firstPage.ToString();
+        LastPageText = PageCount > 1 ? lastPage.ToString() : "";
+        PageNumberToolTip = PageCount > 1
+            ? $"Trang {firstPage} đến {lastPage}"
+            : $"Trang {firstPage}";
+    }
 
     public bool IsFirst
     {
