@@ -79,14 +79,15 @@
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CommonStates">
                                 <VisualState x:Name="Normal" />
+                                <!-- Same fill tokens as Button so hover/pressed match the buttons next to the chips -->
                                 <VisualState x:Name="PointerOver">
                                     <VisualState.Setters>
-                                        <Setter Target="HoverOverlay.Opacity" Value="1" />
+                                        <Setter Target="StateFill.Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Pressed">
                                     <VisualState.Setters>
-                                        <Setter Target="HoverOverlay.Opacity" Value="1" />
+                                        <Setter Target="StateFill.Background" Value="{ThemeResource ControlFillColorTertiaryBrush}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Disabled">
@@ -98,7 +99,7 @@
                             <VisualStateGroup x:Name="CheckStates">
                                 <VisualState x:Name="Checked">
                                     <VisualState.Setters>
-                                        <Setter Target="RootGrid.Background" Value="{ThemeResource McoAccentSoftBrush}" />
+                                        <Setter Target="CheckedFill.Visibility" Value="Visible" />
                                         <Setter Target="RootGrid.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
                                         <Setter Target="RootGrid.BorderThickness" Value="2" />
                                         <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
@@ -110,10 +111,16 @@
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
 
+                        <!-- Inner radius = control radius minus border, so square corners don't poke past the rounded border -->
+                        <Border x:Name="StateFill" CornerRadius="3" />
+                        <!-- Opaque base under the translucent accent so the checked look stays the same while hovered -->
                         <Border
-                            x:Name="HoverOverlay"
-                            Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                            Opacity="0" />
+                            x:Name="CheckedFill"
+                            Background="{ThemeResource McoSurfaceBrush}"
+                            CornerRadius="2"
+                            Visibility="Collapsed">
+                            <Border Background="{ThemeResource McoAccentSoftBrush}" CornerRadius="2" />
+                        </Border>
                         <ContentPresenter
                             x:Name="ContentPresenter"
                             Padding="{TemplateBinding Padding}"

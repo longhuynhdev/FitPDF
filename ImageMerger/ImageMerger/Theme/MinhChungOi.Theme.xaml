@@ -13,6 +13,20 @@
       <SolidColorBrush x:Key="McoSurfaceBrush" Color="#EFEADF" />
       <SolidColorBrush x:Key="McoAccentSoftBrush" Color="{ThemeResource SystemAccentColor}" Opacity="0.15" />
       <SolidColorBrush x:Key="McoNeutralSoftBrush" Color="{ThemeResource TextFillColorPrimary}" Opacity="0.08" />
+
+      <!--
+        Fluent's light control fills are translucent cool whites; over several beige layers they blend
+        into a different white on each surface. Opaque warm fills give one control colour everywhere.
+      -->
+      <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#FBF9F4" />
+      <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="#F6F3EC" />
+      <SolidColorBrush x:Key="ControlFillColorTertiaryBrush" Color="#F1EDE4" />
+      <SolidColorBrush x:Key="ControlFillColorDisabledBrush" Color="#F4F1EA" />
+      <SolidColorBrush x:Key="ControlFillColorInputActiveBrush" Color="#FBF9F4" />
+      <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#FBF9F4" />
+      <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="#F6F3EC" />
+      <!-- Flat warm stroke instead of Fluent's raised gradient (darker bottom edge) for a softer look -->
+      <SolidColorBrush x:Key="ControlElevationBorderBrush" Color="#DAD4C8" />
     </ResourceDictionary>
 
     <ResourceDictionary x:Key="Dark">
