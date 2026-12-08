@@ -3,7 +3,7 @@ using ImageMerger.Helpers;
 namespace ImageMerger.ViewModels;
 
 /// <summary>Single-select chip option bound TwoWay to a <c>RadioButton.IsChecked</c>.</summary>
-public sealed class ChoiceViewModel : BindableBase
+public sealed partial class ChoiceViewModel : BindableBase
 {
     private readonly Action<ChoiceViewModel> _onSelected;
     private bool _isSelected;

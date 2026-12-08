@@ -9,7 +9,7 @@ using Microsoft.UI.Xaml.Media;
 namespace ImageMerger.ViewModels;
 
 /// <summary>One output page in the layout preview, scaled to display units.</summary>
-public sealed class PreviewPageViewModel : BindableBase
+public sealed partial class PreviewPageViewModel : BindableBase
 {
     private readonly int _pixelWidth;
     private readonly int _pixelHeight;
@@ -168,7 +168,7 @@ public sealed class PreviewPageViewModel : BindableBase
 /// Each page is re-rendered sharper only when scrolled into view, so large lists and PDFs stay cheap.
 /// Shows page shapes, not compression quality.
 /// </summary>
-public sealed class PreviewViewModel : BindableBase, IDisposable
+public sealed partial class PreviewViewModel : BindableBase, IDisposable
 {
     // About 1.5x the A4 display width, so pages stay sharp at 150% display scaling.
     private const uint RenderSize = 560;
