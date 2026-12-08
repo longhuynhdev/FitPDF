@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using ImageMerger.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -23,19 +24,55 @@ public sealed partial class MainPage : Page
     public MainViewModel ViewModel { get; private set; } = null!;
 
     private ScrollViewer? _pageListScroller;
+    private ImageItemViewModel? _draggedItem;
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
         ViewModel = (MainViewModel)e.Parameter;
         ViewModel.ItemMoved += OnItemMoved;
+        ViewModel.Items.CollectionChanged += OnItemsChanged;
     }
 
     private void OnItemMoved(ImageItemViewModel item, MoveTarget target)
     {
         if (!TryKeepRowUnderPointer(item, target)) PageList.ScrollIntoView(item);
+        FlashRow(item);
+    }
 
-        // Top/Bottom moves recreate the row; force layout so its container exists before flashing it.
+    private void OnPageListDragItemsStarting(object sender, DragItemsStartingEventArgs e)
+    {
+        _draggedItem = e.Items.FirstOrDefault() as ImageItemViewModel;
+    }
+
+    // DragItemsCompleted is never raised for an in-list reorder here, so detect the drop by the
+    // dragged item being re-inserted (ListView reorders with Remove + Insert).
+    private void OnItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.Action != NotifyCollectionChangedAction.Add
+            || _draggedItem is not { } item
+            || e.NewItems?.Contains(item) != true)
+        {
+            return;
+        }
+
+        _draggedItem = null;
+        FlashRowAfterDrop(item);
+    }
+
+    // No scroll: the row lands under the pointer. ListView keeps a dropped row dimmed for a moment
+    // after the drop, which would hide most of the flash, so start it once the row is opaque again.
+    private async void FlashRowAfterDrop(ImageItemViewModel item)
+    {
+        await Task.Delay(DropSettleDelay);
+        FlashRow(item);
+    }
+
+    private static readonly TimeSpan DropSettleDelay = TimeSpan.FromMilliseconds(400);
+
+    private void FlashRow(ImageItemViewModel item)
+    {
+        // Moves can recreate the row; force layout so its container exists before flashing it.
         PageList.UpdateLayout();
         if (PageList.ContainerFromItem(item) is ListViewItem { ContentTemplateRoot: FrameworkElement row }
             && row.FindName("MoveHighlight") is UIElement highlight)
@@ -117,7 +154,13 @@ public sealed partial class MainPage : Page
         try
         {
             IReadOnlyList<IStorageItem> storageItems = await e.DataView.GetStorageItemsAsync();
-            ViewModel.AddFiles(storageItems.Select(item => item.Path).ToList(), insertIndex: insertIndex);
+            var added = ViewModel.AddFiles(storageItems.Select(item => item.Path).ToList(), insertIndex: insertIndex);
+            if (added.Count > 0)
+            {
+                // Dropping outside the list appends to the end, which may be off screen.
+                PageList.ScrollIntoView(added[^1]);
+                foreach (var item in added) FlashRow(item);
+            }
         }
         finally
         {

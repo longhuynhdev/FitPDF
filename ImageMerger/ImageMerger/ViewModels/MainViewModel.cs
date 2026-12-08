@@ -141,7 +141,7 @@ public sealed partial class MainViewModel : BindableBase
         AddFiles(paths);
     }
 
-    public void AddFiles(IReadOnlyList<string> paths, bool isFromPhone = false, int? insertIndex = null)
+    public IReadOnlyList<ImageItemViewModel> AddFiles(IReadOnlyList<string> paths, bool isFromPhone = false, int? insertIndex = null)
     {
         var unsupported = paths.Where(p => !SupportedFormats.IsSupportedInput(p)).ToList();
         if (unsupported.Count > 0)
@@ -167,6 +167,7 @@ public sealed partial class MainViewModel : BindableBase
         }
 
         _ = ProcessThumbnailQueueAsync();
+        return newItems;
     }
 
     private void AddFileFromPhone(string path)

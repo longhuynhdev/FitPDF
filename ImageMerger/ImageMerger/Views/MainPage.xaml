@@ -357,6 +357,7 @@
                                 AutomationProperties.Name="Danh sách trang"
                                 CanDragItems="True"
                                 CanReorderItems="True"
+                                DragItemsStarting="OnPageListDragItemsStarting"
                                 ItemsSource="{x:Bind ViewModel.Items}"
                                 SelectionMode="None">
                                 <!-- Default AddDeleteThemeTransition fades a moved row out and back in, leaving a gap for ~1 s on each Lên/Xuống -->
