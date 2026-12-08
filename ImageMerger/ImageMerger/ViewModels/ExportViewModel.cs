@@ -24,6 +24,7 @@ public sealed partial class ExportViewModel : BindableBase
     private static readonly double[] LimitPresetsMb = [5, 10, 15, 20];
     private const int DefaultLimitIndex = 3; // 20 MB
     private const int CustomLimitIndex = 4;
+    private const double MaxCustomLimitMb = 1000; // matches the NumberBox Maximum in MainPage.xaml
 
     // Max retries using lighter compression steps if actual exported size exceeds the limit.
     private const int MaxExportRetries = 3;
@@ -161,8 +162,7 @@ public sealed partial class ExportViewModel : BindableBase
     {
         if (choice.Index == CustomLimitIndex && _limitIndex != CustomLimitIndex)
         {
-            // Seed custom input with the currently active limit.
-            _customLimitMb = LimitMb;
+            _customLimitMb = InitialCustomLimitMb();
             OnPropertyChanged(nameof(CustomLimitMb));
         }
 
@@ -170,6 +170,20 @@ public sealed partial class ExportViewModel : BindableBase
         foreach (ChoiceViewModel c in LimitChoices) c.SetSelected(c == choice);
         OnPropertyChanged(nameof(IsCustomLimit));
         OnInputsChanged();
+    }
+
+    // Over the limit: start just above the current size so choosing "Khác…" clears the warning at once.
+    // Otherwise keep the active limit. Auto mode uses the max-compression estimate, the smallest it can reach.
+    private double InitialCustomLimitMb()
+    {
+        if (!IsOverLimit) return LimitMb;
+
+        long? bytes = _isDone ? _doneBytes
+            : IsAutoMode ? _autoResult?.Estimate.Bytes
+            : _estimate?.Bytes;
+        if (bytes is not long b) return LimitMb;
+
+        return Math.Clamp(Math.Ceiling(b / (double)FileSizeFormatter.BytesPerMegabyte), 1, MaxCustomLimitMb);
     }
 
     public string MeterTabText => _isDone ? "Dung lượng file PDF đã xuất" : "Dung lượng file PDF ước tính";
@@ -248,7 +262,7 @@ public sealed partial class ExportViewModel : BindableBase
 
     public string CannotFitMessage =>
         $"Dù đã nén tối đa, file vẫn khoảng {FileSizeFormatter.Format(_autoResult?.Estimate.Bytes ?? 0)}. " +
-        "Nén thêm sẽ làm chữ bị mờ, khó đọc. Hãy bỏ bớt trang hoặc chọn giới hạn lớn hơn. " +
+        "Hãy bỏ bớt trang hoặc chọn giới hạn lớn hơn. " +
         "Bạn vẫn có thể xuất file .pdf, nhưng có thể vượt dung lượng giới hạn.";
 
     private int NextLimitIndex => Array.FindIndex(LimitPresetsMb, mb => mb > LimitMb);
