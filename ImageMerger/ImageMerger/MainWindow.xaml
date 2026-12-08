@@ -12,7 +12,7 @@
         <MicaBackdrop />
     </Window.SystemBackdrop>
 
-    <Grid Background="{ThemeResource McoAppBackgroundBrush}">
+    <Grid Background="{ThemeResource McoSurfaceBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -21,7 +21,7 @@
         <TitleBar
             x:Name="AppTitleBar"
             Height="{StaticResource McoTitleBarHeight}"
-            Background="{ThemeResource McoAppBackgroundBrush}"
+            Background="{ThemeResource McoSurfaceBrush}"
             Title="Minh Chứng Ơi">
             <TitleBar.IconSource>
                 <ImageIconSource ImageSource="Assets/AppIcon.ico" />

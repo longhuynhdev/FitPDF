@@ -113,10 +113,13 @@
 
                         <!-- Inner radius = control radius minus border, so square corners don't poke past the rounded border -->
                         <Border x:Name="StateFill" CornerRadius="3" />
-                        <!-- Opaque base under the translucent accent so the checked look stays the same while hovered -->
+                        <!--
+                          Opaque base under the translucent accent so the checked look stays the same while hovered.
+                          Uses the chip's own fill, not the host surface, so it matches wherever the chips are placed.
+                        -->
                         <Border
                             x:Name="CheckedFill"
-                            Background="{ThemeResource McoSurfaceBrush}"
+                            Background="{TemplateBinding Background}"
                             CornerRadius="2"
                             Visibility="Collapsed">
                             <Border Background="{ThemeResource McoAccentSoftBrush}" CornerRadius="2" />

@@ -5,12 +5,8 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <StackPanel
-        Padding="14,10"
-        Background="{ThemeResource McoAppBackgroundBrush}"
-        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-        BorderThickness="1"
-        CornerRadius="{StaticResource McoCardCornerRadius}">
+    <!-- No card chrome here: the host wraps the meter together with the limit chips in one card -->
+    <StackPanel>
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="ToneStates">
                 <VisualState x:Name="Normal" />

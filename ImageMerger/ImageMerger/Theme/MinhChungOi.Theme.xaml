@@ -27,6 +27,13 @@
       <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="#F6F3EC" />
       <!-- Flat warm stroke instead of Fluent's raised gradient (darker bottom edge) for a softer look -->
       <SolidColorBrush x:Key="ControlElevationBorderBrush" Color="#DAD4C8" />
+
+      <!-- Fluent's acrylic popups and grey dialog surfaces read as cool grey on the beige UI -->
+      <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="ControlFillColorDefaultBrush" />
+      <StaticResource x:Key="FlyoutPresenterBackground" ResourceKey="ControlFillColorDefaultBrush" />
+      <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="ControlFillColorDefaultBrush" />
+      <StaticResource x:Key="ContentDialogTopOverlay" ResourceKey="McoSurfaceBrush" />
+      <StaticResource x:Key="ContentDialogBackground" ResourceKey="McoAppBackgroundBrush" />
     </ResourceDictionary>
 
     <ResourceDictionary x:Key="Dark">
@@ -65,8 +72,6 @@
   <CornerRadius x:Key="McoControlCornerRadius">4</CornerRadius>
   <CornerRadius x:Key="McoCardCornerRadius">8</CornerRadius>
   <CornerRadius x:Key="McoPillCornerRadius">14</CornerRadius>
-  <CornerRadius x:Key="McoMeterTabCornerRadius">6,6,0,0</CornerRadius>
-  <CornerRadius x:Key="McoMeterCardCornerRadius">0,8,8,8</CornerRadius>
 
   <!-- Type ramp: Segoe UI Variable. Never Light/SemiLight weights for important text. -->
   <FontFamily x:Key="McoFontFamily">Segoe UI Variable Text</FontFamily>

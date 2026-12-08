@@ -79,8 +79,8 @@
     <!-- Bundle the .NET runtime: target users can't be expected to install .NET Desktop + ASP.NET Core runtimes. -->
     <SelfContained Condition="'$(Configuration)' != 'Debug'">true</SelfContained>
     <!-- Partial trimming (default) trims trim-safe framework assemblies (.NET BCL, WinRT/SDK, WinUI, ASP.NET Core) while preserving non-trimmable 3rd-party libs (Magick.NET, PdfPig). -->
-    <PublishTrimmed Condition="'$(Configuration)' == 'Debug'">False</PublishTrimmed>
-    <PublishTrimmed Condition="'$(Configuration)' != 'Debug'">True</PublishTrimmed>
+    <!-- Unconditional on purpose: it adds the ILLink package to restore, and restore is configuration-agnostic, so a Debug/Release split causes a NuGet restore loop in VS. Only applies on publish. -->
+    <PublishTrimmed>True</PublishTrimmed>
     <DebuggerSupport Condition="'$(Configuration)' != 'Debug'">false</DebuggerSupport>
     <GenerateTemporaryStoreCertificate>True</GenerateTemporaryStoreCertificate>
     <GenerateAppInstallerFile>False</GenerateAppInstallerFile>
