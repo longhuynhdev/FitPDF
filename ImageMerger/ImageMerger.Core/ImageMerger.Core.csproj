@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.1.0" />
+    <!-- ImageReplacingTokenWriter relies on PdfPig writing copied page objects through TokenWriter.WriteStream; re-check on upgrade. -->
     <PackageReference Include="PdfPig" Version="0.1.16" />
   </ItemGroup>
 

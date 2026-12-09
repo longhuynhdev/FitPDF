@@ -208,35 +208,27 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
   - Ước tính dung lượng ≈ dung lượng file × số trang chọn / tổng số trang (gần đúng, vì font và tài nguyên dùng chung giữa các trang).
 - [ ] *(Stretch, chỉ làm nếu cần)* **Bước 2 cũ: mở rộng item PDF ra danh sách trang** (`Expander`), xoá và sắp xếp từng trang có thumbnail. Ô nhập khoảng trang đã làm được xoá, sắp xếp và lấy một đoạn; Bước 2 chỉ thêm việc **nhìn thấy** trang. Đây là phần UI khó nhất (ListView kéo thả lồng trong ListView kéo thả), nên chỉ làm nếu dùng thực tế mà hay phải mở file ra để tra số trang. Phương án nhẹ hơn: tooltip xem trước trang.
 - *(Ngoài phạm vi)* **Tách một file thành nhiều file.** Khi cần thì dùng trình duyệt (In → chọn trang → Lưu dưới dạng PDF) hoặc PDFsam Basic. Nếu sau này cần thường xuyên, ý tưởng là chèn "vạch cắt" giữa các item, mỗi đoạn xuất thành một file riêng (`ten_1.pdf`, `ten_2.pdf`…).
-- [ ] ⏸️ **TẠM HOÃN, chưa code: nén trang PDF scan** (chờ tôi quyết định).
-  > **Hướng đang cân nhắc (chưa chốt):** giữ được chữ (bôi đen, copy) của PDF đầu vào. Chỉ nén trang scan.
+- [ ] **Nén ảnh nhúng trong PDF đầu vào (giữ chữ và lớp OCR)**: đã code (Mức 2 bên dưới), ⚠️ **chưa build, chưa chạy thử**.
+  > **Đã chốt:** làm thẳng **Mức 2**, bỏ qua Mức 1 (phân loại trang). Lý do: với trang scan, nén lại ảnh nhúng giảm dung lượng gần bằng render lại trang, mà vẫn giữ chữ, link và lớp OCR. Render trang thành ảnh (mất OCR) chỉ còn là phương án dự phòng, chưa làm (xem việc tiếp theo bên dưới).
   >
-  > **Use case:** (1) nhiều loại ảnh → một PDF; (2) nhiều PDF → một PDF; (3) trộn lẫn ảnh và PDF. Coi mọi thứ là **danh sách trang**, mỗi trang có cách xử lý riêng, nên use case 3 tự hoạt động mà không cần dialog hỏi người dùng lúc import.
+  > **Thư viện:** vẫn **PdfPig**, không thêm thư viện. PdfPig ghi từng object ngay khi chép trang, và mọi stream đều đi qua `TokenWriter.WriteStream` (`protected virtual`). `ImageReplacingTokenWriter` override hàm này để thay stream ảnh bằng bản đã nén. Hook không biết stream thuộc object nào ở file nguồn, nên ảnh được khớp bằng **SHA-256 của nội dung stream**. *Đã cân nhắc PDFsharp và bỏ:* bản 6.5.0 trở đi là AGPL (bắt buộc nạp license khi chạy), bản MIT cuối (6.2.4) không còn cập nhật, và PDFsharp nạp cả file vào RAM.
   >
-  > **Mức 1 (đề xuất làm trước): phân loại theo từng trang**
-  > | Trang có… | Phân loại | Xử lý |
-  > |---|---|---|
-  > | Ảnh đầu vào (PNG/JPG/HEIC…) | Ảnh | Nén (luồng hiện tại) |
-  > | Chữ thật (lấy ra được ký tự) | Trang chữ | Giữ nguyên |
-  > | Không có chữ, ảnh phủ khoảng ≥ 90% trang | Trang scan | Nén: render thành ảnh, rồi qua luồng JPEG |
-  > | Không có chữ, không có ảnh lớn (vector) | Khác | Giữ nguyên |
+  > **Cách làm:**
+  > - `PdfImageCatalog` duyệt cây trang và `/Resources` (cả tài nguyên kế thừa và Form XObject lồng nhau), **không gọi `GetPage`** (vì `GetPage` parse cả chữ, chậm). Kết quả: danh sách ảnh nén được theo từng trang.
+  > - Chỉ nén ảnh: 8 bit, xám hoặc RGB (Device, Cal, ICC có N = 1 hoặc 3), mã hoá DCT (JPEG) hoặc lossless (Flate/LZW/RunLength/không nén, predictor PNG), từ 20 KB trở lên. **Giữ nguyên:** ảnh có mask/SMask, `/Decode` không mặc định, CMYK, Indexed, JBIG2, CCITT, JPX, ảnh 1 bit.
+  > - Nén lại bằng Magick.NET với đúng quality và chiều rộng tối đa của bậc nén. **Chỉ thay nếu nhỏ hơn rõ rệt:** JPEG gốc phải còn ≤ 90%, ảnh lossless phải còn ≤ 50% (để ảnh chụp màn hình, sơ đồ không bị nhoè chữ). Số kênh màu (xám hay RGB) đọc từ chính file JPEG, vì ImageMagick tự ghi JPEG xám khi ảnh trông xám.
+  > - **Bậc nét nhất (quality ≥ 95, không giới hạn chiều rộng) không đụng vào PDF** (`ExportOptions.RecompressesPdfImages`): file đã vừa giới hạn thì trang PDF giữ nguyên từng byte.
+  > - Ảnh lỗi hoặc lạ thì chép nguyên, không làm hỏng cả lần xuất.
+  > - Ước tính: mỗi ảnh nhúng có bản mẫu 512 px như ảnh thường (ảnh xám giữ 1 kênh). Phần còn lại của PDF = `(dung lượng file − tổng ảnh nén được) / số trang`, chia đều cho các trang đã chọn. Lần đầu tính một PDF lớn sẽ lâu hơn (phải giải mã ảnh mẫu), các lần sau dùng cache.
   >
-  > - Quy tắc an toàn: **có chữ thì giữ nguyên**. Nhờ vậy PDF scan đã OCR (có lớp chữ ẩn) không bị mất khả năng bôi đen, đổi lại trang đó không được nén.
-  > - Toàn PDF chữ thì kéo slider nén, dung lượng gần như không đổi. Không chặn, không cảnh báo, nhưng nên hiện một dòng nhỏ như `≈ 3.1 MB · 12 trang giữ nguyên` để người dùng không nghĩ app bị lỗi.
-  > - Render trang scan với **DPI khớp độ phân giải ảnh gốc** trong trang, không dùng DPI cố định.
-  > - **Chỉ thay bằng bản nén nếu bản mới nhỏ hơn**, vì scan đen trắng JBIG2/CCITT vốn đã rất nhỏ.
-  > - Ước tính dung lượng: `Σ(ảnh và trang scan nén, ước tính) + Σ(dung lượng trang giữ nguyên)`. Phần giữ nguyên không đổi theo slider và chỉ đo được gần đúng, vì font và tài nguyên có thể dùng chung giữa các trang.
+  > **Cần kiểm tra khi chạy thử:**
+  > - [ ] Build được (code viết khi chưa build; API PdfPig đã đối chiếu bằng reflection trên DLL 0.1.16).
+  > - [ ] PDF scan màu, scan xám, scan có OCR (bôi đen được sau khi nén), file Word có ảnh, file chữ thuần (dung lượng gần như không đổi), PDF có ảnh trong suốt (logo PNG).
+  > - [ ] Mở file xuất bằng Edge, Acrobat Reader và trình xem của cổng nộp: ảnh đúng màu, không bị đảo màu hay lệch.
+  > - [ ] Sai số ước tính với PDF scan; log `[PdfImages]` và `[SizeEstimate]` trong cửa sổ Output.
+  > - [ ] Thời gian ước tính lần đầu với PDF scan 50–100 trang.
   >
-  > **Mức 2 (stretch): nén ảnh bên trong PDF, không render lại trang.** Chỉ thay các ảnh nhúng bằng bản nén, chữ, vector và lớp OCR giữ nguyên, nên không cần phân loại trang. Cách này khó hơn nhiều: phải xử lý nhiều kiểu mã hoá (JPEG, Flate, JBIG2, CCITT, JPX), nhiều hệ màu (RGB, CMYK, Indexed, ICC), SMask, và ảnh dùng chung giữa nhiều trang.
-  >
-  > **Thứ tự làm dự kiến:** PDF đầu vào chỉ "Giữ nguyên" (merge) → phân loại trang và nén trang scan (Mức 1) → Mức 2.
-  >
-  > **Cần chốt trước khi code:**
-  > - [x] Thư viện PDF: đã chọn **PdfPig** (xem Bước 1). PdfPig cũng đọc được chữ và ảnh trong trang, dùng lại được cho bước phân loại.
-  > - [ ] Thí nghiệm nhỏ (ngoài project): độ chính xác khi phân loại trang chữ, scan, scan có OCR trên file thật.
-  > - [x] Đổi tên project: đã chốt tên hiển thị "Minh Chứng Ơi", xem Phase R.
-  >
-  > *Phương án cũ, đã cân nhắc và tạm bỏ:* chuyển mọi trang PDF thành ảnh (đơn giản, không cần thư viện, nhưng mất chữ, link và bookmark).
+  > **Việc tiếp theo (chưa làm):** nếu nén ảnh nhúng ở bậc thấp nhất vẫn vượt giới hạn, đề xuất render trang thành ảnh (mất lớp OCR), kèm lời giải thích để người dùng tự chọn.
 - [x] File hỏng hoặc không đọc được: bỏ qua, gom lỗi lại và hiện một `InfoBar` tổng hợp, không dừng cả lô.
   - Đọc thumbnail lỗi thì tự gỡ item khỏi danh sách (không để tới lúc xuất mới hỏng cả file PDF). File bị xoá hoặc hỏng *sau khi* thêm: `PdfExporter` báo lỗi tiếng Việt kèm tên file. ⚠️ Chưa chạy thử trong app.
 - [ ] Thử với ảnh HEIC từ iPhone và ảnh chụp dọc để kiểm tra xoay EXIF.

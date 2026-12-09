@@ -92,7 +92,7 @@ Các cổng nộp minh chứng và hồ sơ thường giới hạn dung lượng
 | MVVM | Tự viết, **không dùng CommunityToolkit.Mvvm** (theo yêu cầu tech lead): `Helpers/BindableBase.cs` (cài `INotifyPropertyChanged`), `Helpers/RelayCommand.cs` (`RelayCommand`, `AsyncRelayCommand`) |
 | Xử lý ảnh | **Magick.NET** (gói `Magick.NET-Q8-AnyCPU`): đọc PNG/JPG/WebP/HEIC, xoay theo EXIF, resize, nén JPEG để ghi vào PDF |
 | Đọc PDF (đầu vào) | `Windows.Data.Pdf.PdfDocument` (có sẵn trong Windows): chỉ để render thumbnail. *Magick.NET đọc PDF cần Ghostscript nên không dùng cho việc này.* |
-| Ghi PDF (đầu ra) | **PdfPig** (Apache 2.0): chép nguyên trang từ PDF đầu vào và nhúng ảnh JPEG. Chỉ gọi `Dispose()`, không gọi `Build()` (xem `PdfExporter`). |
+| Ghi PDF (đầu ra) | **PdfPig** (Apache 2.0): chép trang từ PDF đầu vào và nhúng ảnh JPEG. Ảnh nhúng trong trang PDF được thay bằng bản nén qua `TokenWriter` riêng (`ImageReplacingTokenWriter`), chữ và lớp OCR giữ nguyên. Chỉ gọi `Dispose()`, không gọi `Build()` (xem `PdfExporter`). *Không dùng PDFsharp: từ bản 6.5.0 đổi sang AGPL, bản MIT cuối (6.2.4) không còn được cập nhật.* |
 | File Picker | `Microsoft.Windows.Storage.Pickers` (`FileOpenPicker`, `FileSavePicker`) với `AppWindow.Id`. Không dùng `InitializeWithWindow` kiểu cũ. |
 | Nhận ảnh từ điện thoại | **Kestrel** (ASP.NET Core, `FrameworkReference Microsoft.AspNetCore.App` trong Core): web server nhỏ trong LAN, chỉ chạy khi dialog mở. Xem `BUILD_PLAN.md` Phase P. |
 | Mã QR | **QRCoder** (MIT), trong project app. |
@@ -126,8 +126,10 @@ ImageMerger/                         // thư mục solution, chứa ImageMerger.
 │   │   ├─ ThumbnailService.cs       // thumbnail ảnh bằng Magick.NET, khoảng 240 px
 │   │   ├─ ImageHeader.cs, MagickSetup.cs, SupportedFormats.cs
 │   │   ├─ Export/
-│   │   │   ├─ PdfExporter.cs        // PdfPig: ảnh nén JPEG một trang, PDF đầu vào chép nguyên trang
+│   │   │   ├─ PdfExporter.cs        // PdfPig: ảnh nén JPEG một trang, PDF đầu vào chép trang (giữ chữ)
+│   │   │   ├─ PdfImageRecompressor.cs, ImageReplacingTokenWriter.cs  // nén lại ảnh nhúng khi chép trang PDF
 │   │   │   └─ PageLayout.cs         // khổ trang (A4 / theo khổ ảnh), dùng chung cho xuất và xem trước
+│   │   ├─ PdfImages/                // ảnh nhúng trong PDF đầu vào: tìm (PdfImageCatalog), giải mã và nén lại (EmbeddedImageCodec)
 │   │   ├─ Compression/
 │   │   │   ├─ ISizeEstimator.cs
 │   │   │   └─ SampleSizeEstimator.cs

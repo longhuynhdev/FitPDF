@@ -357,7 +357,7 @@ public sealed partial class ExportViewModel : BindableBase
     }
 
     // A concrete number tells the user what "keep original" means, so they know how far to reduce.
-    // PDF pages report width 0 because they are copied as-is and ignore the max width.
+    // PDF items report width 0: the widths of their embedded images are only known to the estimator.
     private double WidestImageWidth()
     {
         int widest = _getSources().Select(s => s.PixelWidth).DefaultIfEmpty(0).Max();
