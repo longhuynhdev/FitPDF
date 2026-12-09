@@ -34,7 +34,7 @@
             <TextBlock
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Style="{StaticResource McoCaptionTextStyle}"
-                Text="{x:Bind TabText, Mode=OneWay}"
+                Text="{x:Bind Caption, Mode=OneWay}"
                 TextWrapping="NoWrap" />
 
             <Grid ColumnSpacing="6">

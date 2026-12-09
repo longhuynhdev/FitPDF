@@ -45,7 +45,7 @@
         <!-- Fixed height keeps the dialog from resizing when the page mode changes or loading finishes -->
         <Grid
             Height="500"
-            Background="{ThemeResource McoAppBackgroundBrush}"
+            Background="{ThemeResource McoInsetBrush}"
             CornerRadius="{StaticResource McoControlCornerRadius}">
             <StackPanel
                 HorizontalAlignment="Center"

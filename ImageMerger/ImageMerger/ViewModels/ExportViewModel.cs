@@ -186,7 +186,7 @@ public sealed partial class ExportViewModel : BindableBase
         return Math.Clamp(Math.Ceiling(b / (double)FileSizeFormatter.BytesPerMegabyte), 1, MaxCustomLimitMb);
     }
 
-    public string MeterTabText => _isDone ? "Dung lượng file PDF đã xuất" : "Dung lượng file PDF ước tính";
+    public string MeterCaption => _isDone ? "Dung lượng file PDF đã xuất" : "Dung lượng file PDF ước tính";
 
     public string MeterValueText =>
         _itemCount == 0 ? "0 MB"
@@ -847,7 +847,7 @@ public sealed partial class ExportViewModel : BindableBase
     {
         OnPropertiesChanged(
             nameof(LimitMb), nameof(LimitBytes),
-            nameof(MeterTabText), nameof(MeterValueText), nameof(MeterLimitText), nameof(MeterBytes),
+            nameof(MeterCaption), nameof(MeterValueText), nameof(MeterLimitText), nameof(MeterBytes),
             nameof(MeterPillText), nameof(IsMeterMuted), nameof(IsOverLimit),
             nameof(StatusTone), nameof(StatusTitle), nameof(StatusDetail), nameof(HasStatus), nameof(HasStatusDetail),
             nameof(IsStatusOk), nameof(IsStatusBusy), nameof(IsStatusInfo), nameof(IsStatusWarning),

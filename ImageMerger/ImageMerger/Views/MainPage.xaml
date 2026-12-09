@@ -216,7 +216,7 @@
 
                 <Grid Grid.Row="2" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.IsEmpty), Mode=OneWay}">
                     <Rectangle
-                        Fill="{ThemeResource McoAppBackgroundBrush}"
+                        Fill="{ThemeResource McoInsetBrush}"
                         RadiusX="8"
                         RadiusY="8"
                         Stroke="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
@@ -264,6 +264,11 @@
                                                 <ResourceDictionary x:Key="Light">
                                                     <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="SubtleFillColorSecondaryBrush" />
                                                     <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="SubtleFillColorTertiaryBrush" />
+                                                </ResourceDictionary>
+                                                <!-- Fluent's own high-contrast values; without this key the Default (subtle) brushes would apply -->
+                                                <ResourceDictionary x:Key="HighContrast">
+                                                    <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="SystemColorHighlightTextColorBrush" />
+                                                    <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="SystemColorHighlightTextColorBrush" />
                                                 </ResourceDictionary>
                                             </ResourceDictionary.ThemeDictionaries>
                                         </ResourceDictionary>
@@ -578,7 +583,7 @@
                                 BorderThickness="0,1,0,0">
                                 <Grid MinHeight="72">
                                     <Rectangle
-                                        Fill="{ThemeResource McoAppBackgroundBrush}"
+                                        Fill="{ThemeResource McoInsetBrush}"
                                         RadiusX="6"
                                         RadiusY="6"
                                         Stroke="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
@@ -670,7 +675,7 @@
                     <!-- One card: the limit chips sit with the meter they drive -->
                     <StackPanel
                         Padding="14,10,14,14"
-                        Background="{ThemeResource McoAppBackgroundBrush}"
+                        Background="{ThemeResource McoInsetBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1"
                         CornerRadius="{StaticResource McoCardCornerRadius}">
@@ -681,7 +686,7 @@
                                 LimitText="{x:Bind ViewModel.Export.MeterLimitText, Mode=OneWay}"
                                 PillText="{x:Bind ViewModel.Export.MeterPillText, Mode=OneWay}"
                                 SizeBytes="{x:Bind ViewModel.Export.MeterBytes, Mode=OneWay}"
-                                TabText="{x:Bind ViewModel.Export.MeterTabText, Mode=OneWay}"
+                                Caption="{x:Bind ViewModel.Export.MeterCaption, Mode=OneWay}"
                                 ValueText="{x:Bind ViewModel.Export.MeterValueText, Mode=OneWay}">
                             <views:SizeMeter.Footer>
                                 <!-- Fixed MinHeight prevents layout jump as status messages change -->
@@ -1010,14 +1015,13 @@
                 </ScrollViewer>
 
 
-                <!-- Opaque background and matching bottom corners prevent scrolled content bleeding through -->
+                <!-- Opaque background prevents scrolled content bleeding through -->
                 <Grid
                     Grid.Row="1"
                     Padding="20,18,20,20"
                     Background="{ThemeResource McoSurfaceBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="0,1,0,0"
-                    CornerRadius="0,0,8,8">
+                    BorderThickness="0,1,0,0">
                         <StackPanel Spacing="12" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsFooterIdle), Mode=OneWay}">
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
@@ -1079,7 +1083,7 @@
                                     <Border
                                         Grid.Column="1"
                                         Padding="12,0"
-                                        Background="{ThemeResource McoAppBackgroundBrush}"
+                                        Background="{ThemeResource McoInsetBrush}"
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                         BorderThickness="1,0,0,0">
                                         <TextBlock
