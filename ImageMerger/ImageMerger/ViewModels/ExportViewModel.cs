@@ -186,7 +186,7 @@ public sealed partial class ExportViewModel : BindableBase
         return Math.Clamp(Math.Ceiling(b / (double)FileSizeFormatter.BytesPerMegabyte), 1, MaxCustomLimitMb);
     }
 
-    public string MeterTabText => _isDone ? "Dung lượng file PDF đã xuất" : "Dung lượng file PDF ước tính";
+    public string MeterCaption => _isDone ? "Dung lượng file PDF đã xuất" : "Dung lượng file PDF ước tính";
 
     public string MeterValueText =>
         _itemCount == 0 ? "0 MB"
@@ -357,7 +357,7 @@ public sealed partial class ExportViewModel : BindableBase
     }
 
     // A concrete number tells the user what "keep original" means, so they know how far to reduce.
-    // PDF pages report width 0 because they are copied as-is and ignore the max width.
+    // PDF items report width 0: the widths of their embedded images are only known to the estimator.
     private double WidestImageWidth()
     {
         int widest = _getSources().Select(s => s.PixelWidth).DefaultIfEmpty(0).Max();
@@ -847,7 +847,7 @@ public sealed partial class ExportViewModel : BindableBase
     {
         OnPropertiesChanged(
             nameof(LimitMb), nameof(LimitBytes),
-            nameof(MeterTabText), nameof(MeterValueText), nameof(MeterLimitText), nameof(MeterBytes),
+            nameof(MeterCaption), nameof(MeterValueText), nameof(MeterLimitText), nameof(MeterBytes),
             nameof(MeterPillText), nameof(IsMeterMuted), nameof(IsOverLimit),
             nameof(StatusTone), nameof(StatusTitle), nameof(StatusDetail), nameof(HasStatus), nameof(HasStatusDetail),
             nameof(IsStatusOk), nameof(IsStatusBusy), nameof(IsStatusInfo), nameof(IsStatusWarning),

@@ -17,12 +17,18 @@ public sealed partial class PhoneReceiveViewModel : BindableBase
     // Quiet window before treating a burst of incoming uploads as finished.
     private static readonly TimeSpan BatchQuietPeriod = TimeSpan.FromSeconds(3);
 
+    // Long enough to scan the QR and tap the link, short enough that a blocked phone is not left on a blank page.
+    private static readonly TimeSpan ConnectionHelpDelay = TimeSpan.FromSeconds(20);
+
     private readonly PhoneReceiveServer _server;
     private readonly Action<string> _addFile;
     private readonly Action<bool> _batchActiveChanged;
     private readonly DispatcherQueue _dispatcherQueue;
     private readonly DispatcherQueueTimer _batchTimer;
+    private readonly DispatcherQueueTimer _connectionHelpTimer;
     private bool _isBatchActive;
+    private bool _isPhoneConnected;
+    private bool _showConnectionHelp;
 
     private ImageSource? _qrCode;
     private string _url = "";
@@ -44,7 +50,13 @@ public sealed partial class PhoneReceiveViewModel : BindableBase
         _batchTimer.IsRepeating = false;
         _batchTimer.Tick += (_, _) => EndBatch();
 
+        _connectionHelpTimer = _dispatcherQueue.CreateTimer();
+        _connectionHelpTimer.Interval = ConnectionHelpDelay;
+        _connectionHelpTimer.IsRepeating = false;
+        _connectionHelpTimer.Tick += (_, _) => ShowConnectionHelp = IsRunning && !IsPhoneConnected;
+
         _server.FileReceived += OnFileReceived;
+        _server.PageServed += OnPageServed;
         StopCommand = new AsyncRelayCommand(StopAsync, () => IsRunning);
     }
 
@@ -92,6 +104,20 @@ public sealed partial class PhoneReceiveViewModel : BindableBase
 
     public bool HasError => ErrorMessage.Length > 0;
 
+    /// <summary>A phone has loaded the upload page since the dialog last opened.</summary>
+    public bool IsPhoneConnected
+    {
+        get => _isPhoneConnected;
+        private set => SetProperty(ref _isPhoneConnected, value);
+    }
+
+    /// <summary>No phone has loaded the page a while after the QR appeared: show the troubleshooting checklist.</summary>
+    public bool ShowConnectionHelp
+    {
+        get => _showConnectionHelp;
+        private set => SetProperty(ref _showConnectionHelp, value);
+    }
+
     public bool IsStarting
     {
         get => _isStarting;
@@ -120,6 +146,9 @@ public sealed partial class PhoneReceiveViewModel : BindableBase
         QrCode = null;
         Url = "";
         NetworkName = "";
+        IsPhoneConnected = false;
+        ShowConnectionHelp = false;
+        _connectionHelpTimer.Stop();
         IsStarting = true;
         try
         {
@@ -140,6 +169,7 @@ public sealed partial class PhoneReceiveViewModel : BindableBase
             IsRunning = true;
             Url = url.ToString();
             QrCode = await BitmapFactory.CreateAsync(qrPng);
+            _connectionHelpTimer.Start();
             NetworkName = await TryGetNetworkNameAsync(url.Host);
         }
         catch (Exception ex)
@@ -159,7 +189,20 @@ public sealed partial class PhoneReceiveViewModel : BindableBase
         await _startTask;
         await _server.StopAsync();
         IsRunning = false;
+        _connectionHelpTimer.Stop();
+        ShowConnectionHelp = false;
+        IsPhoneConnected = false;
         EndBatch();
+    }
+
+    private void OnPageServed(object? sender, EventArgs e)
+    {
+        _dispatcherQueue.TryEnqueue(() =>
+        {
+            _connectionHelpTimer.Stop();
+            ShowConnectionHelp = false;
+            IsPhoneConnected = true;
+        });
     }
 
     private void OnFileReceived(object? sender, string path)

@@ -146,6 +146,34 @@
 
         <InfoBar
             IsClosable="False"
+            IsOpen="{x:Bind ViewModel.IsPhoneConnected, Mode=OneWay}"
+            Message="Trên điện thoại, bấm &quot;Chụp hoặc chọn ảnh&quot; để gửi ảnh."
+            Severity="Success"
+            Title="Điện thoại đã kết nối" />
+
+        <InfoBar
+            IsClosable="False"
+            IsOpen="{x:Bind ViewModel.ShowConnectionHelp, Mode=OneWay}"
+            Severity="Warning"
+            Title="Điện thoại chỉ hiện trang trắng hoặc báo lỗi?">
+            <StackPanel Margin="0,0,0,12" Spacing="4">
+                <TextBlock Style="{StaticResource McoBodyTextStyle}" TextWrapping="Wrap">
+                    • Bật <Bold>Wi-Fi</Bold> trên điện thoại (không dùng 4G/5G) và bắt đúng mạng của máy tính ở trên.
+                </TextBlock>
+                <TextBlock Style="{StaticResource McoBodyTextStyle}" TextWrapping="Wrap">
+                    • Quét mã bằng ứng dụng <Bold>Camera</Bold> của điện thoại thay vì Zalo hay ứng dụng khác.
+                </TextBlock>
+                <TextBlock Style="{StaticResource McoBodyTextStyle}" TextWrapping="Wrap">
+                    • Wi-Fi cơ quan, quán cà phê hoặc mạng "khách" thường chặn các máy kết nối với nhau. Hãy thử mạng khác, hoặc cho máy tính bắt Wi-Fi phát từ điện thoại.
+                </TextBlock>
+                <TextBlock Style="{StaticResource McoBodyTextStyle}" TextWrapping="Wrap">
+                    • Nếu máy có phần mềm diệt virus có tường lửa riêng (Kaspersky, ESET, Bkav…), hãy cho phép <Bold>Minh Chứng Ơi</Bold> trong phần mềm đó.
+                </TextBlock>
+            </StackPanel>
+        </InfoBar>
+
+        <InfoBar
+            IsClosable="False"
             IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
             Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
             Severity="Error" />

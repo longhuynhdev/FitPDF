@@ -7,7 +7,8 @@ using UglyToad.PdfPig.Writer;
 namespace ImageMerger.Services.Export;
 
 /// <summary>
-/// Merges images (JPEG-compressed, one per page) and source PDFs (pages copied verbatim) into a single PDF.
+/// Merges images (JPEG-compressed, one per page) and source PDFs into a single PDF. Source PDF pages keep their text
+/// and vector content; their embedded images are re-encoded unless the settings are the sharpest.
 /// </summary>
 public sealed class PdfExporter
 {
@@ -38,9 +39,15 @@ public sealed class PdfExporter
             var openPdfs = new Dictionary<string, PdfDocument>(StringComparer.OrdinalIgnoreCase);
             try
             {
+                PdfImageRecompressor? recompressor = options.RecompressesPdfImages
+                    ? new PdfImageRecompressor(options, cancellationToken)
+                    : null;
+
                 // Stream pages directly to disk; Dispose() writes xref/trailer.
                 // Do NOT call Build(): it buffers the entire file into a byte[] in RAM.
-                using var builder = new PdfDocumentBuilder(stream, false, PdfWriterType.Default, 1.7, null);
+                using var builder = new PdfDocumentBuilder(
+                    stream, false, PdfWriterType.Default, 1.7,
+                    recompressor is null ? null : new ImageReplacingTokenWriter(recompressor));
 
                 for (int i = 0; i < sources.Count; i++)
                 {
@@ -50,7 +57,7 @@ public sealed class PdfExporter
                     if (SupportedFormats.IsPdf(source.Path))
                     {
                         PdfDocument pdf = OpenPdf(openPdfs, source.Path);
-                        pageCount += AddPdfPages(builder, pdf, source.PageIndex, cancellationToken);
+                        pageCount += AddPdfPages(builder, pdf, source.PageIndex, recompressor, cancellationToken);
                     }
                     else
                     {
@@ -60,6 +67,8 @@ public sealed class PdfExporter
 
                     progress?.Report((i + 1) / (double)sources.Count);
                 }
+
+                recompressor?.LogSummary();
             }
             finally
             {
@@ -84,20 +93,31 @@ public sealed class PdfExporter
         return pdf;
     }
 
-    private static int AddPdfPages(PdfDocumentBuilder builder, PdfDocument pdf, int? pageIndex, CancellationToken cancellationToken)
+    private static int AddPdfPages(
+        PdfDocumentBuilder builder,
+        PdfDocument pdf,
+        int? pageIndex,
+        PdfImageRecompressor? recompressor,
+        CancellationToken cancellationToken)
     {
         if (pageIndex is int index)
         {
-            builder.AddPage(pdf, index + 1); // PdfPig uses 1-based page numbers
+            AddPdfPage(builder, pdf, index, recompressor);
             return 1;
         }
 
-        for (int pageNumber = 1; pageNumber <= pdf.NumberOfPages; pageNumber++)
+        for (int i = 0; i < pdf.NumberOfPages; i++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            builder.AddPage(pdf, pageNumber);
+            AddPdfPage(builder, pdf, i, recompressor);
         }
         return pdf.NumberOfPages;
+    }
+
+    private static void AddPdfPage(PdfDocumentBuilder builder, PdfDocument pdf, int pageIndex, PdfImageRecompressor? recompressor)
+    {
+        recompressor?.PreparePage(pdf, pageIndex);
+        builder.AddPage(pdf, pageIndex + 1); // PdfPig uses 1-based page numbers
     }
 
     private static void AddImagePage(PdfDocumentBuilder builder, ImageSourceInfo source, ExportOptions options)

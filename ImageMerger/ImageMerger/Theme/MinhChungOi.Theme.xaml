@@ -3,13 +3,13 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
   <!--
-    Prefer built-in Fluent tokens (Light/Dark/HighContrast). Only define app-specific surfaces
-    and the custom green accent ramp here.
+    App surfaces, the green accent ramp, and Light/Dark overrides of Fluent fill tokens so controls,
+    popups and dialogs share one palette. High contrast keeps Fluent's system colours.
   -->
 
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Light">
-      <SolidColorBrush x:Key="McoAppBackgroundBrush" Color="#E4DDCE" />
+      <SolidColorBrush x:Key="McoInsetBrush" Color="#E4DDCE" />
       <SolidColorBrush x:Key="McoSurfaceBrush" Color="#EFEADF" />
       <SolidColorBrush x:Key="McoAccentSoftBrush" Color="{ThemeResource SystemAccentColor}" Opacity="0.15" />
       <SolidColorBrush x:Key="McoNeutralSoftBrush" Color="{ThemeResource TextFillColorPrimary}" Opacity="0.08" />
@@ -18,13 +18,14 @@
         Fluent's light control fills are translucent cool whites; over several beige layers they blend
         into a different white on each surface. Opaque warm fills give one control colour everywhere.
       -->
-      <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#FBF9F4" />
-      <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="#F6F3EC" />
-      <SolidColorBrush x:Key="ControlFillColorTertiaryBrush" Color="#F1EDE4" />
-      <SolidColorBrush x:Key="ControlFillColorDisabledBrush" Color="#F4F1EA" />
+      <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#F6F3EC" />
+      <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="#F1EDE4" />
+      <SolidColorBrush x:Key="ControlFillColorTertiaryBrush" Color="#EBE6DB" />
+      <SolidColorBrush x:Key="ControlFillColorDisabledBrush" Color="#F2EEE6" />
+      <!-- Focused text input stays brighter than resting controls so the typing spot stands out -->
       <SolidColorBrush x:Key="ControlFillColorInputActiveBrush" Color="#FBF9F4" />
-      <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#FBF9F4" />
-      <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="#F6F3EC" />
+      <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#F6F3EC" />
+      <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="#F1EDE4" />
       <!-- Flat warm stroke instead of Fluent's raised gradient (darker bottom edge) for a softer look -->
       <SolidColorBrush x:Key="ControlElevationBorderBrush" Color="#DAD4C8" />
 
@@ -33,19 +34,34 @@
       <StaticResource x:Key="FlyoutPresenterBackground" ResourceKey="ControlFillColorDefaultBrush" />
       <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="ControlFillColorDefaultBrush" />
       <StaticResource x:Key="ContentDialogTopOverlay" ResourceKey="McoSurfaceBrush" />
-      <StaticResource x:Key="ContentDialogBackground" ResourceKey="McoAppBackgroundBrush" />
+      <StaticResource x:Key="ContentDialogBackground" ResourceKey="McoInsetBrush" />
     </ResourceDictionary>
 
     <ResourceDictionary x:Key="Dark">
-      <SolidColorBrush x:Key="McoAppBackgroundBrush" Color="#1B1D1C" />
+      <SolidColorBrush x:Key="McoInsetBrush" Color="#1B1D1C" />
       <SolidColorBrush x:Key="McoSurfaceBrush" Color="#242725" />
       <SolidColorBrush x:Key="McoAccentSoftBrush" Color="{ThemeResource SystemAccentColor}" Opacity="0.15" />
       <SolidColorBrush x:Key="McoNeutralSoftBrush" Color="{ThemeResource TextFillColorPrimary}" Opacity="0.08" />
+
+      <!-- Same structure as Light: opaque fills tinted to the app's dark surfaces instead of translucent whites -->
+      <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#2D302E" />
+      <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="#333734" />
+      <SolidColorBrush x:Key="ControlFillColorTertiaryBrush" Color="#292C2A" />
+      <SolidColorBrush x:Key="ControlFillColorDisabledBrush" Color="#282B29" />
+      <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#2D302E" />
+      <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="#292C2A" />
+      <SolidColorBrush x:Key="ControlElevationBorderBrush" Color="#3A3E3B" />
+
+      <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="ControlFillColorDefaultBrush" />
+      <StaticResource x:Key="FlyoutPresenterBackground" ResourceKey="ControlFillColorDefaultBrush" />
+      <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="ControlFillColorDefaultBrush" />
+      <StaticResource x:Key="ContentDialogTopOverlay" ResourceKey="McoSurfaceBrush" />
+      <StaticResource x:Key="ContentDialogBackground" ResourceKey="McoInsetBrush" />
     </ResourceDictionary>
 
     <!-- High contrast uses system colors with no opacity -->
     <ResourceDictionary x:Key="HighContrast">
-      <SolidColorBrush x:Key="McoAppBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="McoInsetBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="McoSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="McoAccentSoftBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="McoNeutralSoftBrush" Color="{ThemeResource SystemColorWindowColor}" />
@@ -75,17 +91,12 @@
 
   <!-- Type ramp: Segoe UI Variable. Never Light/SemiLight weights for important text. -->
   <FontFamily x:Key="McoFontFamily">Segoe UI Variable Text</FontFamily>
-  <FontFamily x:Key="McoDisplayFontFamily">Segoe UI Variable Display</FontFamily>
 
   <Style x:Key="McoBaseTextStyle" TargetType="TextBlock">
     <Setter Property="FontFamily" Value="{StaticResource McoFontFamily}" />
     <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
     <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
     <Setter Property="TextWrapping" Value="Wrap" />
-  </Style>
-  <Style x:Key="McoDisplayTextStyle" TargetType="TextBlock" BasedOn="{StaticResource McoBaseTextStyle}">
-    <Setter Property="FontFamily" Value="{StaticResource McoDisplayFontFamily}" />
-    <Setter Property="FontSize" Value="30" /><Setter Property="LineHeight" Value="38" /><Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style x:Key="McoTitleTextStyle" TargetType="TextBlock" BasedOn="{StaticResource McoBaseTextStyle}">
     <Setter Property="FontSize" Value="22" /><Setter Property="LineHeight" Value="28" /><Setter Property="FontWeight" Value="SemiBold" />

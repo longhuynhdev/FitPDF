@@ -14,13 +14,13 @@ public sealed partial class SizeMeter : UserControl
         Loaded += (_, _) => UpdateVisuals();
     }
 
-    public static readonly DependencyProperty TabTextProperty =
-        DependencyProperty.Register(nameof(TabText), typeof(string), typeof(SizeMeter), new PropertyMetadata(""));
+    public static readonly DependencyProperty CaptionProperty =
+        DependencyProperty.Register(nameof(Caption), typeof(string), typeof(SizeMeter), new PropertyMetadata(""));
 
-    public string TabText
+    public string Caption
     {
-        get => (string)GetValue(TabTextProperty);
-        set => SetValue(TabTextProperty, value);
+        get => (string)GetValue(CaptionProperty);
+        set => SetValue(CaptionProperty, value);
     }
 
     public static readonly DependencyProperty ValueTextProperty =

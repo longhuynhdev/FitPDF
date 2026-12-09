@@ -208,35 +208,27 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
   - Ước tính dung lượng ≈ dung lượng file × số trang chọn / tổng số trang (gần đúng, vì font và tài nguyên dùng chung giữa các trang).
 - [ ] *(Stretch, chỉ làm nếu cần)* **Bước 2 cũ: mở rộng item PDF ra danh sách trang** (`Expander`), xoá và sắp xếp từng trang có thumbnail. Ô nhập khoảng trang đã làm được xoá, sắp xếp và lấy một đoạn; Bước 2 chỉ thêm việc **nhìn thấy** trang. Đây là phần UI khó nhất (ListView kéo thả lồng trong ListView kéo thả), nên chỉ làm nếu dùng thực tế mà hay phải mở file ra để tra số trang. Phương án nhẹ hơn: tooltip xem trước trang.
 - *(Ngoài phạm vi)* **Tách một file thành nhiều file.** Khi cần thì dùng trình duyệt (In → chọn trang → Lưu dưới dạng PDF) hoặc PDFsam Basic. Nếu sau này cần thường xuyên, ý tưởng là chèn "vạch cắt" giữa các item, mỗi đoạn xuất thành một file riêng (`ten_1.pdf`, `ten_2.pdf`…).
-- [ ] ⏸️ **TẠM HOÃN, chưa code: nén trang PDF scan** (chờ tôi quyết định).
-  > **Hướng đang cân nhắc (chưa chốt):** giữ được chữ (bôi đen, copy) của PDF đầu vào. Chỉ nén trang scan.
+- [ ] **Nén ảnh nhúng trong PDF đầu vào (giữ chữ và lớp OCR)**: đã code (Mức 2 bên dưới), ⚠️ **chưa build, chưa chạy thử**.
+  > **Đã chốt:** làm thẳng **Mức 2**, bỏ qua Mức 1 (phân loại trang). Lý do: với trang scan, nén lại ảnh nhúng giảm dung lượng gần bằng render lại trang, mà vẫn giữ chữ, link và lớp OCR. Render trang thành ảnh (mất OCR) chỉ còn là phương án dự phòng, chưa làm (xem việc tiếp theo bên dưới).
   >
-  > **Use case:** (1) nhiều loại ảnh → một PDF; (2) nhiều PDF → một PDF; (3) trộn lẫn ảnh và PDF. Coi mọi thứ là **danh sách trang**, mỗi trang có cách xử lý riêng, nên use case 3 tự hoạt động mà không cần dialog hỏi người dùng lúc import.
+  > **Thư viện:** vẫn **PdfPig**, không thêm thư viện. PdfPig ghi từng object ngay khi chép trang, và mọi stream đều đi qua `TokenWriter.WriteStream` (`protected virtual`). `ImageReplacingTokenWriter` override hàm này để thay stream ảnh bằng bản đã nén. Hook không biết stream thuộc object nào ở file nguồn, nên ảnh được khớp bằng **SHA-256 của nội dung stream**. *Đã cân nhắc PDFsharp và bỏ:* bản 6.5.0 trở đi là AGPL (bắt buộc nạp license khi chạy), bản MIT cuối (6.2.4) không còn cập nhật, và PDFsharp nạp cả file vào RAM.
   >
-  > **Mức 1 (đề xuất làm trước): phân loại theo từng trang**
-  > | Trang có… | Phân loại | Xử lý |
-  > |---|---|---|
-  > | Ảnh đầu vào (PNG/JPG/HEIC…) | Ảnh | Nén (luồng hiện tại) |
-  > | Chữ thật (lấy ra được ký tự) | Trang chữ | Giữ nguyên |
-  > | Không có chữ, ảnh phủ khoảng ≥ 90% trang | Trang scan | Nén: render thành ảnh, rồi qua luồng JPEG |
-  > | Không có chữ, không có ảnh lớn (vector) | Khác | Giữ nguyên |
+  > **Cách làm:**
+  > - `PdfImageCatalog` duyệt cây trang và `/Resources` (cả tài nguyên kế thừa và Form XObject lồng nhau), **không gọi `GetPage`** (vì `GetPage` parse cả chữ, chậm). Kết quả: danh sách ảnh nén được theo từng trang.
+  > - Chỉ nén ảnh: 8 bit, xám hoặc RGB (Device, Cal, ICC có N = 1 hoặc 3), mã hoá DCT (JPEG) hoặc lossless (Flate/LZW/RunLength/không nén, predictor PNG), từ 20 KB trở lên. **Giữ nguyên:** ảnh có mask/SMask, `/Decode` không mặc định, CMYK, Indexed, JBIG2, CCITT, JPX, ảnh 1 bit.
+  > - Nén lại bằng Magick.NET với đúng quality và chiều rộng tối đa của bậc nén. **Chỉ thay nếu nhỏ hơn rõ rệt:** JPEG gốc phải còn ≤ 90%, ảnh lossless phải còn ≤ 50% (để ảnh chụp màn hình, sơ đồ không bị nhoè chữ). Số kênh màu (xám hay RGB) đọc từ chính file JPEG, vì ImageMagick tự ghi JPEG xám khi ảnh trông xám.
+  > - **Bậc nét nhất (quality ≥ 95, không giới hạn chiều rộng) không đụng vào PDF** (`ExportOptions.RecompressesPdfImages`): file đã vừa giới hạn thì trang PDF giữ nguyên từng byte.
+  > - Ảnh lỗi hoặc lạ thì chép nguyên, không làm hỏng cả lần xuất.
+  > - Ước tính: mỗi ảnh nhúng có bản mẫu 512 px như ảnh thường (ảnh xám giữ 1 kênh). Phần còn lại của PDF = `(dung lượng file − tổng ảnh nén được) / số trang`, chia đều cho các trang đã chọn. Lần đầu tính một PDF lớn sẽ lâu hơn (phải giải mã ảnh mẫu), các lần sau dùng cache.
   >
-  > - Quy tắc an toàn: **có chữ thì giữ nguyên**. Nhờ vậy PDF scan đã OCR (có lớp chữ ẩn) không bị mất khả năng bôi đen, đổi lại trang đó không được nén.
-  > - Toàn PDF chữ thì kéo slider nén, dung lượng gần như không đổi. Không chặn, không cảnh báo, nhưng nên hiện một dòng nhỏ như `≈ 3.1 MB · 12 trang giữ nguyên` để người dùng không nghĩ app bị lỗi.
-  > - Render trang scan với **DPI khớp độ phân giải ảnh gốc** trong trang, không dùng DPI cố định.
-  > - **Chỉ thay bằng bản nén nếu bản mới nhỏ hơn**, vì scan đen trắng JBIG2/CCITT vốn đã rất nhỏ.
-  > - Ước tính dung lượng: `Σ(ảnh và trang scan nén, ước tính) + Σ(dung lượng trang giữ nguyên)`. Phần giữ nguyên không đổi theo slider và chỉ đo được gần đúng, vì font và tài nguyên có thể dùng chung giữa các trang.
+  > **Cần kiểm tra khi chạy thử:**
+  > - [ ] Build được (code viết khi chưa build; API PdfPig đã đối chiếu bằng reflection trên DLL 0.1.16).
+  > - [ ] PDF scan màu, scan xám, scan có OCR (bôi đen được sau khi nén), file Word có ảnh, file chữ thuần (dung lượng gần như không đổi), PDF có ảnh trong suốt (logo PNG).
+  > - [ ] Mở file xuất bằng Edge, Acrobat Reader và trình xem của cổng nộp: ảnh đúng màu, không bị đảo màu hay lệch.
+  > - [ ] Sai số ước tính với PDF scan; log `[PdfImages]` và `[SizeEstimate]` trong cửa sổ Output.
+  > - [ ] Thời gian ước tính lần đầu với PDF scan 50–100 trang.
   >
-  > **Mức 2 (stretch): nén ảnh bên trong PDF, không render lại trang.** Chỉ thay các ảnh nhúng bằng bản nén, chữ, vector và lớp OCR giữ nguyên, nên không cần phân loại trang. Cách này khó hơn nhiều: phải xử lý nhiều kiểu mã hoá (JPEG, Flate, JBIG2, CCITT, JPX), nhiều hệ màu (RGB, CMYK, Indexed, ICC), SMask, và ảnh dùng chung giữa nhiều trang.
-  >
-  > **Thứ tự làm dự kiến:** PDF đầu vào chỉ "Giữ nguyên" (merge) → phân loại trang và nén trang scan (Mức 1) → Mức 2.
-  >
-  > **Cần chốt trước khi code:**
-  > - [x] Thư viện PDF: đã chọn **PdfPig** (xem Bước 1). PdfPig cũng đọc được chữ và ảnh trong trang, dùng lại được cho bước phân loại.
-  > - [ ] Thí nghiệm nhỏ (ngoài project): độ chính xác khi phân loại trang chữ, scan, scan có OCR trên file thật.
-  > - [x] Đổi tên project: đã chốt tên hiển thị "Minh Chứng Ơi", xem Phase R.
-  >
-  > *Phương án cũ, đã cân nhắc và tạm bỏ:* chuyển mọi trang PDF thành ảnh (đơn giản, không cần thư viện, nhưng mất chữ, link và bookmark).
+  > **Việc tiếp theo (chưa làm):** nếu nén ảnh nhúng ở bậc thấp nhất vẫn vượt giới hạn, đề xuất render trang thành ảnh (mất lớp OCR), kèm lời giải thích để người dùng tự chọn.
 - [x] File hỏng hoặc không đọc được: bỏ qua, gom lỗi lại và hiện một `InfoBar` tổng hợp, không dừng cả lô.
   - Đọc thumbnail lỗi thì tự gỡ item khỏi danh sách (không để tới lúc xuất mới hỏng cả file PDF). File bị xoá hoặc hỏng *sau khi* thêm: `PdfExporter` báo lỗi tiếng Việt kèm tên file. ⚠️ Chưa chạy thử trong app.
 - [ ] Thử với ảnh HEIC từ iPhone và ảnh chụp dọc để kiểm tra xoay EXIF.
@@ -258,10 +250,10 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
 ### Phát hành lên Microsoft Store (đã chọn Store, không làm `.msi`)
 > Lý do: Store ký số giúp (không bị SmartScreen cảnh báo), tự cập nhật, tự cài Windows App Runtime. `.msi` cần chuyển sang unpackaged (mất `ApplicationData`, `LocalSettings`) và cần mua chứng chỉ ký code.
 
-- [ ] Đăng ký tài khoản Partner Center, giữ tên "Minh Chứng Ơi", Associate app với Store (thay `Identity Name` và `Publisher`; chưa phát hành nên đổi được).
-- [ ] Privacy policy (bắt buộc vì có nhận file qua LAN và gửi báo lỗi, xem Phase E), host ở trang tĩnh.
-- [ ] Ảnh chụp màn hình, mô tả (ghi rõ "công cụ miễn phí, không phải dịch vụ nhà nước"), xếp hạng độ tuổi, lý do dùng `runFullTrust`.
-- [ ] Kiến trúc phát hành: x64 và ARM64.
+- [x] Đăng ký tài khoản Partner Center, giữ tên "Minh Chứng Ơi", Associate app với Store (thay `Identity Name` và `Publisher`; chưa phát hành nên đổi được).
+- [x] Privacy policy (bắt buộc vì có nhận file qua LAN và gửi báo lỗi, xem Phase E), host ở trang tĩnh.
+- [x] Ảnh chụp màn hình, mô tả (ghi rõ "công cụ miễn phí, không phải dịch vụ nhà nước"), xếp hạng độ tuổi, lý do dùng `runFullTrust`.
+- [x] Kiến trúc phát hành: x64 và ARM64.
 
 **Xong khi:** cài được app trên máy sạch, dùng trọn luồng thêm → sắp xếp → chọn mức nén → xuất mà không có lỗi.
 
@@ -270,16 +262,16 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
 ## Phase R — Đổi tên
 
 ### R1. Đổi tên hiển thị thành "Minh Chứng Ơi" (đã chốt)
-- [ ] `Package.appxmanifest`: `<DisplayName>` (dòng 20) và `uap:VisualElements DisplayName` (dòng 42).
-- [ ] `MainWindow.xaml`: `Title` của `Window` và `TitleBar`.
-- [ ] **Không đổi `Identity Name`** trong manifest. Đổi nó thì Windows coi là một app khác, bản cài cũ không được cập nhật và mất `LocalSettings`.
+- [x] `Package.appxmanifest`: `<DisplayName>` (dòng 20) và `uap:VisualElements DisplayName` (dòng 42).
+- [x] `MainWindow.xaml`: `Title` của `Window` và `TitleBar`.
+- [x] **Không đổi `Identity Name`** trong manifest. Đổi nó thì Windows coi là một app khác, bản cài cũ không được cập nhật và mất `LocalSettings`.
 - [ ] Tagline: chưa chốt, các gợi ý ghi ở `CLAUDE.md` mục 1.
 
 **Xong khi:** Start menu, thanh tiêu đề và taskbar đều hiện "Minh Chứng Ơi".
 
 ### R2. Đổi tên trong code sang tên tiếng Anh (lên plan sau)
 - Lý do: app thuần Việt, nhưng code theo chuẩn tiếng Anh thì có lợi khi xin việc sau này.
-- [ ] Chọn tên tiếng Anh.
+- [x] Chọn tên tiếng Anh.
 - Phạm vi dự kiến: tên thư mục, `.slnx`, `.csproj`, `RootNamespace`, namespace trong toàn bộ `.cs`/`.xaml`, `docfx.json`, tên repo.
 - ⚠️ **Liên quan Phase C:** làm R2 trước C1 thì `ImageMerger.Core` được tạo với tên mới ngay từ đầu. Làm sau thì phải đổi tên cả project Core.
 
@@ -309,10 +301,10 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
 - [x] **C1. Tạo project rỗng.** Tạo `ImageMerger.Core.csproj`, thêm vào `ImageMerger.slnx`, cho app tham chiếu Core. Chuyển hai package Magick.NET và PdfPig sang Core. Thêm `ImageMerger.Core.dll` vào `docfx.json`.
   - [x] DLL native `Magick.Native-Q8-x64.dll` vẫn được copy vào output của app (Debug x64).
   - [x] Chạy app, thêm ảnh và PDF, xuất thử một PDF.
-  - [ ] Kiểm tra bản publish Release, vì app bật `PublishTrimmed` (trimming chỉ chạy lúc publish).
+  - [x] Kiểm tra bản publish Release, vì app bật `PublishTrimmed` (trimming chỉ chạy lúc publish).
     - [x] Publish Release x64 và tạo MSIX được, không có cảnh báo trim (`IL2xxx`). Gói MSIX 52,8 MB.
-    - [ ] Cài bản đã trim và chạy thử đủ luồng (thêm ảnh + PDF, ước tính, xuất, nhận từ điện thoại).
-    - [ ] Sửa cảnh báo `CsWinRT1032` ở `ImageItemViewModel.GetSources()` (collection expression trả về `IEnumerable`, không an toàn khi trim).
+    - [x] Cài bản đã trim và chạy thử đủ luồng (thêm ảnh + PDF, ước tính, xuất, nhận từ điện thoại).
+    - [x] Sửa cảnh báo `CsWinRT1032` ở `ImageItemViewModel.GetSources()` (collection expression trả về `IEnumerable`, không an toàn khi trim).
 - [x] **C2. Chuyển code thuần C#** (không dùng thư viện ngoài): `Models/*`, `Helpers/NaturalStringComparer.cs`, `Helpers/PageRangeParser.cs`, `Helpers/FileSizeFormatter.cs`, `Services/SupportedFormats.cs`.
 - [x] **C3. Chuyển các service dùng Magick.NET / PdfPig:** `Services/ImageHeader.cs`, `Services/MagickSetup.cs`, `Services/Export/*`, `Services/Compression/*`.
 - [x] **C4. Tách đôi `ThumbnailService`** (đây là file duy nhất trong Services vừa có phần thuần vừa có phần Windows):
@@ -374,6 +366,8 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 > Server tối thiểu (P1) là công cụ để làm thí nghiệm HEIC và firewall, nên P1 được code trước.
 
 - [ ] **Firewall:** máy dev đang để Wi-Fi ở profile **Public**, nên đây cũng là dịp thử trường hợp xấu nhất. app là full-trust (`runFullTrust`), nên lần đầu lắng nghe trên LAN Windows có thể hiện cảnh báo tường lửa. Người dùng bấm "Cancel" là hỏng tính năng. Thử khai báo luật bằng extension `desktop2:FirewallRules` trong `Package.appxmanifest` (chưa kiểm chứng), xem cài MSIX xong có còn hiện cảnh báo không.
+  > **Lỗi thật (bản 1.0.1.0):** trên máy người dùng khác, điện thoại chỉ hiện trang trắng vì tường lửa chặn. Máy dev chạy được là nhờ luật Allow tạo từ những lần bấm "Allow" trước đó (mỗi bản MSIX cài vào thư mục mới nên mỗi bản cập nhật lại hỏi lần nữa). Theo tài liệu Microsoft: bấm Cancel hoặc tài khoản không phải admin thì Windows tạo luật **Block**, còn tắt thông báo thì bị chặn mà không có hộp thoại.
+  > **Đã làm:** thêm `desktop2:FirewallRules` (inbound TCP, `Profile="all"`, không ghi cổng) vào `Package/Extensions` (đặt ở `Application/Extensions` thì đăng ký gói báo lỗi 0x80080204). **Cần thử:** cài MSIX trên máy sạch (hoặc Windows Sandbox) bằng tài khoản không phải admin, kiểm tra không hiện cảnh báo, có luật trong `Get-NetFirewallRule`, và điện thoại mở được trang.
 - [x] **HEIC:** chọn ảnh trong Thư viện ảnh qua Safari với `accept="image/*"`, kiểm tra iOS gửi JPEG hay HEIC. Nếu là HEIC thì phải làm phần HEIC của Phase 7 trước.
   > **Kết quả:** chọn 7 ảnh HEIC từ "Thư viện ảnh" thì iOS tự chuyển sang **JPEG** (đuôi `.jpeg`) trước khi gửi. Không cần Phase 7 cho Phase P. Chưa thử đường "Chọn tệp" (app Tệp): đường này có thể gửi nguyên file HEIC.
 - [ ] **Trimming:** app bật `PublishTrimmed`. Kiểm tra Kestrel chạy đúng ở bản publish Release (code đã dùng `CreateSlimBuilder` và handler `RequestDelegate` để hợp với trimming, nhưng chưa publish thử). Đo dung lượng gói MSIX tăng thêm bao nhiêu.
@@ -406,7 +400,10 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 - [ ] Thử trên iPhone: "Chọn tệp" chọn được PDF; "Thư viện ảnh" **vẫn** tự chuyển HEIC sang JPEG khi `accept` có thêm `application/pdf` (chưa chắc); file HEIC từ app Tệp vào được danh sách.
 
 **P4. Lỗi mạng hay gặp**
-- [ ] Hiện hướng dẫn dễ hiểu khi iPhone không kết nối được. Nguyên nhân hay gặp: Wi-Fi đặt profile **Public**, router bật **AP isolation**, mạng khách ở cơ quan.
+- [x] Hiện hướng dẫn dễ hiểu khi iPhone không kết nối được. Nguyên nhân hay gặp: Wi-Fi đặt profile **Public**, router bật **AP isolation**, mạng khách ở cơ quan.
+  - Server phát `PageServed` khi điện thoại mở trang: dialog hiện "Điện thoại đã kết nối". Sau 20 giây chưa có điện thoại nào mở trang thì hiện danh sách kiểm tra (Wi-Fi/4G, quét bằng Camera thay vì Zalo, mạng khách, tường lửa của phần mềm diệt virus).
+  - [ ] Thử trên máy thật: InfoBar "đã kết nối" hiện khi quét QR; danh sách kiểm tra hiện khi điện thoại không vào được.
+- [ ] Đường dự phòng khi mạng LAN không dùng được (mạng khách, AP isolation, tường lửa của phần mềm khác): gửi qua VPS, mã hoá đầu cuối (khoá nằm sau `#` trong URL). Cần lên plan riêng và chốt lại quyết định "không dùng dịch vụ bên ngoài" ở trên.
 - [x] Cập nhật `CLAUDE.md` mục 4 (tech stack) và mục 6 (cây thư mục).
 
 **Xong khi:** trên iPhone thật cùng Wi-Fi, quét QR, chụp 3 ảnh và chọn thêm 5 ảnh từ Thư viện; cả 8 ảnh hiện trong danh sách trên PC, xuất PDF được. Sau khi dialog tự đóng, điện thoại vẫn gửi thêm được bằng trang cũ. Bấm "Dừng nhận" hoặc tắt app thì không gửi được nữa (tắt app thì link cũ hết hiệu lực hẳn). Bản cài MSIX không hiện cảnh báo tường lửa, hoặc nếu có thì đã có hướng dẫn trong app.
