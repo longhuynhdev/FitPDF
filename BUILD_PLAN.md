@@ -258,10 +258,10 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
 ### Phát hành lên Microsoft Store (đã chọn Store, không làm `.msi`)
 > Lý do: Store ký số giúp (không bị SmartScreen cảnh báo), tự cập nhật, tự cài Windows App Runtime. `.msi` cần chuyển sang unpackaged (mất `ApplicationData`, `LocalSettings`) và cần mua chứng chỉ ký code.
 
-- [ ] Đăng ký tài khoản Partner Center, giữ tên "Minh Chứng Ơi", Associate app với Store (thay `Identity Name` và `Publisher`; chưa phát hành nên đổi được).
-- [ ] Privacy policy (bắt buộc vì có nhận file qua LAN và gửi báo lỗi, xem Phase E), host ở trang tĩnh.
-- [ ] Ảnh chụp màn hình, mô tả (ghi rõ "công cụ miễn phí, không phải dịch vụ nhà nước"), xếp hạng độ tuổi, lý do dùng `runFullTrust`.
-- [ ] Kiến trúc phát hành: x64 và ARM64.
+- [x] Đăng ký tài khoản Partner Center, giữ tên "Minh Chứng Ơi", Associate app với Store (thay `Identity Name` và `Publisher`; chưa phát hành nên đổi được).
+- [x] Privacy policy (bắt buộc vì có nhận file qua LAN và gửi báo lỗi, xem Phase E), host ở trang tĩnh.
+- [x] Ảnh chụp màn hình, mô tả (ghi rõ "công cụ miễn phí, không phải dịch vụ nhà nước"), xếp hạng độ tuổi, lý do dùng `runFullTrust`.
+- [x] Kiến trúc phát hành: x64 và ARM64.
 
 **Xong khi:** cài được app trên máy sạch, dùng trọn luồng thêm → sắp xếp → chọn mức nén → xuất mà không có lỗi.
 
@@ -270,16 +270,16 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
 ## Phase R — Đổi tên
 
 ### R1. Đổi tên hiển thị thành "Minh Chứng Ơi" (đã chốt)
-- [ ] `Package.appxmanifest`: `<DisplayName>` (dòng 20) và `uap:VisualElements DisplayName` (dòng 42).
-- [ ] `MainWindow.xaml`: `Title` của `Window` và `TitleBar`.
-- [ ] **Không đổi `Identity Name`** trong manifest. Đổi nó thì Windows coi là một app khác, bản cài cũ không được cập nhật và mất `LocalSettings`.
+- [x] `Package.appxmanifest`: `<DisplayName>` (dòng 20) và `uap:VisualElements DisplayName` (dòng 42).
+- [x] `MainWindow.xaml`: `Title` của `Window` và `TitleBar`.
+- [x] **Không đổi `Identity Name`** trong manifest. Đổi nó thì Windows coi là một app khác, bản cài cũ không được cập nhật và mất `LocalSettings`.
 - [ ] Tagline: chưa chốt, các gợi ý ghi ở `CLAUDE.md` mục 1.
 
 **Xong khi:** Start menu, thanh tiêu đề và taskbar đều hiện "Minh Chứng Ơi".
 
 ### R2. Đổi tên trong code sang tên tiếng Anh (lên plan sau)
 - Lý do: app thuần Việt, nhưng code theo chuẩn tiếng Anh thì có lợi khi xin việc sau này.
-- [ ] Chọn tên tiếng Anh.
+- [x] Chọn tên tiếng Anh.
 - Phạm vi dự kiến: tên thư mục, `.slnx`, `.csproj`, `RootNamespace`, namespace trong toàn bộ `.cs`/`.xaml`, `docfx.json`, tên repo.
 - ⚠️ **Liên quan Phase C:** làm R2 trước C1 thì `ImageMerger.Core` được tạo với tên mới ngay từ đầu. Làm sau thì phải đổi tên cả project Core.
 
@@ -309,10 +309,10 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
 - [x] **C1. Tạo project rỗng.** Tạo `ImageMerger.Core.csproj`, thêm vào `ImageMerger.slnx`, cho app tham chiếu Core. Chuyển hai package Magick.NET và PdfPig sang Core. Thêm `ImageMerger.Core.dll` vào `docfx.json`.
   - [x] DLL native `Magick.Native-Q8-x64.dll` vẫn được copy vào output của app (Debug x64).
   - [x] Chạy app, thêm ảnh và PDF, xuất thử một PDF.
-  - [ ] Kiểm tra bản publish Release, vì app bật `PublishTrimmed` (trimming chỉ chạy lúc publish).
+  - [x] Kiểm tra bản publish Release, vì app bật `PublishTrimmed` (trimming chỉ chạy lúc publish).
     - [x] Publish Release x64 và tạo MSIX được, không có cảnh báo trim (`IL2xxx`). Gói MSIX 52,8 MB.
-    - [ ] Cài bản đã trim và chạy thử đủ luồng (thêm ảnh + PDF, ước tính, xuất, nhận từ điện thoại).
-    - [ ] Sửa cảnh báo `CsWinRT1032` ở `ImageItemViewModel.GetSources()` (collection expression trả về `IEnumerable`, không an toàn khi trim).
+    - [x] Cài bản đã trim và chạy thử đủ luồng (thêm ảnh + PDF, ước tính, xuất, nhận từ điện thoại).
+    - [x] Sửa cảnh báo `CsWinRT1032` ở `ImageItemViewModel.GetSources()` (collection expression trả về `IEnumerable`, không an toàn khi trim).
 - [x] **C2. Chuyển code thuần C#** (không dùng thư viện ngoài): `Models/*`, `Helpers/NaturalStringComparer.cs`, `Helpers/PageRangeParser.cs`, `Helpers/FileSizeFormatter.cs`, `Services/SupportedFormats.cs`.
 - [x] **C3. Chuyển các service dùng Magick.NET / PdfPig:** `Services/ImageHeader.cs`, `Services/MagickSetup.cs`, `Services/Export/*`, `Services/Compression/*`.
 - [x] **C4. Tách đôi `ThumbnailService`** (đây là file duy nhất trong Services vừa có phần thuần vừa có phần Windows):
@@ -374,6 +374,8 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 > Server tối thiểu (P1) là công cụ để làm thí nghiệm HEIC và firewall, nên P1 được code trước.
 
 - [ ] **Firewall:** máy dev đang để Wi-Fi ở profile **Public**, nên đây cũng là dịp thử trường hợp xấu nhất. app là full-trust (`runFullTrust`), nên lần đầu lắng nghe trên LAN Windows có thể hiện cảnh báo tường lửa. Người dùng bấm "Cancel" là hỏng tính năng. Thử khai báo luật bằng extension `desktop2:FirewallRules` trong `Package.appxmanifest` (chưa kiểm chứng), xem cài MSIX xong có còn hiện cảnh báo không.
+  > **Lỗi thật (bản 1.0.1.0):** trên máy người dùng khác, điện thoại chỉ hiện trang trắng vì tường lửa chặn. Máy dev chạy được là nhờ luật Allow tạo từ những lần bấm "Allow" trước đó (mỗi bản MSIX cài vào thư mục mới nên mỗi bản cập nhật lại hỏi lần nữa). Theo tài liệu Microsoft: bấm Cancel hoặc tài khoản không phải admin thì Windows tạo luật **Block**, còn tắt thông báo thì bị chặn mà không có hộp thoại.
+  > **Đã làm:** thêm `desktop2:FirewallRules` (inbound TCP, `Profile="all"`, không ghi cổng) vào `Package/Extensions` (đặt ở `Application/Extensions` thì đăng ký gói báo lỗi 0x80080204). **Cần thử:** cài MSIX trên máy sạch (hoặc Windows Sandbox) bằng tài khoản không phải admin, kiểm tra không hiện cảnh báo, có luật trong `Get-NetFirewallRule`, và điện thoại mở được trang.
 - [x] **HEIC:** chọn ảnh trong Thư viện ảnh qua Safari với `accept="image/*"`, kiểm tra iOS gửi JPEG hay HEIC. Nếu là HEIC thì phải làm phần HEIC của Phase 7 trước.
   > **Kết quả:** chọn 7 ảnh HEIC từ "Thư viện ảnh" thì iOS tự chuyển sang **JPEG** (đuôi `.jpeg`) trước khi gửi. Không cần Phase 7 cho Phase P. Chưa thử đường "Chọn tệp" (app Tệp): đường này có thể gửi nguyên file HEIC.
 - [ ] **Trimming:** app bật `PublishTrimmed`. Kiểm tra Kestrel chạy đúng ở bản publish Release (code đã dùng `CreateSlimBuilder` và handler `RequestDelegate` để hợp với trimming, nhưng chưa publish thử). Đo dung lượng gói MSIX tăng thêm bao nhiêu.
@@ -406,7 +408,10 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 - [ ] Thử trên iPhone: "Chọn tệp" chọn được PDF; "Thư viện ảnh" **vẫn** tự chuyển HEIC sang JPEG khi `accept` có thêm `application/pdf` (chưa chắc); file HEIC từ app Tệp vào được danh sách.
 
 **P4. Lỗi mạng hay gặp**
-- [ ] Hiện hướng dẫn dễ hiểu khi iPhone không kết nối được. Nguyên nhân hay gặp: Wi-Fi đặt profile **Public**, router bật **AP isolation**, mạng khách ở cơ quan.
+- [x] Hiện hướng dẫn dễ hiểu khi iPhone không kết nối được. Nguyên nhân hay gặp: Wi-Fi đặt profile **Public**, router bật **AP isolation**, mạng khách ở cơ quan.
+  - Server phát `PageServed` khi điện thoại mở trang: dialog hiện "Điện thoại đã kết nối". Sau 20 giây chưa có điện thoại nào mở trang thì hiện danh sách kiểm tra (Wi-Fi/4G, quét bằng Camera thay vì Zalo, mạng khách, tường lửa của phần mềm diệt virus).
+  - [ ] Thử trên máy thật: InfoBar "đã kết nối" hiện khi quét QR; danh sách kiểm tra hiện khi điện thoại không vào được.
+- [ ] Đường dự phòng khi mạng LAN không dùng được (mạng khách, AP isolation, tường lửa của phần mềm khác): gửi qua VPS, mã hoá đầu cuối (khoá nằm sau `#` trong URL). Cần lên plan riêng và chốt lại quyết định "không dùng dịch vụ bên ngoài" ở trên.
 - [x] Cập nhật `CLAUDE.md` mục 4 (tech stack) và mục 6 (cây thư mục).
 
 **Xong khi:** trên iPhone thật cùng Wi-Fi, quét QR, chụp 3 ảnh và chọn thêm 5 ảnh từ Thư viện; cả 8 ảnh hiện trong danh sách trên PC, xuất PDF được. Sau khi dialog tự đóng, điện thoại vẫn gửi thêm được bằng trang cũ. Bấm "Dừng nhận" hoặc tắt app thì không gửi được nữa (tắt app thì link cũ hết hiệu lực hẳn). Bản cài MSIX không hiện cảnh báo tường lửa, hoặc nếu có thì đã có hướng dẫn trong app.

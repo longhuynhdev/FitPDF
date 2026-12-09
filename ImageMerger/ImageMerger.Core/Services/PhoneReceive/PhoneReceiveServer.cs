@@ -34,6 +34,12 @@ public sealed class PhoneReceiveServer
     /// <summary>Raised on a Kestrel thread after a received file is fully written to disk.</summary>
     public event EventHandler<string>? FileReceived;
 
+    /// <summary>
+    /// Raised on a Kestrel thread when a phone loads the upload page with a valid token.
+    /// Proves the phone can reach this PC through the firewall and Wi-Fi.
+    /// </summary>
+    public event EventHandler? PageServed;
+
     public async Task<Uri?> StartAsync(CancellationToken cancellationToken = default)
     {
         IPAddress? ip = LanAddress.Find();
@@ -107,6 +113,7 @@ public sealed class PhoneReceiveServer
             return;
         }
 
+        PageServed?.Invoke(this, EventArgs.Empty);
         context.Response.ContentType = "text/html; charset=utf-8";
         context.Response.Headers.CacheControl = "no-store";
         await context.Response.Body.WriteAsync(UploadPage.Value, context.RequestAborted);
