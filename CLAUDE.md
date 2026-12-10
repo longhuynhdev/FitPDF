@@ -148,6 +148,7 @@ ImageMerger/                         // thư mục solution, chứa ImageMerger.
     │   └─ PhoneReceiveViewModel.cs  // bật/tắt server, mã QR, số ảnh đã nhận
     ├─ Services/
     │   ├─ FilePickerService.cs      // Microsoft.Windows.Storage.Pickers
+    │   ├─ ClipboardImageService.cs  // Ctrl+V: file hoặc ảnh trong clipboard → file tạm PNG
     │   └─ PdfThumbnailService.cs    // thumbnail PDF bằng Windows.Data.Pdf (chỉ có trên Windows)
     ├─ Helpers/
     │   ├─ BindableBase.cs, RelayCommand.cs  // MVVM tự viết

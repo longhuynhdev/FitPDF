@@ -25,6 +25,7 @@ public sealed partial class MainViewModel : BindableBase
     private readonly ThumbnailService _thumbnailService;
     private readonly PdfThumbnailService _pdfThumbnailService;
     private readonly ReceivedFileStore _receivedFiles;
+    private readonly ClipboardImageService _clipboardImageService;
 
     // UI-thread only; no lock required.
     private readonly Queue<ImageItemViewModel> _thumbnailQueue = new();
@@ -45,9 +46,11 @@ public sealed partial class MainViewModel : BindableBase
         PdfExporter pdfExporter,
         ISizeEstimator sizeEstimator,
         PhoneReceiveServer phoneReceiveServer,
-        ReceivedFileStore receivedFiles)
+        ReceivedFileStore receivedFiles,
+        ClipboardImageService clipboardImageService)
     {
         _receivedFiles = receivedFiles;
+        _clipboardImageService = clipboardImageService;
         _filePickerService = filePickerService;
         _thumbnailService = thumbnailService;
         _pdfThumbnailService = pdfThumbnailService;
@@ -168,6 +171,33 @@ public sealed partial class MainViewModel : BindableBase
 
         _ = ProcessThumbnailQueueAsync();
         return newItems;
+    }
+
+    /// <summary>Adds the files or the image currently on the clipboard to the end of the list.</summary>
+    public async Task<IReadOnlyList<ImageItemViewModel>> PasteAsync()
+    {
+        IReadOnlyList<string> paths;
+        try
+        {
+            paths = await _clipboardImageService.GetPathsAsync();
+        }
+        catch (Exception)
+        {
+            // Clipboard data comes from any app: it may be locked by its owner or hold a bitmap WIC cannot decode.
+            ShowStatus(InfoBarSeverity.Warning, "Không dán được ảnh", "Hãy sao chép lại ảnh rồi bấm Ctrl+V.");
+            return [];
+        }
+
+        if (paths.Count == 0)
+        {
+            ShowStatus(
+                InfoBarSeverity.Informational,
+                "Chưa có ảnh nào được sao chép",
+                "Bấm chuột phải vào ảnh, chọn \"Sao chép hình ảnh\", rồi bấm Ctrl+V ở đây.");
+            return [];
+        }
+
+        return AddFiles(paths);
     }
 
     private void AddFileFromPhone(string path)

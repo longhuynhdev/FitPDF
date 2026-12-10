@@ -400,6 +400,18 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 
 ---
 
+## Dán ảnh bằng Ctrl+V
+
+Người dùng tải từng ảnh từ album Facebook rồi mới thêm vào app. Không tự tải album (Graph API gần như không dùng được, scrape thì vi phạm Điều khoản của Facebook và có thể khiến tài khoản người dùng bị khoá). Thay vào đó: chuột phải vào ảnh, chọn "Sao chép hình ảnh", rồi bấm Ctrl+V trong app.
+
+- [x] `ClipboardImageService`: file đã sao chép (Explorer) thì thêm thẳng; ảnh trong clipboard thì giải mã bằng WIC, lưu PNG vào `ReceivedFileStore` (tên `Ảnh dán N.png`), dọn cùng file nhận từ điện thoại.
+- [x] `KeyboardAccelerator` Ctrl+V ở `MainPage`. Ô nhập chữ vẫn dán chữ như thường. Bỏ qua khi đang xuất hoặc khi có dialog mở.
+- [x] Clipboard trống hoặc chỉ có chữ: InfoBar hướng dẫn cách sao chép ảnh. Lỗi đọc clipboard: InfoBar cảnh báo.
+- [ ] Chạy thử: "Sao chép hình ảnh" trên Facebook (Edge, Chrome), ảnh chụp màn hình (Win+Shift+S), copy file trong Explorer, Ctrl+V khi đang gõ tên file.
+- [ ] Thử ảnh PNG trong suốt: kênh alpha bị bỏ, nền có thể thành màu đen.
+
+---
+
 ## Nợ kỹ thuật (bàn trước khi làm Settings và Phase E)
 
 - [ ] `ExportViewModel.cs` khoảng 880 dòng, gộp giới hạn, chế độ tự động/tự chỉnh, ước tính, xuất và xuất lại. Settings (nhớ giới hạn, chế độ) sẽ sửa vào đây nhiều, nên cân nhắc tách trước.

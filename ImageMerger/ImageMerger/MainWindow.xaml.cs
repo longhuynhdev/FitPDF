@@ -47,7 +47,8 @@ public sealed partial class MainWindow : Window
             new PdfExporter(),
             new SampleSizeEstimator(),
             new PhoneReceiveServer(receivedFiles),
-            receivedFiles);
+            receivedFiles,
+            new ClipboardImageService(receivedFiles));
         RootFrame.Navigate(typeof(MainPage), viewModel);
 
         Closed += (_, _) => viewModel.CleanupOnExit();

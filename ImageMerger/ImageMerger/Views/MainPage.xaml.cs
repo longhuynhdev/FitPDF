@@ -2,6 +2,7 @@ using System.Collections.Specialized;
 using ImageMerger.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
@@ -154,18 +155,33 @@ public sealed partial class MainPage : Page
         try
         {
             IReadOnlyList<IStorageItem> storageItems = await e.DataView.GetStorageItemsAsync();
-            var added = ViewModel.AddFiles(storageItems.Select(item => item.Path).ToList(), insertIndex: insertIndex);
-            if (added.Count > 0)
-            {
-                // Dropping outside the list appends to the end, which may be off screen.
-                PageList.ScrollIntoView(added[^1]);
-                foreach (var item in added) FlashRow(item);
-            }
+            RevealAdded(ViewModel.AddFiles(storageItems.Select(item => item.Path).ToList(), insertIndex: insertIndex));
         }
         finally
         {
             deferral.Complete();
         }
+    }
+
+    private async void OnPasteInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        // Page accelerators can still fire while a dialog is open; pasting behind it would go unnoticed.
+        if (ViewModel.Export.IsExporting || IsDialogOpen()) return;
+
+        args.Handled = true;
+        RevealAdded(await ViewModel.PasteAsync());
+    }
+
+    private bool IsDialogOpen() =>
+        VisualTreeHelper.GetOpenPopupsForXamlRoot(XamlRoot).Any(popup => popup.Child is ContentDialog);
+
+    private void RevealAdded(IReadOnlyList<ImageItemViewModel> added)
+    {
+        if (added.Count == 0) return;
+
+        // New items may be appended at the end, which may be off screen.
+        PageList.ScrollIntoView(added[^1]);
+        foreach (var item in added) FlashRow(item);
     }
 
     // Returns insertion index over PageList, or null if dropped outside (append to end).

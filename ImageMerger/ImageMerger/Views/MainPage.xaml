@@ -8,7 +8,16 @@
     xmlns:helpers="using:ImageMerger.Helpers"
     xmlns:views="using:ImageMerger.Views"
     xmlns:vm="using:ImageMerger.ViewModels"
+    KeyboardAcceleratorPlacementMode="Hidden"
     mc:Ignorable="d">
+
+    <!-- Text boxes handle their own Ctrl+V first, so this only fires when focus is elsewhere. -->
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator
+            Key="V"
+            Invoked="OnPasteInvoked"
+            Modifiers="Control" />
+    </Page.KeyboardAccelerators>
 
     <!-- Transparent background is required for hit-testing drag-and-drop across empty space. -->
     <Grid
@@ -244,7 +253,7 @@
                                 HorizontalAlignment="Center"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Style="{StaticResource McoBodyTextStyle}"
-                                Text="Hỗ trợ định dạng ảnh (JPG, PNG, HEIC) hoặc file PDF."
+                                Text="Hỗ trợ định dạng ảnh (JPG, PNG, WebP, HEIC) hoặc file PDF. Ảnh đã sao chép có thể dán vào bằng Ctrl+V."
                                 TextAlignment="Center" />
 
                             <Grid
