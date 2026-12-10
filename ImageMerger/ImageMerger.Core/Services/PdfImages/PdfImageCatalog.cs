@@ -53,7 +53,7 @@ internal sealed class PdfImageCatalog
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            Debug.WriteLine($"[PdfImages] Không đọc được cây trang: {ex.Message}");
+            Debug.WriteLine($"[PdfImages] Could not read page tree: {ex.Message}");
             return null;
         }
 
@@ -135,7 +135,7 @@ internal sealed class PdfImageCatalog
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 // One damaged object only means that image is copied as-is.
-                Debug.WriteLine($"[PdfImages] Bỏ qua object {reference.Data}: {ex.Message}");
+                Debug.WriteLine($"[PdfImages] Skipped object {reference.Data}: {ex.Message}");
             }
         }
     }

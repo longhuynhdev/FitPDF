@@ -73,6 +73,10 @@
   <data name="Export_ExportingTitle.Text" xml:space="preserve">
     <value>Đang xuất PDF…</value>
   </data>
+  <data name="Export_DefaultFileName" xml:space="preserve">
+    <value>MinhChung_{0}</value>
+    <comment>Suggested PDF file name; {0} is the date as yyyy-MM-dd. No characters invalid in file names.</comment>
+  </data>
   <data name="Export_Failed" xml:space="preserve">
     <value>Xuất file thất bại</value>
   </data>

@@ -249,7 +249,7 @@ public sealed partial class PhoneReceiveViewModel : BindableBase
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"[PhoneReceive] Không đọc được tên mạng: {ex}");
+            Debug.WriteLine($"[PhoneReceive] Could not read network name: {ex}");
             return "";
         }
     }

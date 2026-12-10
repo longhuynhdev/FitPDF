@@ -20,7 +20,7 @@ public sealed class SampleSizeEstimator : ISizeEstimator
 {
     public const uint SampleMaxSize = 512;
 
-    // Provisional calibration exponent (0 = uncorrected); tune via "k gợi ý" in Debug logs.
+    // Provisional calibration exponent (0 = uncorrected); tune via "suggestedK" in Debug logs.
     internal const double ScaleExponent = 0.1;
 
     // Measured PdfPig per-page object/content/xref overhead (~560 B) and file header/trailer (~200 B).
@@ -253,7 +253,7 @@ public sealed class SampleSizeEstimator : ISizeEstimator
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            Debug.WriteLine($"[SizeEstimate] Không mở được PDF \"{path}\": {ex.Message}");
+            Debug.WriteLine($"[SizeEstimate] Could not open PDF \"{path}\": {ex.Message}");
             return null;
         }
     }
@@ -290,7 +290,7 @@ public sealed class SampleSizeEstimator : ISizeEstimator
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            Debug.WriteLine($"[SizeEstimate] Bỏ qua ảnh {image.Reference} trong PDF: {ex.Message}");
+            Debug.WriteLine($"[SizeEstimate] Skipped PDF image {image.Reference}: {ex.Message}");
             return null;
         }
     }
@@ -315,7 +315,7 @@ public sealed class SampleSizeEstimator : ISizeEstimator
         }
         catch (Exception ex) when (ex is MagickException or IOException or UnauthorizedAccessException)
         {
-            Debug.WriteLine($"[SizeEstimate] Bỏ qua \"{source.Path}\": {ex.Message}");
+            Debug.WriteLine($"[SizeEstimate] Skipped \"{source.Path}\": {ex.Message}");
             return null;
         }
     }

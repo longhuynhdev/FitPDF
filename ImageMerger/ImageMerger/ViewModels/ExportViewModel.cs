@@ -683,7 +683,7 @@ public sealed partial class ExportViewModel : BindableBase
         catch (Exception ex)
         {
             // Never block export if estimation fails; post-export size check acts as fallback.
-            Debug.WriteLine($"[SizeEstimate] Lỗi: {ex}");
+            Debug.WriteLine($"[SizeEstimate] Failed: {ex}");
             _estimate = null;
             _estimateKey = null;
             _autoResult = null;
@@ -920,13 +920,14 @@ public sealed partial class ExportViewModel : BindableBase
     {
         string suggestedK = estimate.TypicalScale > 1.5
             ? (-Math.Log((double)actual / estimate.UncorrectedBytes) / Math.Log(estimate.TypicalScale)).ToString("0.000")
-            : "n/a (ảnh gần bằng bản mẫu)";
+            : "n/a (images close to sample size)";
 
         Debug.WriteLine(
-            $"[SizeEstimate] q={options.Quality} maxWidth={options.MaxWidth?.ToString() ?? "giữ nguyên"} pages={pageCount} " +
+            $"[SizeEstimate] q={options.Quality} maxWidth={options.MaxWidth?.ToString() ?? "original"} pages={pageCount} " +
             $"estimate={estimate.Bytes} actual={actual} error={PercentError(estimate.Bytes, actual):+0.0;-0.0}% " +
-            $"uncorrected={estimate.UncorrectedBytes} scale={estimate.TypicalScale:0.0} k gợi ý={suggestedK}");
+            $"uncorrected={estimate.UncorrectedBytes} scale={estimate.TypicalScale:0.0} suggestedK={suggestedK}");
     }
 
-    private static string FallbackFileName() => $"MinhChung_{DateTime.Now:yyyy-MM-dd}";
+    private static string FallbackFileName() =>
+        Localizer.Format("Export_DefaultFileName", DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 }

@@ -57,7 +57,7 @@ internal sealed class PdfImageRecompressor(ExportOptions options, CancellationTo
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             // An unusual or damaged image is copied as-is rather than failing the whole export.
-            Debug.WriteLine($"[PdfImages] Giữ nguyên ảnh {image.Reference}: {ex.Message}");
+            Debug.WriteLine($"[PdfImages] Kept original image {image.Reference}: {ex.Message}");
             return null;
         }
     }
@@ -95,7 +95,7 @@ internal sealed class PdfImageRecompressor(ExportOptions options, CancellationTo
     {
         if (_results.Count == 0) return;
         Debug.WriteLine(
-            $"[PdfImages] Nén lại {_replacedCount}/{_results.Count} ảnh nhúng: {_bytesBefore} → {_bytesAfter} byte " +
-            $"(q={options.Quality}, maxWidth={options.MaxWidth?.ToString() ?? "giữ nguyên"})");
+            $"[PdfImages] Recompressed {_replacedCount}/{_results.Count} embedded images: {_bytesBefore} → {_bytesAfter} bytes " +
+            $"(q={options.Quality}, maxWidth={options.MaxWidth?.ToString() ?? "original"})");
     }
 }
