@@ -48,7 +48,7 @@ public sealed class ClipboardImageService
             _store.TryDelete(path);
             throw;
         }
-        return [path];
+        return (string[])[path];
     }
 
     // Decoded with WIC rather than Magick.NET: clipboard bitmaps arrive as DIBs, which WIC reads natively.

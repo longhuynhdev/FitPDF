@@ -11,7 +11,7 @@ public static class AppLanguage
     // Vietnamese even on English Windows: many target users run an English Windows install.
     public const string Default = Vietnamese;
 
-    public static IReadOnlyList<string> Supported { get; } = [Vietnamese, English];
+    public static IReadOnlyList<string> Supported { get; } = (string[])[Vietnamese, English];
 
     /// <summary>Must run before any resource is loaded; already-created UI keeps its old strings.</summary>
     public static void Apply(string language)

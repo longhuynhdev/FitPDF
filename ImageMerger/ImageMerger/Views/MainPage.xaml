@@ -257,6 +257,7 @@
                                 TextAlignment="Center" />
 
                             <Grid
+                                helpers:ArrowKeyFocus.IsEnabled="True"
                                 HorizontalAlignment="Center"
                                 Background="{ThemeResource McoSurfaceBrush}"
                                 BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
@@ -785,7 +786,7 @@
                             Spacing="8">
                             <TextBlock x:Uid="Export_LimitLabel" Style="{StaticResource McoCaptionTextStyle}" />
 
-                            <ItemsRepeater x:Uid="Export_LimitChoices" ItemsSource="{x:Bind ViewModel.Export.LimitChoices}">
+                            <ItemsRepeater x:Uid="Export_LimitChoices" ItemsSource="{x:Bind ViewModel.Export.LimitChoices}" helpers:ArrowKeyFocus.IsEnabled="True">
                                 <ItemsRepeater.Layout>
                                     <UniformGridLayout
                                             ItemsStretch="Fill"
@@ -796,9 +797,10 @@
                                 <ItemsRepeater.ItemTemplate>
                                     <DataTemplate x:DataType="vm:ChoiceViewModel">
                                         <RadioButton
+                                                Command="{x:Bind SelectCommand}"
                                                 Content="{x:Bind Label}"
                                                 GroupName="SizeLimit"
-                                                IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                                                IsChecked="{x:Bind IsSelected, Mode=OneWay}"
                                                 Style="{StaticResource McoChipRadioButtonStyle}" />
                                     </DataTemplate>
                                 </ItemsRepeater.ItemTemplate>
@@ -886,7 +888,7 @@
                                     Style="{StaticResource McoCaptionTextStyle}"
                                     Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.IsAutoMode), Mode=OneWay}" />
 
-                            <ItemsRepeater x:Uid="Export_PresetChoices" ItemsSource="{x:Bind ViewModel.Export.PresetChoices}">
+                            <ItemsRepeater x:Uid="Export_PresetChoices" ItemsSource="{x:Bind ViewModel.Export.PresetChoices}" helpers:ArrowKeyFocus.IsEnabled="True">
                                 <ItemsRepeater.Layout>
                                     <UniformGridLayout
                                             ItemsStretch="Fill"
@@ -897,10 +899,11 @@
                                 <ItemsRepeater.ItemTemplate>
                                     <DataTemplate x:DataType="vm:ChoiceViewModel">
                                         <RadioButton
+                                                Command="{x:Bind SelectCommand}"
                                                 Content="{x:Bind Label}"
                                                 FontSize="14"
                                                 GroupName="CompressionPreset"
-                                                IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                                                IsChecked="{x:Bind IsSelected, Mode=OneWay}"
                                                 Style="{StaticResource McoChipRadioButtonStyle}" />
                                     </DataTemplate>
                                 </ItemsRepeater.ItemTemplate>
@@ -993,7 +996,7 @@
                         </Expander.Header>
 
                         <StackPanel Spacing="10">
-                            <ItemsRepeater x:Uid="Export_PageModeChoices" ItemsSource="{x:Bind ViewModel.Export.PageModeChoices}">
+                            <ItemsRepeater x:Uid="Export_PageModeChoices" ItemsSource="{x:Bind ViewModel.Export.PageModeChoices}" helpers:ArrowKeyFocus.IsEnabled="True">
                                 <ItemsRepeater.Layout>
                                     <UniformGridLayout
                                             ItemsStretch="Fill"
@@ -1004,10 +1007,11 @@
                                 <ItemsRepeater.ItemTemplate>
                                     <DataTemplate x:DataType="vm:ChoiceViewModel">
                                         <RadioButton
+                                                Command="{x:Bind SelectCommand}"
                                                 Content="{x:Bind Label}"
                                                 FontSize="14"
                                                 GroupName="PageMode"
-                                                IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                                                IsChecked="{x:Bind IsSelected, Mode=OneWay}"
                                                 Style="{StaticResource McoChipRadioButtonStyle}" />
                                     </DataTemplate>
                                 </ItemsRepeater.ItemTemplate>
@@ -1113,7 +1117,7 @@
                                     Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.Export.HasFileNameError), Mode=OneWay}" />
                             </StackPanel>
 
-                            <Grid ColumnSpacing="8">
+                            <Grid helpers:ArrowKeyFocus.IsEnabled="True" ColumnSpacing="8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="3*" />
                                     <ColumnDefinition Width="2*" />

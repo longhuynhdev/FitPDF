@@ -17,7 +17,7 @@
     <StackPanel Width="680" Spacing="12">
         <TextBlock x:Uid="Preview_PageModeLabel" Style="{StaticResource McoBodyStrongTextStyle}" />
 
-        <ItemsRepeater x:Uid="Preview_PageModeChoices" ItemsSource="{x:Bind ViewModel.Export.PageModeChoices}">
+        <ItemsRepeater x:Uid="Preview_PageModeChoices" ItemsSource="{x:Bind ViewModel.Export.PageModeChoices}" helpers:ArrowKeyFocus.IsEnabled="True">
             <ItemsRepeater.Layout>
                 <UniformGridLayout
                     ItemsStretch="Fill"
@@ -28,9 +28,10 @@
             <ItemsRepeater.ItemTemplate>
                 <DataTemplate x:DataType="vm:ChoiceViewModel">
                     <RadioButton
+                        Command="{x:Bind SelectCommand}"
                         Content="{x:Bind Label}"
                         GroupName="PreviewPageMode"
-                        IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                        IsChecked="{x:Bind IsSelected, Mode=OneWay}"
                         Style="{StaticResource McoChipRadioButtonStyle}" />
                 </DataTemplate>
             </ItemsRepeater.ItemTemplate>

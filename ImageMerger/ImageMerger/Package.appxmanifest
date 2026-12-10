@@ -11,7 +11,7 @@
   <Identity
     Name="SuikaDev.MinhChngi"
     Publisher="CN=2C0DCB2F-7CE8-40BF-B3FE-7E79E62A0668"
-    Version="1.0.2.0" />
+    Version="1.0.3.0" />
 
   <Properties>
     <DisplayName>ms-resource:AppDisplayName</DisplayName>
