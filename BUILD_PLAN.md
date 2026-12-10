@@ -1,18 +1,7 @@
 
-Kế hoạch build dự án từng phần. Mỗi phase kết thúc ở trạng thái **build được, chạy được, dùng thử được**.
-Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
-
-**Cách dùng với Claude Code:** gõ prompt dạng
-`Làm Phase 1 theo BUILD_PLAN.md. Giải thích các control mới bạn dùng.`
 
 | Phase | Nội dung | Ước tính | Mốc |
 |---|---|---|---|
-| 0 | Khởi tạo project | 2–4h | |
-| 1 | Màn hình trống, File Picker, danh sách thumbnail | 6–10h | |
-| 2 | Sắp xếp, xoá, nút Thêm ở cuối, kéo thả từ Explorer | 4–8h | |
-| 3 | Xuất PDF | 4–6h | **MVP** |
-| 4 | Xuất PNG/WebP ghép dọc và hộp thoại Export | 6–10h | |
-| 5 | Mức nén (presets) | 4–6h | |
 | 6 | Dự đoán dung lượng | 8–12h | Nền tảng cho Phase T |
 | T | Dung lượng mục tiêu (mặc định ≤ 20 MB, tự chọn mức nén) | 8–14h | **Selling point** |
 | 7 | Định dạng khó: HEIC, PDF đầu vào | 6–10h | |
@@ -21,113 +10,12 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
 | R | Đổi tên: hiển thị "Minh Chứng Ơi" (đã chốt), tên trong code (lên plan sau) | 1–4h | |
 | C | Tách nghiệp vụ ra thư viện `ImageMerger.Core` (làm dần, xen kẽ Phase 7–8) | 4–8h | |
 | P | Nhận ảnh từ iPhone qua Wi-Fi (Safari + mã QR) | 10–16h | |
-| E | Báo lỗi (crash) và góp ý từ người dùng | 8–14h | Trước khi lên Store |
+| E | Báo lỗi (crash) và góp ý từ người dùng | 8–14h | Đã lên Store (1.0.1) mà chưa có, nên làm sớm |
 | W | Bản web cho điện thoại (**đang cân nhắc, chưa làm**) | — | |
 
----
 
-## Phase 0 — Khởi tạo project
-
-**Học được:** cấu trúc project WinUI 3, `App.xaml`, `MainWindow`, NuGet.
-
-- [x] Tạo project bằng template **WinUI Blank App (Packaged)**, đặt tên `ImageMerger`.
-- [x] Đổi `TargetFramework` thành `net10.0-windows10.0.19041.0`, bật `<Nullable>enable</Nullable>`.
-- [x] Cập nhật Windows App SDK lên **1.8+**.
-- [x] Cài package: `Magick.NET-Q8-AnyCPU`. *(Ban đầu có `CommunityToolkit.Mvvm`, sau đã gỡ theo yêu cầu tech lead và thay bằng `INotifyPropertyChanged` tự viết.)*
-- [x] Tạo các thư mục `Models/`, `ViewModels/`, `Services/`, `Helpers/`, `Views/`.
-- [x] Tạo `MainPage.xaml` và cho `MainWindow` hiển thị trang này qua `Frame`.
-- [x] Tạo `MainViewModel` rỗng và gắn vào `MainPage` (property `ViewModel`).
-- [x] Khởi tạo git, thêm `.gitignore` cho Visual Studio.
-
-**Xong khi:** app chạy lên một cửa sổ trống, build không có warning nghiêm trọng.
-
----
-
-## Phase 1 — Màn hình trống, File Picker, danh sách thumbnail
-
-**Học được:** `x:Bind`, `ObservableCollection`, `ListView` + `DataTemplate`, `[RelayCommand]`, async trong UI, đổi `Visibility` theo trạng thái.
-
-- [x] `MainViewModel`: `ObservableCollection<ImageItemViewModel> Items`, `IsEmpty`, `HasItems`.
-- [x] Màn hình trống: chữ "Chưa có ảnh nào" và nút **Thêm ảnh** (`AccentButtonStyle`).
-- [x] `AddImagesCommand` mở `FileOpenPicker` (namespace `Microsoft.Windows.Storage.Pickers`) với `PickMultipleFilesAsync`. Bộ lọc file **chỉ `.png .jpg .jpeg`** ở phase này.
-- [x] `NaturalStringComparer`: sắp xếp file vừa chọn theo tên kiểu natural sort, rồi **nối vào cuối** `Items`.
-- [x] `ThumbnailService`: dùng Magick.NET đọc ảnh, `AutoOrient()`, resize cạnh dài khoảng 240 px, chuyển thành `BitmapImage`. Chạy nền, không làm đơ UI.
-- [x] `ImageItemViewModel`: `DisplayName`, `SizeText` (ví dụ `4032×3024 · 3.1 MB`), `Thumbnail`.
-- [x] `ListView` hiển thị: thumbnail, tên file, kích thước.
-
-**Xong khi:** chọn 10 ảnh, danh sách hiện đúng thứ tự natural sort, UI không bị đơ trong lúc tạo thumbnail.
-
----
-
-## Phase 2 — Sắp xếp, xoá, nút Thêm ở cuối, kéo thả từ Explorer
-
-**Học được:** `CanReorderItems`, `MenuFlyout`, `ListView.Footer`, sự kiện drag & drop (`DragOver`, `Drop`).
-
-- [x] Bật `CanReorderItems="True" CanDragItems="True" AllowDrop="True"` cho `ListView`.
-- [x] Nút tay cầm bên trái mỗi item, mở `MenuFlyout`: **Lên đầu / Lên 1 / Xuống 1 / Xuống cuối**.
-- [x] Nút **Xoá** bên phải mỗi item.
-- [x] Item giữ callback về `MainViewModel` để tự di chuyển hoặc xoá mình.
-- [x] **Hoàn tác khi xoá** (một ảnh hoặc "Xoá tất cả"): InfoBar trạng thái hiện "Đã xoá … khỏi danh sách" kèm nút **Hoàn tác**, hoàn tác được nhiều lần, ảnh về đúng vị trí cũ. Không tự đóng; đóng InfoBar hoặc có thông báo khác thì hết hoàn tác, lúc đó mới xoá file tạm nhận từ điện thoại. ⚠️ Chưa chạy thử trong app.
-- [x] Nút **Thêm ảnh** đặt trong `ListView.Footer`, luôn nằm sau ảnh cuối.
-- [x] `CommandBar` phía trên: **Thêm ảnh**, **Sắp xếp ▾** (theo tên, theo ngày), **Xoá hết**.
-- [x] Kéo file từ Explorer thả vào cửa sổ để thêm ảnh. Bỏ qua và báo các file không được hỗ trợ.
-
-**Xong khi:** sắp xếp được bằng cả kéo thả lẫn menu, xoá được, thêm được ảnh liên tục, kéo được file từ Explorer vào.
-
----
-
-## Phase 3 — Xuất PDF (MVP)
-
-**Học được:** `FileSavePicker`, `ProgressBar`, `InfoBar`, `CancellationToken`.
-
-- [x] Interface `IExporter` với `Task ExportAsync(IReadOnlyList<ImageSourceInfo>, ExportOptions, IProgress<double>, CancellationToken)`.
-- [x] `PdfExporter`: mỗi ảnh một trang, kích thước trang theo ảnh. Dùng Magick.NET, nén JPEG bên trong với quality 85.
-- [x] Nút **Xuất ảnh** trên `CommandBar` mở `FileSavePicker` với lựa chọn `.pdf`.
-- [x] Hiện `ProgressBar` khi đang xuất, có nút **Huỷ**.
-- [x] Hiện `InfoBar` khi xong (đường dẫn file, dung lượng) hoặc khi lỗi.
-
-**Xong khi:** gộp 20 ảnh thành PDF đúng thứ tự trên màn hình và mở được bằng trình đọc PDF. 🎉 **MVP hoàn thành.**
-
----
-
-## Phase 4 — Xuất PNG/WebP ghép dọc và hộp thoại Export
-
-**Học được:** `ContentDialog`, `RadioButtons`, `ComboBox`, `NumberBox`, `ColorPicker`.
-
-- [x] `ExportDialog` (`ContentDialog`): định dạng (PDF/PNG/WebP), chiều rộng tối đa, khoảng cách giữa các ảnh, màu nền.
-- [x] `ExportViewModel` giữ các tuỳ chọn và kiểm tra tính hợp lệ.
-- [x] `PngExporter` / `WebpExporter`: thu phóng các ảnh về cùng chiều rộng, ghép bằng `AppendVertically()`.
-- [x] Kiểm tra **giới hạn 16383 px của WebP** trước khi xuất. Nếu vượt: báo rõ và gợi ý giảm chiều rộng hoặc dùng PNG.
-- [x] Đặt `ResourceLimits` cho Magick.NET để tránh tràn RAM.
-
-**Xong khi:** xuất được ảnh dài PNG và WebP đúng thứ tự. Trường hợp vượt giới hạn WebP được báo lỗi tử tế, app không crash.
-
-> **Đã gỡ PNG/WebP:** sau Phase 5, app chỉ xuất PDF (lý do xem `CLAUDE.md`, mục Non-goals). Code ghép ảnh nằm ở git tag `before-pdf-only`.
-
----
-
-## Phase 5 — Mức nén (presets)
-
-**Học được:** `Slider`, đổi `Visibility` theo lựa chọn, bind enum vào UI.
-
-- [x] `CompressionPreset`: **Gốc / Cân bằng / Nhỏ gọn / Tuỳ chỉnh**. Bảng giá trị xem `CLAUDE.md` mục 3.1.
-- [x] Trong `ExportDialog`: chọn preset. Khi chọn **Tuỳ chỉnh** thì hiện `Slider` quality (1–100) và `NumberBox` chiều rộng tối đa.
-- [x] Các control chỉ hiện khi có ý nghĩa với định dạng đang chọn. Ví dụ: PNG không có slider quality mà có nút bật/tắt **giảm màu (PNG-8)**.
-- [x] Ghi chú ngắn trong UI rằng PNG là lossless, muốn nhỏ hơn thì giảm kích thước hoặc giảm màu.
-- [x] Các exporter nhận `Quality` và `MaxWidth` từ `ExportOptions`.
-
-**Xong khi:** cùng một bộ ảnh, xuất với 3 preset cho ra 3 file có dung lượng khác nhau rõ rệt.
-
-> **Đã gỡ PNG/WebP:** preset giờ chỉ gồm quality JPEG trong PDF và chiều rộng tối đa. Tuỳ chọn giảm màu PNG-8 đã bỏ.
-
-> **Giao diện mới (nhánh `redesign-export-bar`):** gỡ `ExportDialog` và `CommandBar`. Mức nén, nút Xuất PDF (Ctrl+E), tiến độ và kết quả nằm ở thanh đáy `MainPage`. Ô dung lượng ước tính đã có chỗ trong UI, chờ Phase 6 điền số.
-
----
 
 ## Phase 6 — Dự đoán dung lượng (selling point) ⭐
-
-**Học được:** debounce, huỷ tác vụ cũ, cập nhật UI từ luồng nền, đo lường và tinh chỉnh thuật toán.
-
 - [x] `ISizeEstimator` và `SampleSizeEstimator` theo thuật toán ở `CLAUDE.md` mục 3.2.
 - [x] Cache bản mẫu thu nhỏ (cạnh dài khoảng 512 px) cho mỗi ảnh. Tạo lại khi danh sách ảnh thay đổi.
 - [x] `ExportViewModel.EstimatedSizeText`, ví dụ `≈ 4.2 MB`. Hiện `ProgressRing` nhỏ trong lúc tính.
@@ -157,7 +45,9 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
 - Khi thêm, xoá ảnh, đổi khoảng trang PDF hoặc đổi giới hạn, app **tự chọn mức nén** để file ≤ giới hạn với chất lượng cao nhất có thể. Không cần nén thì giữ mức cao nhất.
 - Preset và slider hiện tại chuyển vào phần **Tuỳ chỉnh nâng cao**.
 
-### Thiết kế đề xuất (chưa chốt, xem lại trước khi code)
+> **Trạng thái:** đã code xong và đang chạy trong bản Store. Thang mức nén và hệ số hiệu chỉnh vẫn là **giá trị tạm**, chưa đo bằng ảnh thật, nên chưa đạt "Xong khi" bên dưới.
+
+### Thiết kế (đã làm theo, các bậc của thang vẫn tạm)
 1. **Thang mức nén** thay cho chỉ chỉnh quality: một danh sách các bậc `(quality, chiều rộng tối đa)`, xếp từ nét nhất đến nhẹ nhất. Ví dụ: `(95, gốc) → (85, gốc) → (85, 2560) → (80, 2048) → (75, 1600) → (70, 1280) → (65, 1024)`.
    - Lý do: với giấy tờ có chữ, quality quá thấp làm chữ bị nhoè và có vệt khối JPEG, còn giảm độ phân giải vừa phải vẫn đọc được. Phối hợp cả hai thì chữ giữ được rõ lâu hơn.
    - Dung lượng giảm dần theo bậc, nên **tìm nhị phân** trên thang (khoảng 3 lần ước tính). Đo ở Phase 6 cho thấy mỗi lần ước tính mất khoảng 0,07 s, đủ nhanh.
@@ -167,23 +57,24 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
 4. **Cách tính MB:** dùng `1 MB = 1.000.000 byte` khi so với giới hạn. Con số này nhỏ hơn `1024 × 1024`, nên file an toàn với cả những cổng tính theo cách còn lại.
 5. **Không đạt được giới hạn:** ví dụ riêng phần trang PDF giữ nguyên đã vượt giới hạn, hoặc bậc thấp nhất vẫn vượt. Báo rõ lý do bằng lời dễ hiểu, gợi ý bỏ bớt ảnh hoặc trang. Không tự giảm chất lượng xuống mức không đọc được.
 6. **Hiển thị:** kiểu `≈ 14,2 MB / 20 MB ✓`, kèm mô tả chất lượng bằng chữ (ví dụ "Rất nét", "Nét", "Đủ đọc") thay cho con số quality.
-7. **Chọn giới hạn:** vài nút chọn nhanh (2 / 5 / 10 / 20 MB) và ô nhập số.
+7. **Chọn giới hạn:** nút chọn nhanh **5 / 10 / 15 / 20 MB** và "Khác…" (ô nhập số, tối đa 1000 MB).
 
-### Cần chốt trước khi code
-- [ ] Các bậc của thang mức nén (thí nghiệm với ảnh giấy tờ thật).
-- [ ] Người dùng chỉnh tay ở phần nâng cao thì sao: tắt chế độ tự động, hay vẫn cảnh báo khi vượt giới hạn?
-- [ ] Danh sách nút chọn nhanh và cách hiển thị chất lượng bằng chữ.
-- [ ] Có nhớ giới hạn lần trước không (liên quan Phase 8, `LocalSettings`).
+### Đã chốt
+- [ ] Các bậc của thang mức nén: đang dùng đúng thang ví dụ ở mục 1 (`CompressionLadder`), **chưa thí nghiệm** với ảnh giấy tờ thật.
+- [x] Chỉnh tay ở phần nâng cao thì chuyển sang **chế độ Tự chỉnh**: tắt tự động, vẫn cảnh báo "Vượt giới hạn" khi ước tính vượt, có nút quay lại chế độ tự động.
+- [x] Nút chọn nhanh 5 / 10 / 15 / 20 MB + "Khác…". Chất lượng bằng chữ: "Rất nét" / "Nét" / "Đủ đọc" (`QualityGrade`).
+- [ ] Có nhớ giới hạn lần trước không (làm cùng phần Settings, `LocalSettings`).
 
 ### Task
-- [ ] Logic chọn bậc nén theo giới hạn, nằm trong Services (thuần C#, không phụ thuộc WinUI, test được).
-- [ ] UI chọn giới hạn ở thanh đáy, mặc định 20 MB.
-- [ ] Chuyển preset và slider vào `Expander` "Tuỳ chỉnh nâng cao".
-- [ ] Tự tính lại khi danh sách hoặc giới hạn thay đổi (debounce và huỷ lần tính trước như Phase 6).
-- [ ] Kiểm tra dung lượng thật sau khi xuất, tự xuất lại nếu vượt.
-- [ ] Thông báo khi không thể đạt giới hạn.
+- [x] Logic chọn bậc nén theo giới hạn, nằm trong Core (`TargetSizeSolver`, `CompressionLadder`), biên an toàn 90%.
+- [x] UI chọn giới hạn ở thanh đáy, mặc định 20 MB (`SizeMeter`).
+- [x] Chuyển preset và slider vào `Expander` "Tuỳ chỉnh nâng cao".
+- [x] Tự tính lại khi danh sách hoặc giới hạn thay đổi (debounce và huỷ lần tính trước như Phase 6).
+- [x] Kiểm tra dung lượng thật sau khi xuất, tự xuất lại ở bậc nhẹ hơn nếu vượt (tối đa 3 lần), vẫn vượt thì báo bằng `InfoBar`.
+- [x] Thông báo khi không thể đạt giới hạn ("N trang không vừa …"), kèm nút chọn giới hạn lớn hơn kế tiếp.
+- [ ] Unit test cho `TargetSizeSolver` (dùng `ISizeEstimator` giả), làm cùng C5.
 
-**Xong khi:** với khoảng 5 bộ ảnh thật và các giới hạn 2 / 5 / 20 MB, file xuất ra **luôn ≤ giới hạn**. Bậc được chọn không thấp hơn bậc tốt nhất có thể quá 1 bậc (so với cách thử xuất từng bậc).
+**Xong khi:** với khoảng 5 bộ ảnh thật và các giới hạn 5 / 10 / 20 MB, file xuất ra **luôn ≤ giới hạn**. Bậc được chọn không thấp hơn bậc tốt nhất có thể quá 1 bậc (so với cách thử xuất từng bậc).
 
 ---
 
@@ -193,7 +84,7 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
 
 - [ ] Thêm `.webp .heic .heif` vào bộ lọc picker và vào xử lý kéo thả (Magick.NET đọc trực tiếp).
   - [x] `.heic .heif` đã thêm vào `SupportedFormats` (làm sớm cho Phase P: ảnh HEIC gửi qua "Chọn tệp" trên iPhone). Magick.NET bản NuGet **đọc** được HEIC nhưng **không ghi** được, nên không tự tạo ảnh mẫu được. ⚠️ Chưa test với ảnh HEIC thật (thumbnail, xoay EXIF, ước tính, xuất PDF).
-  - [ ] `.webp`.
+  - [x] `.webp`: thêm vào `SupportedFormats` (picker, kéo thả, nhận từ điện thoại đều dùng danh sách này). WebP động chỉ lấy khung đầu. ⚠️ Chưa chạy thử trong app.
 - [x] **PDF đầu vào, Bước 1: merge giữ nguyên trang** (đã chốt). Dùng **PdfPig** (Apache 2.0) ghi toàn bộ file PDF đầu ra và gỡ `JpegPdfWriter`.
   - Mỗi file PDF là **một item đã thu gọn** trong danh sách: thumbnail trang 1 (render bằng `Windows.Data.Pdf`), dòng phụ dạng `PDF · 20 trang · 1.2 MB`. Item di chuyển và xoá như một khối.
   - Xuất: trang PDF được **chép nguyên** (giữ chữ, bôi đen được), không nén. Ảnh vẫn nén JPEG như trước.
@@ -208,7 +99,7 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
   - Ước tính dung lượng ≈ dung lượng file × số trang chọn / tổng số trang (gần đúng, vì font và tài nguyên dùng chung giữa các trang).
 - [ ] *(Stretch, chỉ làm nếu cần)* **Bước 2 cũ: mở rộng item PDF ra danh sách trang** (`Expander`), xoá và sắp xếp từng trang có thumbnail. Ô nhập khoảng trang đã làm được xoá, sắp xếp và lấy một đoạn; Bước 2 chỉ thêm việc **nhìn thấy** trang. Đây là phần UI khó nhất (ListView kéo thả lồng trong ListView kéo thả), nên chỉ làm nếu dùng thực tế mà hay phải mở file ra để tra số trang. Phương án nhẹ hơn: tooltip xem trước trang.
 - *(Ngoài phạm vi)* **Tách một file thành nhiều file.** Khi cần thì dùng trình duyệt (In → chọn trang → Lưu dưới dạng PDF) hoặc PDFsam Basic. Nếu sau này cần thường xuyên, ý tưởng là chèn "vạch cắt" giữa các item, mỗi đoạn xuất thành một file riêng (`ten_1.pdf`, `ten_2.pdf`…).
-- [ ] **Nén ảnh nhúng trong PDF đầu vào (giữ chữ và lớp OCR)**: đã code (Mức 2 bên dưới), ⚠️ **chưa build, chưa chạy thử**.
+- [ ] **Nén ảnh nhúng trong PDF đầu vào (giữ chữ và lớp OCR)**: đã code và commit (Mức 2 bên dưới), ⚠️ **chưa thử đủ các loại PDF** trong danh sách kiểm tra.
   > **Đã chốt:** làm thẳng **Mức 2**, bỏ qua Mức 1 (phân loại trang). Lý do: với trang scan, nén lại ảnh nhúng giảm dung lượng gần bằng render lại trang, mà vẫn giữ chữ, link và lớp OCR. Render trang thành ảnh (mất OCR) chỉ còn là phương án dự phòng, chưa làm (xem việc tiếp theo bên dưới).
   >
   > **Thư viện:** vẫn **PdfPig**, không thêm thư viện. PdfPig ghi từng object ngay khi chép trang, và mọi stream đều đi qua `TokenWriter.WriteStream` (`protected virtual`). `ImageReplacingTokenWriter` override hàm này để thay stream ảnh bằng bản đã nén. Hook không biết stream thuộc object nào ở file nguồn, nên ảnh được khớp bằng **SHA-256 của nội dung stream**. *Đã cân nhắc PDFsharp và bỏ:* bản 6.5.0 trở đi là AGPL (bắt buộc nạp license khi chạy), bản MIT cuối (6.2.4) không còn cập nhật, và PDFsharp nạp cả file vào RAM.
@@ -222,7 +113,7 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
   > - Ước tính: mỗi ảnh nhúng có bản mẫu 512 px như ảnh thường (ảnh xám giữ 1 kênh). Phần còn lại của PDF = `(dung lượng file − tổng ảnh nén được) / số trang`, chia đều cho các trang đã chọn. Lần đầu tính một PDF lớn sẽ lâu hơn (phải giải mã ảnh mẫu), các lần sau dùng cache.
   >
   > **Cần kiểm tra khi chạy thử:**
-  > - [ ] Build được (code viết khi chưa build; API PdfPig đã đối chiếu bằng reflection trên DLL 0.1.16).
+  > - [x] Build được.
   > - [ ] PDF scan màu, scan xám, scan có OCR (bôi đen được sau khi nén), file Word có ảnh, file chữ thuần (dung lượng gần như không đổi), PDF có ảnh trong suốt (logo PNG).
   > - [ ] Mở file xuất bằng Edge, Acrobat Reader và trình xem của cổng nộp: ảnh đúng màu, không bị đảo màu hay lệch.
   > - [ ] Sai số ước tính với PDF scan; log `[PdfImages]` và `[SizeEstimate]` trong cửa sổ Output.
@@ -240,12 +131,14 @@ Bối cảnh chung của dự án nằm trong `CLAUDE.md`.
 ## Phase 8 — Trau chuốt và đóng gói (v1.0)
 
 - [ ] Nhớ tuỳ chọn xuất lần trước (`ApplicationData.Current.LocalSettings`).
-- [ ] Phím tắt: `Ctrl+O` thêm ảnh, `Delete` xoá, `Ctrl+E` xuất (`KeyboardAccelerator`).
-- [ ] Hỗ trợ theme Sáng/Tối, nền `Mica` cho cửa sổ.
+- [ ] Phím tắt (`KeyboardAccelerator`): `Ctrl+E` xuất đã có; còn thiếu `Ctrl+O` thêm ảnh, `Delete` xoá.
+- [x] Theme Sáng/Tối theo hệ thống, bảng màu riêng (`Theme/MinhChungOi.Theme.xaml`).
+- [ ] Nền `Mica`: chưa làm. Cần chốt có làm không, vì app đã có bảng màu nền riêng.
 - [ ] Kiểm tra với 50+ ảnh: RAM, tốc độ, ListView cuộn mượt.
-- [ ] Đặt icon app và tên hiển thị trong `Package.appxmanifest`. Icon trong `Assets/` hiện vẫn là placeholder của template.
-- [ ] Dọn manifest: bỏ `systemai:Capability systemAIModels` (không dùng), bỏ `TargetDeviceFamily Windows.Universal` (chỉ cần `Windows.Desktop`).
-- [ ] Đóng gói MSIX và cài thử trên một máy khác (hoặc máy ảo).
+- [x] Đặt icon app (`Assets/AppIcon.svg` và các ảnh logo) và tên hiển thị trong `Package.appxmanifest`.
+- [x] Dọn manifest: đã bỏ `systemAIModels` và `Windows.Universal`.
+- [ ] Đóng gói MSIX và cài thử trên một máy sạch (Windows Sandbox), bằng tài khoản không phải admin: kiểm tra luôn luật tường lửa (Phase P).
+- [ ] Bắt lỗi toàn cục: hiện chưa có handler nào trong `App.xaml.cs`, app crash thì chỉ thấy qua Partner Center → Health. Làm ở Phase E1.
 
 ### Phát hành lên Microsoft Store (đã chọn Store, không làm `.msi`)
 > Lý do: Store ký số giúp (không bị SmartScreen cảnh báo), tự cập nhật, tự cài Windows App Runtime. `.msi` cần chuyển sang unpackaged (mất `ApplicationData`, `LocalSettings`) và cần mua chứng chỉ ký code.
@@ -370,7 +263,7 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
   > **Đã làm:** thêm `desktop2:FirewallRules` (inbound TCP, `Profile="all"`, không ghi cổng) vào `Package/Extensions` (đặt ở `Application/Extensions` thì đăng ký gói báo lỗi 0x80080204). **Cần thử:** cài MSIX trên máy sạch (hoặc Windows Sandbox) bằng tài khoản không phải admin, kiểm tra không hiện cảnh báo, có luật trong `Get-NetFirewallRule`, và điện thoại mở được trang.
 - [x] **HEIC:** chọn ảnh trong Thư viện ảnh qua Safari với `accept="image/*"`, kiểm tra iOS gửi JPEG hay HEIC. Nếu là HEIC thì phải làm phần HEIC của Phase 7 trước.
   > **Kết quả:** chọn 7 ảnh HEIC từ "Thư viện ảnh" thì iOS tự chuyển sang **JPEG** (đuôi `.jpeg`) trước khi gửi. Không cần Phase 7 cho Phase P. Chưa thử đường "Chọn tệp" (app Tệp): đường này có thể gửi nguyên file HEIC.
-- [ ] **Trimming:** app bật `PublishTrimmed`. Kiểm tra Kestrel chạy đúng ở bản publish Release (code đã dùng `CreateSlimBuilder` và handler `RequestDelegate` để hợp với trimming, nhưng chưa publish thử). Đo dung lượng gói MSIX tăng thêm bao nhiêu.
+- [x] **Trimming:** app bật `PublishTrimmed`. Bản trim đã cài và nhận từ điện thoại được (xem Phase C, bước C1). Chưa đo dung lượng gói MSIX tăng thêm bao nhiêu.
 
 ### Task
 **P1. Server tối thiểu**
@@ -504,6 +397,14 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 - [ ] Frontend: React + Vite hay lựa chọn khác.
 - [ ] Hosting và ngân sách hằng tháng.
 - [ ] Cập nhật `CLAUDE.md` mục 2: "đa nền tảng" đang nằm trong Non-goals.
+
+---
+
+## Nợ kỹ thuật (bàn trước khi làm Settings và Phase E)
+
+- [ ] `ExportViewModel.cs` khoảng 880 dòng, gộp giới hạn, chế độ tự động/tự chỉnh, ước tính, xuất và xuất lại. Settings (nhớ giới hạn, chế độ) sẽ sửa vào đây nhiều, nên cân nhắc tách trước.
+- [ ] `MainPage.xaml` khoảng 1240 dòng: tách bớt thành `UserControl` (như `SizeMeter`).
+- [ ] `App.xaml.cs` vẫn là code template (namespace dạng khối, nhiều `using` thừa). Dọn khi thêm bắt lỗi toàn cục.
 
 ---
 
