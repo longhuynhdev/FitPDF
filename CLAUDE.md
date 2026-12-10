@@ -16,8 +16,6 @@
   - Tên trong code (namespace, repo, project) dùng **tiếng Anh**, hiện tại vẫn là `ImageMerger`. Sẽ đổi sang tên tiếng Anh khác, xem `BUILD_PLAN.md` Phase R.
 - **Tagline (chưa chốt, đang cân nhắc):**
 - **Lưu ý khi đặt tên và viết nội dung:** không dùng từ pháp lý ("chứng thực", "công chứng", "sao y"), không làm giống app hoặc cổng của nhà nước. Ghi rõ đây là công cụ miễn phí, không phải dịch vụ của cơ quan nhà nước.
-
-Đây đồng thời là **dự án học WinUI 3** của tôi, nên:
 - Ưu tiên code **dễ đọc, đúng chuẩn MVVM** hơn là code ngắn hoặc "thông minh".
 
 ---
@@ -33,14 +31,13 @@
 ### Không làm ở giai đoạn đầu (Non-goals)
 - Chỉnh sửa ảnh (crop, filter, vẽ), OCR.
 - Ghép dạng lưới hoặc bố cục tự do.
-- Xuất ảnh dài PNG/WebP. Đã làm ở Phase 4–5 rồi gỡ để tập trung vào PDF (code cũ ở git tag `before-pdf-only`). PNG/WebP là định dạng một ảnh, ghép dài thì gặp giới hạn 16383 px của WebP và tốn RAM. Nếu cần làm lại (ví dụ gửi qua ứng dụng chat), cân nhắc dùng JPEG.
 - Đồng bộ cloud, đa nền tảng (macOS/Linux).
 
 ---
 
 ## 3. Selling point: file PDF vừa giới hạn của cổng nộp
 
-Các cổng nộp minh chứng và hồ sơ thường giới hạn dung lượng file (2, 5, 10, 20 MB...). Phần lớn công cụ gộp ảnh chỉ có nút "Xuất": người dùng không biết file ra nặng bao nhiêu, nộp lên bị từ chối rồi phải làm lại. Người trung niên lại thường không hiểu "quality 85" là gì.
+Các cổng nộp minh chứng và hồ sơ thường giới hạn dung lượng file (5, 10, 15, 20 MB...). Phần lớn công cụ gộp ảnh chỉ có nút "Xuất": người dùng không biết file ra nặng bao nhiêu, nộp lên bị từ chối rồi phải làm lại. Người trung niên lại thường không hiểu "quality 85" là gì.
 
 ### 3.0. Dung lượng mục tiêu (tính năng chính)
 
