@@ -6,7 +6,6 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="using:ImageMerger"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    Title="Minh Chứng Ơi"
     mc:Ignorable="d">
     <Grid x:Name="RootGrid" Background="{ThemeResource McoSurfaceBrush}">
         <Grid.RowDefinitions>
@@ -14,13 +13,13 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- The app name is a brand, the same in every language. -->
+        <!-- Brand differs per language: Minh Chứng Ơi in Vietnamese, FitPDF in English. -->
         <TitleBar
             x:Name="AppTitleBar"
+            x:Uid="AppTitleBar"
             Height="{StaticResource McoTitleBarHeight}"
             Background="{ThemeResource McoSurfaceBrush}"
-            BackRequested="OnBackRequested"
-            Title="Minh Chứng Ơi">
+            BackRequested="OnBackRequested">
             <TitleBar.IconSource>
                 <ImageIconSource ImageSource="Assets/AppIcon.ico" />
             </TitleBar.IconSource>

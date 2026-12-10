@@ -4,6 +4,15 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppDescription" xml:space="preserve">
+    <value>Gộp ảnh và PDF thành một file PDF vừa giới hạn dung lượng</value>
+  </data>
+  <data name="AppDisplayName" xml:space="preserve">
+    <value>Minh Chứng Ơi</value>
+  </data>
+  <data name="AppTitleBar.Title" xml:space="preserve">
+    <value>Minh Chứng Ơi</value>
+  </data>
   <data name="Clipboard_PastedFileName" xml:space="preserve">
     <value>Ảnh dán {0}</value>
   </data>
@@ -52,10 +61,10 @@
   <data name="Export_DoneTitle.Text" xml:space="preserve">
     <value>Xong rồi! Sẵn sàng để nộp</value>
   </data>
-  <data name="Export_ExportAnywayText.Text" xml:space="preserve">
+  <data name="Export_ExportAnyway" xml:space="preserve">
     <value>Vẫn xuất PDF</value>
   </data>
-  <data name="Export_ExportButtonText.Text" xml:space="preserve">
+  <data name="Export_ExportPdf" xml:space="preserve">
     <value>Xuất PDF</value>
   </data>
   <data name="Export_ExportingHint.Text" xml:space="preserve">
@@ -524,7 +533,7 @@
     <value> trong phần mềm đó.</value>
   </data>
   <data name="Phone_HelpAntivirusStart.Text" xml:space="preserve">
-    <value>• Nếu máy có phần mềm diệt virus có tường lửa riêng (Kaspersky, ESET, Bkav…), hãy cho phép </value>
+    <value>• Nếu máy có phần mềm diệt virus có tường lửa riêng (Kaspersky, ESET…), hãy cho phép </value>
   </data>
   <data name="Phone_HelpCameraBold.Text" xml:space="preserve">
     <value>Camera</value>

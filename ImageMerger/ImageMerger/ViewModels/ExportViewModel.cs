@@ -235,6 +235,8 @@ public sealed partial class ExportViewModel : BindableBase
 
     public bool IsMeterMuted => _itemCount > 0 && !_isDone && (IsEstimating || _estimate is null);
 
+    public string ExportButtonText => Localizer.Get(IsOverLimit ? "Export_ExportAnyway" : "Export_ExportPdf");
+
     public bool IsOverLimit =>
         _itemCount > 0 && (_isDone ? _doneBytes > LimitBytes
             : IsAutoMode ? _autoResult is { Fits: false }
@@ -895,7 +897,7 @@ public sealed partial class ExportViewModel : BindableBase
         OnPropertiesChanged(
             nameof(LimitMb), nameof(LimitBytes),
             nameof(MeterCaption), nameof(MeterValueText), nameof(MeterLimitText), nameof(MeterBytes),
-            nameof(MeterPillText), nameof(IsMeterMuted), nameof(IsOverLimit),
+            nameof(MeterPillText), nameof(IsMeterMuted), nameof(IsOverLimit), nameof(ExportButtonText),
             nameof(StatusTone), nameof(StatusTitle), nameof(StatusDetail), nameof(HasStatus), nameof(HasStatusDetail),
             nameof(IsStatusOk), nameof(IsStatusBusy), nameof(IsStatusInfo), nameof(IsStatusWarning),
             nameof(IsCannotFit), nameof(CannotFitTitle), nameof(CannotFitMessage),

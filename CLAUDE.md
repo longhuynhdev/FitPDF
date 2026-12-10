@@ -12,7 +12,7 @@
 - **Người dùng mục tiêu:** người trung niên, nhân viên văn phòng ở Việt Nam cần nộp minh chứng và hồ sơ lên các cổng thông tin.
 - **Miễn phí, không kiếm tiền.** Mục tiêu là hỗ trợ người dùng. Khi phải chọn, ưu tiên **sự thuận tiện cho người dùng** hơn là thêm tính năng.
 - **Tên:**
-  - Tên hiển thị cho người dùng: **Minh Chứng Ơi** (đã chốt).
+  - Tên hiển thị cho người dùng: **Minh Chứng Ơi** (bản tiếng Việt) và **FitPDF** (bản tiếng Anh), đều đã chốt và đặt trên Partner Center. Tên lấy từ key `AppDisplayName` trong `.resw`, không viết cứng.
   - Tên trong code (namespace, repo, project) dùng **tiếng Anh**, hiện tại vẫn là `ImageMerger`. Sẽ đổi sang tên tiếng Anh khác, xem `BUILD_PLAN.md` Phase R.
 - **Tagline (chưa chốt, đang cân nhắc):**
 - **Lưu ý khi đặt tên và viết nội dung:** không dùng từ pháp lý ("chứng thực", "công chứng", "sao y"), không làm giống app hoặc cổng của nhà nước. Ghi rõ đây là công cụ miễn phí, không phải dịch vụ của cơ quan nhà nước.

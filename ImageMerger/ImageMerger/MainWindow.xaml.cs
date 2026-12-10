@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using ImageMerger.Helpers;
 using ImageMerger.Services;
 using ImageMerger.Services.Compression;
 using ImageMerger.Services.Export;
@@ -33,6 +34,8 @@ public sealed partial class MainWindow : Window
     public MainWindow(SettingsService settings)
     {
         InitializeComponent();
+        // Window is not a DependencyObject, so x:Uid can't set its title.
+        Title = Localizer.Get("AppDisplayName");
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);

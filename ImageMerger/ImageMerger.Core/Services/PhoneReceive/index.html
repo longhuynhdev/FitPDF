@@ -90,7 +90,7 @@
 </style>
 </head>
 <body>
-<header>Minh Chứng Ơi</header>
+<header data-t="brand">Minh Chứng Ơi</header>
 <main>
 <h1 data-t="title">Gửi ảnh lên máy tính</h1>
 <p class="hint" data-t="hint">Chụp ảnh mới hoặc chọn ảnh có sẵn.</p>
@@ -110,6 +110,7 @@
   // The app sets <html lang> to its own language; the Vietnamese text in the markup is the fallback.
   const TEXT = {
     vi: {
+      brand: "Minh Chứng Ơi",
       title: "Gửi ảnh lên máy tính",
       hint: "Chụp ảnh mới hoặc chọn ảnh có sẵn.",
       pick: "Chụp hoặc chọn ảnh",
@@ -125,6 +126,7 @@
       retry: "Gửi lại",
     },
     en: {
+      brand: "FitPDF",
       title: "Send photos to your computer",
       hint: "Take a new photo or choose existing ones.",
       pick: "Take or choose photos",

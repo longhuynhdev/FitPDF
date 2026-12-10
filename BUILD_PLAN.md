@@ -162,6 +162,13 @@
 
 **Xong khi:** Start menu, thanh tiêu đề và taskbar đều hiện "Minh Chứng Ơi".
 
+### R3. Tên tiếng Anh "FitPDF" (đã chốt)
+- Người nước ngoài khó đọc và nhớ "Minh Chứng Ơi". Bản tiếng Anh dùng **FitPDF**: nhấn vào điểm mạnh là file vừa giới hạn dung lượng.
+- [x] Đặt tên FitPDF trên Partner Center (trạng thái "Reserved for this app"). ⚠️ Tên chỉ được giữ có hạn (khoảng 3 tháng), phải gửi bản dùng tên này trước khi hết hạn.
+- [x] Manifest dùng `ms-resource:AppDisplayName`; thanh tiêu đề (`x:Uid="AppTitleBar"`), tiêu đề cửa sổ (code-behind), header trang upload, dòng hướng dẫn diệt virus đều lấy tên theo ngôn ngữ.
+- [ ] Partner Center: thêm trang Store **English (United States)** với tên FitPDF, gửi bản cập nhật.
+- [ ] Cài thử: Start menu và taskbar hiện đúng tên theo ngôn ngữ (có thể phải gỡ app cài lại).
+
 ### R2. Đổi tên trong code sang tên tiếng Anh (lên plan sau)
 - Lý do: app thuần Việt, nhưng code theo chuẩn tiếng Anh thì có lợi khi xin việc sau này.
 - [x] Chọn tên tiếng Anh.

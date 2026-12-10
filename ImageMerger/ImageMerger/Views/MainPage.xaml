@@ -56,8 +56,6 @@
                         <Setter Target="ExportButton.Style" Value="{StaticResource McoButtonStyle}" />
                         <Setter Target="ExportButtonIcon.Glyph" Value="&#xE7BA;" />
                         <Setter Target="ExportButtonIcon.Foreground" Value="{ThemeResource SystemFillColorCautionBrush}" />
-                        <Setter Target="ExportButtonText.Visibility" Value="Collapsed" />
-                        <Setter Target="ExportAnywayText.Visibility" Value="Visible" />
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
@@ -1136,12 +1134,7 @@
                                             x:Name="ExportButtonIcon"
                                             Glyph="&#xE896;"
                                             Style="{StaticResource McoCommandIconStyle}" />
-                                        <TextBlock x:Uid="Export_ExportButtonText" x:Name="ExportButtonText" />
-                                        <!-- Swapped in by ExportOverLimitState; a Setter value can't come from x:Uid. -->
-                                        <TextBlock
-                                            x:Name="ExportAnywayText"
-                                            x:Uid="Export_ExportAnywayText"
-                                            Visibility="Collapsed" />
+                                        <TextBlock Text="{x:Bind ViewModel.Export.ExportButtonText, Mode=OneWay}" />
                                     </StackPanel>
                                 </Button>
                                 <Button
