@@ -3,6 +3,8 @@ using ImageMerger.Models;
 using ImageMerger.Services;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
+// The PageRangeError property below hides the Core type of the same name.
+using RangeError = ImageMerger.Helpers.PageRangeError;
 
 namespace ImageMerger.ViewModels;
 
@@ -38,7 +40,7 @@ public sealed partial class ImageItemViewModel : BindableBase
         Path = path;
         DisplayName = System.IO.Path.GetFileName(path);
         IsPdf = SupportedFormats.IsPdf(path);
-        _kindText = IsPdf ? "PDF" : isFromPhone ? "Ảnh từ điện thoại" : "Ảnh";
+        _kindText = IsPdf ? "PDF" : Localizer.Get(isFromPhone ? "Item_KindPhoneImage" : "Item_KindImage");
 
         var fileInfo = new FileInfo(path);
         _fileSizeBytes = fileInfo.Length;
@@ -99,14 +101,23 @@ public sealed partial class ImageItemViewModel : BindableBase
     {
         if (_pdfPageCount == 0) return;
 
-        if (PageRangeParser.TryParse(_pageRangeText, _pdfPageCount, out IReadOnlyList<int>? pages, out string error))
+        if (PageRangeParser.TryParse(_pageRangeText, _pdfPageCount, out IReadOnlyList<int>? pages, out RangeError? error))
         {
             _selectedPages = pages;
             PageCount = pages?.Count ?? _pdfPageCount;
         }
-        PageRangeError = error;
+        PageRangeError = error is null ? "" : Describe(error);
         _pagesChangedCallback(this);
     }
+
+    private static string Describe(RangeError error) => error.Kind switch
+    {
+        PageRangeErrorKind.InvalidPart => Localizer.Format("PageRange_InvalidPart", error.Part),
+        PageRangeErrorKind.Reversed => Localizer.Format("PageRange_Reversed", error.Part, error.Last, error.First),
+        PageRangeErrorKind.Empty => Localizer.Get("PageRange_Empty"),
+        PageRangeErrorKind.PageZero => Localizer.Get("PageRange_PageZero"),
+        _ => Localizer.Plural("PageRange_OutOfRange", error.PageCount),
+    };
 
     /// <summary>Returns export/estimation sources in output order; PDFs with no range yield a single whole-file entry.</summary>
     public IEnumerable<ImageSourceInfo> GetSources()
@@ -156,8 +167,8 @@ public sealed partial class ImageItemViewModel : BindableBase
         FirstPageText = firstPage.ToString();
         LastPageText = PageCount > 1 ? lastPage.ToString() : "";
         PageNumberToolTip = PageCount > 1
-            ? $"Trang {firstPage} đến {lastPage}"
-            : $"Trang {firstPage}";
+            ? Localizer.Format("Item_PageRangeToolTip", firstPage, lastPage)
+            : Localizer.Format("Item_PageToolTip", firstPage);
     }
 
     public bool IsFirst
@@ -234,7 +245,7 @@ public sealed partial class ImageItemViewModel : BindableBase
                 _pdfPageCount = pdf.PageCount;
                 OnPropertyChanged(nameof(IsPageRangeEnabled));
                 ApplyPageRange();
-                SizeText = $"{_kindText} {pdf.PageCount} trang · {FileSizeFormatter.Format(_fileSizeBytes)}";
+                SizeText = $"{_kindText} {Localizer.Plural("Item_PdfPages", pdf.PageCount)} · {FileSizeFormatter.Format(_fileSizeBytes)}";
                 Thumbnail = await BitmapFactory.CreateAsync(pdf.EncodedPng);
                 return true;
             }

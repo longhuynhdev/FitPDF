@@ -117,6 +117,7 @@ ImageMerger/                         // thư mục solution, chứa ImageMerger.
 │   ├─ Models/
 │   │   ├─ ImageSourceInfo.cs        // Path, PageIndex?, PixelWidth, PixelHeight
 │   │   ├─ ExportOptions.cs          // Preset, Quality, MaxWidth
+│   │   ├─ SourceReadException.cs    // file đầu vào không đọc được (app dịch thành thông báo)
 │   │   ├─ CompressionPreset.cs
 │   │   └─ PresetSettings.cs
 │   ├─ Services/
@@ -130,6 +131,9 @@ ImageMerger/                         // thư mục solution, chứa ImageMerger.
 │   │   ├─ Compression/
 │   │   │   ├─ ISizeEstimator.cs
 │   │   │   └─ SampleSizeEstimator.cs
+│   │   ├─ Diagnostics/
+│   │   │   ├─ ErrorLog.cs           // ghi log lỗi/crash vào LocalFolder\ErrorLogs (đồng bộ, không ném lỗi)
+│   │   │   └─ ErrorReportSanitizer.cs // bỏ đường dẫn, tên user, tên máy khỏi log
 │   │   └─ PhoneReceive/
 │   │       ├─ PhoneReceiveServer.cs // Kestrel: trang upload + nhận file, token trong URL
 │   │       ├─ ReceivedFileStore.cs  // file tạm nhận được (TemporaryFolder\PhoneReceive) và việc dọn dẹp
@@ -145,19 +149,25 @@ ImageMerger/                         // thư mục solution, chứa ImageMerger.
     │   ├─ ImageItemViewModel.cs     // Thumbnail, DisplayName, Move/Remove commands
     │   ├─ ExportViewModel.cs        // tuỳ chọn xuất + EstimatedSize
     │   ├─ PreviewViewModel.cs       // xem trước bố cục trang từ thumbnail
-    │   └─ PhoneReceiveViewModel.cs  // bật/tắt server, mã QR, số ảnh đã nhận
+    │   ├─ PhoneReceiveViewModel.cs  // bật/tắt server, mã QR, số ảnh đã nhận
+    │   └─ SettingsViewModel.cs      // theme, ngôn ngữ, khởi động lại
     ├─ Services/
     │   ├─ FilePickerService.cs      // Microsoft.Windows.Storage.Pickers
     │   ├─ ClipboardImageService.cs  // Ctrl+V: file hoặc ảnh trong clipboard → file tạm PNG
+    │   ├─ SettingsService.cs        // LocalSettings: theme, ngôn ngữ, giới hạn dung lượng
+    │   ├─ AppLanguage.cs            // vi-VN / en-US, PrimaryLanguageOverride (cần khởi động lại)
     │   └─ PdfThumbnailService.cs    // thumbnail PDF bằng Windows.Data.Pdf (chỉ có trên Windows)
     ├─ Helpers/
     │   ├─ BindableBase.cs, RelayCommand.cs  // MVVM tự viết
     │   ├─ BitmapFactory.cs          // byte[] PNG/JPEG → BitmapImage
+    │   ├─ Localizer.cs              // đọc chuỗi trong .resw (Get, Format, Plural)
     │   └─ XamlFunctions.cs
-    └─ Views/
-        ├─ MainPage.xaml             // tuỳ chọn xuất nằm ở thanh đáy (đã gỡ ExportDialog)
-        ├─ PhoneReceiveDialog.xaml   // mã QR để điện thoại gửi ảnh lên
-        └─ PreviewDialog.xaml        // xem trước bố cục, chọn khổ trang
+    ├─ Views/
+    │   ├─ MainPage.xaml             // tuỳ chọn xuất nằm ở thanh đáy (đã gỡ ExportDialog)
+    │   ├─ PhoneReceiveDialog.xaml   // mã QR để điện thoại gửi ảnh lên
+    │   ├─ PreviewDialog.xaml        // xem trước bố cục, chọn khổ trang
+    │   └─ SettingsPage.xaml         // trang Cài đặt (nút bánh răng trên thanh tiêu đề)
+    └─ Strings/{vi-VN,en-US}/Resources.resw  // chuỗi hiển thị
 ```
 
 Namespace giữ như cũ (`ImageMerger.Models`, `ImageMerger.Services...`, `ImageMerger.Helpers`) dù file nằm ở project nào.
@@ -177,7 +187,7 @@ Namespace giữ như cũ (`ImageMerger.Models`, `ImageMerger.Services...`, `Imag
 - Cập nhật UI từ luồng nền qua `DispatcherQueue.TryEnqueue`.
 - Mọi đối tượng `MagickImage` / `MagickImageCollection` đều dùng `using`.
 - Đặt tên: class/method dùng `PascalCase`, field private dùng `_camelCase`, file XAML trùng tên class.
-- Chuỗi hiển thị cho người dùng viết bằng tiếng Việt. Có thể chuyển sang `.resw` sau.
+- Chuỗi hiển thị nằm trong `Strings/vi-VN/Resources.resw` và `Strings/en-US/Resources.resw` (thêm chuỗi mới thì thêm vào **cả hai** file). XAML dùng `x:Uid`, code dùng `Localizer`. Không viết chữ hiển thị cứng trong XAML hay C#. Core không chứa chữ hiển thị: trả mã lỗi để app dịch.
 - Comment trong code viết bằng **tiếng Anh**, cô đọng; chỉ giải thích *tại sao* (ràng buộc kỹ thuật, bẫy dễ gặp, quyết định không hiển nhiên). Không comment nhắc lại điều code đã rõ, không viết giải thích học WinUI hay tham chiếu phase/tài liệu (`BUILD_PLAN`, `DESIGN_SPEC`) trong code.
 
 ---

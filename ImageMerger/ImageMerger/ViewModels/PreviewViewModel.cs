@@ -32,14 +32,14 @@ public sealed partial class PreviewPageViewModel : BindableBase
     }
 
     public static PreviewPageViewModel ForImage(ImageItemViewModel item, int pageNumber) =>
-        new($"Trang {pageNumber}", item.Thumbnail, item.Source?.PixelWidth ?? 0, item.Source?.PixelHeight ?? 0)
+        new(Localizer.Format("Preview_PageLabel", pageNumber), item.Thumbnail, item.Source?.PixelWidth ?? 0, item.Source?.PixelHeight ?? 0)
         {
             ImagePath = item.Path,
         };
 
     public static PreviewPageViewModel ForPdfPage(ImageItemViewModel item, int pdfPageIndex, int pageNumber)
     {
-        var page = new PreviewPageViewModel($"Trang {pageNumber}", null, 0, 0)
+        var page = new PreviewPageViewModel(Localizer.Format("Preview_PageLabel", pageNumber), null, 0, 0)
         {
             PdfPath = item.Path,
             PdfPageIndex = pdfPageIndex,

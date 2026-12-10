@@ -1,3 +1,4 @@
+using ImageMerger.Helpers;
 using ImageMerger.Services.PhoneReceive;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Graphics.Imaging;
@@ -37,7 +38,7 @@ public sealed class ClipboardImageService
         RandomAccessStreamReference reference = await content.GetBitmapAsync();
         using IRandomAccessStreamWithContentType source = await reference.OpenReadAsync();
 
-        string path = _store.CreatePath($"Ảnh dán {++_pastedImageCount}.png");
+        string path = _store.CreatePath(Localizer.Format("Clipboard_PastedFileName", ++_pastedImageCount) + ".png");
         try
         {
             await SaveAsPngAsync(source, path);

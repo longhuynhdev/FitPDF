@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentDialog
     x:Class="ImageMerger.Views.PhoneReceiveDialog"
+    x:Uid="Phone_Dialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:helpers="using:ImageMerger.Helpers"
-    Title="Nhận ảnh từ điện thoại"
-    CloseButtonText="Đóng"
     DefaultButton="Close"
     SecondaryButtonCommand="{x:Bind ViewModel.StopCommand}"
-    SecondaryButtonText="Dừng nhận"
     Style="{StaticResource DefaultContentDialogStyle}">
 
     <!-- Override default 548 px max width to fit the two-column layout -->
@@ -36,7 +34,7 @@
                     </Grid.RowDefinitions>
                     <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="1." />
                     <TextBlock Grid.Column="1" Style="{StaticResource McoBodyTextStyle}">
-                        Mở <Bold>Camera</Bold> trên điện thoại, quét mã <Bold>QR</Bold> bên cạnh.
+                        <Run x:Uid="Phone_Step1Open" /><Bold><Run x:Uid="Phone_Step1Camera" /></Bold><Run x:Uid="Phone_Step1Scan" /><Bold><Run x:Uid="Phone_Step1Qr" /></Bold><Run x:Uid="Phone_Step1End" />
                     </TextBlock>
                     <TextBlock
                         Grid.Row="1"
@@ -46,17 +44,17 @@
                         Grid.Row="1"
                         Grid.Column="1"
                         Style="{StaticResource McoBodyTextStyle}">
-                        Bấm vào đường dẫn hiện ra, rồi bấm vào nút "Chụp hoặc chọn ảnh". Ở đây sẽ hiện hộp thoại 3 lựa chọn, chọn lựa chọn phù hợp rồi bấm <Bold>Gửi</Bold>
+                        <Run x:Uid="Phone_Step2Text" /><Bold><Run x:Uid="Phone_Step2Send" /></Bold>
                     </TextBlock>
                     <TextBlock
                         Grid.Row="2"
                         Style="{StaticResource McoBodyStrongTextStyle}"
                         Text="3." />
                     <TextBlock
+                        x:Uid="Phone_Step3"
                         Grid.Row="2"
                         Grid.Column="1"
-                        Style="{StaticResource McoBodyTextStyle}"
-                        Text="Ảnh sẽ tự động được thêm vào cuối danh sách của ứng dụng." />
+                        Style="{StaticResource McoBodyTextStyle}" />
                 </Grid>
 
                 <Grid
@@ -74,12 +72,12 @@
                         Foreground="{ThemeResource SystemFillColorCautionBrush}"
                         Glyph="&#xE701;" />
                     <StackPanel Grid.Column="1">
-                        <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="Điện thoại và máy tính phải dùng cùng một mạng Wi-Fi" />
+                        <TextBlock x:Uid="Phone_SameWifi" Style="{StaticResource McoBodyStrongTextStyle}" />
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Style="{StaticResource McoBodyTextStyle}"
                             Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.HasNetworkName), Mode=OneWay}">
-                            <Run Text="Máy tính đang dùng mạng:" />
+                            <Run x:Uid="Phone_NetworkLabel" />
                             <Run
                                 FontWeight="SemiBold"
                                 Foreground="{ThemeResource TextFillColorPrimaryBrush}"
@@ -107,13 +105,12 @@
 
                 <!-- Whole block is one button: a larger click target than a separate icon button -->
                 <Button
+                    x:Uid="Phone_CopyUrl"
                     Padding="12,8"
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Stretch"
-                    AutomationProperties.Name="Chép đường dẫn"
                     Click="OnCopyUrlClick"
                     Style="{StaticResource McoButtonStyle}"
-                    ToolTipService.ToolTip="Chép đường dẫn"
                     Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.HasUrl), Mode=OneWay}">
                     <Grid ColumnSpacing="10">
                         <Grid.ColumnDefinitions>
@@ -127,11 +124,11 @@
                             Text="{x:Bind ViewModel.Url, Mode=OneWay}"
                             TextWrapping="Wrap" />
                         <TextBlock
+                            x:Uid="Phone_Copied"
                             x:Name="CopiedText"
                             VerticalAlignment="Center"
                             Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                             Style="{StaticResource McoBodyStrongTextStyle}"
-                            Text="Đã chép đường dẫn"
                             Visibility="Collapsed" />
                         <FontIcon
                             x:Name="CopyUrlIcon"
@@ -145,29 +142,28 @@
         </Grid>
 
         <InfoBar
+            x:Uid="Phone_Connected"
             IsClosable="False"
             IsOpen="{x:Bind ViewModel.IsPhoneConnected, Mode=OneWay}"
-            Message="Trên điện thoại, bấm &quot;Chụp hoặc chọn ảnh&quot; để gửi ảnh."
-            Severity="Success"
-            Title="Điện thoại đã kết nối" />
+            Severity="Success" />
 
         <InfoBar
+            x:Uid="Phone_Help"
             IsClosable="False"
             IsOpen="{x:Bind ViewModel.ShowConnectionHelp, Mode=OneWay}"
-            Severity="Warning"
-            Title="Điện thoại chỉ hiện trang trắng hoặc báo lỗi?">
+            Severity="Warning">
             <StackPanel Margin="0,0,0,12" Spacing="4">
                 <TextBlock Style="{StaticResource McoBodyTextStyle}" TextWrapping="Wrap">
-                    • Bật <Bold>Wi-Fi</Bold> trên điện thoại (không dùng 4G/5G) và bắt đúng mạng của máy tính ở trên.
+                    <Run x:Uid="Phone_HelpWifiStart" /><Bold><Run x:Uid="Phone_HelpWifiBold" /></Bold><Run x:Uid="Phone_HelpWifiEnd" />
                 </TextBlock>
                 <TextBlock Style="{StaticResource McoBodyTextStyle}" TextWrapping="Wrap">
-                    • Quét mã bằng ứng dụng <Bold>Camera</Bold> của điện thoại thay vì Zalo hay ứng dụng khác.
+                    <Run x:Uid="Phone_HelpCameraStart" /><Bold><Run x:Uid="Phone_HelpCameraBold" /></Bold><Run x:Uid="Phone_HelpCameraEnd" />
                 </TextBlock>
                 <TextBlock Style="{StaticResource McoBodyTextStyle}" TextWrapping="Wrap">
-                    • Wi-Fi cơ quan, quán cà phê hoặc mạng "khách" thường chặn các máy kết nối với nhau. Hãy thử mạng khác, hoặc cho máy tính bắt Wi-Fi phát từ điện thoại.
+                    <Run x:Uid="Phone_HelpGuestNetwork" />
                 </TextBlock>
                 <TextBlock Style="{StaticResource McoBodyTextStyle}" TextWrapping="Wrap">
-                    • Nếu máy có phần mềm diệt virus có tường lửa riêng (Kaspersky, ESET, Bkav…), hãy cho phép <Bold>Minh Chứng Ơi</Bold> trong phần mềm đó.
+                    <Run x:Uid="Phone_HelpAntivirusStart" /><Bold><Run x:Uid="Phone_HelpAntivirusBold" /></Bold><Run x:Uid="Phone_HelpAntivirusEnd" />
                 </TextBlock>
             </StackPanel>
         </InfoBar>

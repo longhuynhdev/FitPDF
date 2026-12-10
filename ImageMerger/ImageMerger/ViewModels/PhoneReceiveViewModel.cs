@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using ImageMerger.Helpers;
 using ImageMerger.Services;
+using ImageMerger.Services.Diagnostics;
 using ImageMerger.Services.PhoneReceive;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Media;
@@ -162,7 +163,7 @@ public sealed partial class PhoneReceiveViewModel : BindableBase
             if (url is null || qrPng is null)
             {
                 IsRunning = false;
-                ErrorMessage = "Máy tính chưa kết nối Wi-Fi hoặc mạng nội bộ. Hãy kết nối cùng mạng Wi-Fi với điện thoại rồi thử lại.";
+                ErrorMessage = Localizer.Get("Phone_NoNetwork");
                 return;
             }
 
@@ -175,7 +176,7 @@ public sealed partial class PhoneReceiveViewModel : BindableBase
         catch (Exception ex)
         {
             IsRunning = false;
-            ErrorMessage = $"Không bật được chức năng nhận ảnh: {ex.Message}";
+            ErrorMessage = Localizer.Format("Phone_StartFailed", ex.Message);
         }
         finally
         {
@@ -186,8 +187,16 @@ public sealed partial class PhoneReceiveViewModel : BindableBase
     private async Task StopAsync()
     {
         // Wait for any in-flight startup so the server isn't left running after StopAsync completes.
-        await _startTask;
-        await _server.StopAsync();
+        try
+        {
+            await _startTask;
+            await _server.StopAsync();
+        }
+        catch (Exception ex)
+        {
+            // Still reset the UI: the token dies with the app, and leaving the receiving state stuck would be worse.
+            ErrorLog.Write(ex, "Stop phone receive server", isFatal: false);
+        }
         IsRunning = false;
         _connectionHelpTimer.Stop();
         ShowConnectionHelp = false;

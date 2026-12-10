@@ -30,7 +30,9 @@
   </Dependencies>
 
   <Resources>
-    <Resource Language="x-generate"/>
+    <!-- Listed explicitly so PrimaryLanguageOverride can select either language at runtime. -->
+    <Resource Language="vi-VN"/>
+    <Resource Language="en-US"/>
   </Resources>
 
   <Applications>

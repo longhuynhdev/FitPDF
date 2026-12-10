@@ -63,7 +63,7 @@
 - [ ] Các bậc của thang mức nén: đang dùng đúng thang ví dụ ở mục 1 (`CompressionLadder`), **chưa thí nghiệm** với ảnh giấy tờ thật.
 - [x] Chỉnh tay ở phần nâng cao thì chuyển sang **chế độ Tự chỉnh**: tắt tự động, vẫn cảnh báo "Vượt giới hạn" khi ước tính vượt, có nút quay lại chế độ tự động.
 - [x] Nút chọn nhanh 5 / 10 / 15 / 20 MB + "Khác…". Chất lượng bằng chữ: "Rất nét" / "Nét" / "Đủ đọc" (`QualityGrade`).
-- [ ] Có nhớ giới hạn lần trước không (làm cùng phần Settings, `LocalSettings`).
+- [x] Nhớ giới hạn lần trước (`SettingsService`, `LocalSettings`). Chế độ tự chỉnh và mức nén không nhớ: mỗi lần mở app quay về tự động.
 
 ### Task
 - [x] Logic chọn bậc nén theo giới hạn, nằm trong Core (`TargetSizeSolver`, `CompressionLadder`), biên an toàn 90%.
@@ -130,7 +130,7 @@
 
 ## Phase 8 — Trau chuốt và đóng gói (v1.0)
 
-- [ ] Nhớ tuỳ chọn xuất lần trước (`ApplicationData.Current.LocalSettings`).
+- [x] Nhớ giới hạn dung lượng lần trước (`ApplicationData.Current.LocalSettings`), xem Phase S.
 - [ ] Phím tắt (`KeyboardAccelerator`): `Ctrl+E` xuất đã có; còn thiếu `Ctrl+O` thêm ảnh, `Delete` xoá.
 - [x] Theme Sáng/Tối theo hệ thống, bảng màu riêng (`Theme/MinhChungOi.Theme.xaml`).
 - [ ] Nền `Mica`: chưa làm. Cần chốt có làm không, vì app đã có bảng màu nền riêng.
@@ -138,7 +138,7 @@
 - [x] Đặt icon app (`Assets/AppIcon.svg` và các ảnh logo) và tên hiển thị trong `Package.appxmanifest`.
 - [x] Dọn manifest: đã bỏ `systemAIModels` và `Windows.Universal`.
 - [ ] Đóng gói MSIX và cài thử trên một máy sạch (Windows Sandbox), bằng tài khoản không phải admin: kiểm tra luôn luật tường lửa (Phase P).
-- [ ] Bắt lỗi toàn cục: hiện chưa có handler nào trong `App.xaml.cs`, app crash thì chỉ thấy qua Partner Center → Health. Làm ở Phase E1.
+- [x] Bắt lỗi toàn cục: xem Phase E1.
 
 ### Phát hành lên Microsoft Store (đã chọn Store, không làm `.msi`)
 > Lý do: Store ký số giúp (không bị SmartScreen cảnh báo), tự cập nhật, tự cài Windows App Runtime. `.msi` cần chuyển sang unpackaged (mất `ApplicationData`, `LocalSettings`) và cần mua chứng chỉ ký code.
@@ -323,8 +323,14 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 
 ### Task
 **E1. Phía app (chưa cần server)**
-- [ ] Bắt lỗi toàn cục (`Application.UnhandledException`, `AppDomain.UnhandledException`, `TaskScheduler.UnobservedTaskException`), ghi log vào `LocalFolder`.
-- [ ] Lọc dữ liệu cá nhân khỏi log (thư mục user, tên file).
+> ⚠️ Mục 1–2 và phần bắt lỗi tại chỗ đã code, **chưa build, chưa chạy thử**.
+
+- [x] Bắt lỗi toàn cục (`Application.UnhandledException`, `AppDomain.UnhandledException`, `TaskScheduler.UnobservedTaskException`), đăng ký trong `App`. Chỉ ghi log, **không** đặt `Handled = true` (sau lỗi lạ, chạy tiếp có thể xuất ra file hỏng).
+  - `ErrorLog` (Core, `Services/Diagnostics/`): mỗi lỗi một file trong `LocalFolder\ErrorLogs`. Crash là `crash-*.txt`, lỗi đã bắt được là `error-*.txt`, giữ 5 file mỗi loại. Ghi đồng bộ, không bao giờ ném lỗi.
+  - Nội dung: thời gian, nguồn lỗi, phiên bản app, Windows, kiến trúc, HResult, `Exception.ToString()`.
+- [x] Lọc dữ liệu cá nhân khỏi log (`ErrorReportSanitizer`): đường dẫn tuyệt đối (ổ đĩa và UNC) thành `<path>.đuôi`, tên user, tên máy. Tên file **không kèm đường dẫn** trong message (ví dụ lỗi của `PdfExporter`) chưa lọc được: người dùng sẽ thấy nguyên văn trước khi gửi.
+- [x] Bắt lỗi tại chỗ ở những nơi nghi gây crash (ghi `error-*.txt`, app chạy tiếp): copy địa chỉ trong dialog điện thoại (clipboard bị app khác giữ), mở picker thêm ảnh, mở picker lưu file, kéo thả file, dừng server nhận ảnh. Lỗi khi xuất PDF (đã bắt từ trước) giờ cũng được ghi log.
+- [ ] Unit test cho `ErrorReportSanitizer` (làm cùng C5).
 - [ ] Lần mở sau có log chưa gửi: dialog "Lần trước ứng dụng bị tắt đột ngột…" với các nút [Xem nội dung] [Sao chép] [Bỏ qua].
 
 **E2. Endpoint**
@@ -404,7 +410,7 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 
 Người dùng tải từng ảnh từ album Facebook rồi mới thêm vào app. Không tự tải album (Graph API gần như không dùng được, scrape thì vi phạm Điều khoản của Facebook và có thể khiến tài khoản người dùng bị khoá). Thay vào đó: chuột phải vào ảnh, chọn "Sao chép hình ảnh", rồi bấm Ctrl+V trong app.
 
-- [x] `ClipboardImageService`: file đã sao chép (Explorer) thì thêm thẳng; ảnh trong clipboard thì giải mã bằng WIC, lưu PNG vào `ReceivedFileStore` (tên `Ảnh dán N.png`), dọn cùng file nhận từ điện thoại.
+- [x] `ClipboardImageService`: file đã sao chép (Explorer) thì thêm thẳng; ảnh trong clipboard thì giải mã bằng WIC, lưu PNG vào `ReceivedFileStore` (tên `Ảnh dán N.png` / `Pasted image N.png` theo ngôn ngữ), dọn cùng file nhận từ điện thoại.
 - [x] `KeyboardAccelerator` Ctrl+V ở `MainPage`. Ô nhập chữ vẫn dán chữ như thường. Bỏ qua khi đang xuất hoặc khi có dialog mở.
 - [x] Clipboard trống hoặc chỉ có chữ: InfoBar hướng dẫn cách sao chép ảnh. Lỗi đọc clipboard: InfoBar cảnh báo.
 - [ ] Chạy thử: "Sao chép hình ảnh" trên Facebook (Edge, Chrome), ảnh chụp màn hình (Win+Shift+S), copy file trong Explorer, Ctrl+V khi đang gõ tên file.
@@ -412,11 +418,37 @@ Người dùng tải từng ảnh từ album Facebook rồi mới thêm vào app
 
 ---
 
+## Phase S — Cài đặt và đa ngôn ngữ
+
+> Chưa build, chưa chạy thử.
+
+### Quyết định đã chốt
+- Cài đặt là **trang riêng** (nút bánh răng ở thanh tiêu đề, `Frame` điều hướng, nút Back của `TitleBar`). `MainPage` dùng `NavigationCacheMode="Required"` để quay lại không mất danh sách.
+- Ngôn ngữ mặc định **luôn là tiếng Việt**, không theo ngôn ngữ Windows (nhiều người dùng mục tiêu cài Windows tiếng Anh). Không có lựa chọn "Theo Windows".
+- Đổi ngôn ngữ cần **khởi động lại app** (`PrimaryLanguageOverride` chỉ có hiệu lực từ lần mở sau). Trang Cài đặt hiện InfoBar có nút "Khởi động lại"; danh sách hiện tại bị mất.
+- Chuỗi trong `ImageMerger.Core` là **mã lỗi** (`PageRangeError`, `SourceReadException`), app dịch. Core không chứa chữ hiển thị (trừ trang upload và thông báo 401).
+- Trang upload trên điện thoại **theo ngôn ngữ của app**: server thay `<html lang>` khi trả trang, JS chọn bảng chữ `vi`/`en`.
+- Số và dung lượng định dạng theo ngôn ngữ app (`CultureInfo.CurrentCulture`): `4,2 MB` / `4.2 MB`.
+
+### Task
+- [x] `SettingsService` (`LocalSettings`): theme, ngôn ngữ, giới hạn dung lượng.
+- [x] Theme Theo Windows / Sáng / Tối: đổi ngay, kể cả nút của thanh tiêu đề (`AppWindow.TitleBar.PreferredTheme`).
+- [x] `AppLanguage` + `Localizer` (`ResourceLoader`, số ít/số nhiều qua hậu tố `_One` / `_Other`).
+- [x] `Strings/vi-VN/Resources.resw`, `Strings/en-US/Resources.resw`; manifest khai báo `vi-VN` và `en-US`.
+- [x] XAML dùng `x:Uid`. Chữ có in đậm (dialog điện thoại) tách thành nhiều `Run`.
+- [x] Chuỗi trong ViewModel và code-behind chuyển sang `Localizer`.
+- [x] Trang upload (`index.html`) và thông báo hết hạn song ngữ.
+- [ ] Build, chạy thử cả hai ngôn ngữ; kiểm tra chữ tiếng Anh có bị tràn/cắt ở các nút chip và thanh đáy.
+- [ ] Partner Center: thêm trang mô tả Store tiếng Anh (khai báo `en-US` trong manifest thì Store có thể yêu cầu).
+- [ ] Nhờ người đọc lại bản tiếng Anh.
+
+---
+
 ## Nợ kỹ thuật (bàn trước khi làm Settings và Phase E)
 
 - [ ] `ExportViewModel.cs` khoảng 880 dòng, gộp giới hạn, chế độ tự động/tự chỉnh, ước tính, xuất và xuất lại. Settings (nhớ giới hạn, chế độ) sẽ sửa vào đây nhiều, nên cân nhắc tách trước.
 - [ ] `MainPage.xaml` khoảng 1240 dòng: tách bớt thành `UserControl` (như `SizeMeter`).
-- [ ] `App.xaml.cs` vẫn là code template (namespace dạng khối, nhiều `using` thừa). Dọn khi thêm bắt lỗi toàn cục.
+- [x] `App.xaml.cs` vẫn là code template (namespace dạng khối, nhiều `using` thừa): đã dọn khi thêm bắt lỗi toàn cục.
 
 ---
 
@@ -426,4 +458,4 @@ Người dùng tải từng ảnh từ album Facebook rồi mới thêm vào app
 - [ ] Xuất ảnh dài (JPEG) để gửi qua ứng dụng chat. Có thể dựa trên code ghép ảnh ở tag `before-pdf-only`.
 - [ ] PDF khổ A4 với lề, căn ảnh vừa trang.
 - [ ] Xoay hoặc crop nhanh từng ảnh.
-- [ ] Đa ngôn ngữ (`.resw`): tiếng Việt và tiếng Anh.
+- [x] Đa ngôn ngữ (`.resw`): tiếng Việt và tiếng Anh, xem Phase S.

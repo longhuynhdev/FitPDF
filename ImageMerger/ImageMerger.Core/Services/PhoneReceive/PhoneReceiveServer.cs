@@ -16,7 +16,9 @@ public sealed class PhoneReceiveServer
 {
     private const long MaxFileBytes = 200_000_000;
 
-    private static readonly Lazy<byte[]> UploadPage = new(LoadUploadPage);
+    // The page carries every language; the lang attribute picks one (vi is the default in the file).
+    private const string DefaultPageLanguageTag = "<html lang=\"vi\">";
+    private static readonly Lazy<string> UploadPage = new(LoadUploadPage);
 
     private readonly ReceivedFileStore _store;
     private WebApplication? _app;
@@ -39,6 +41,11 @@ public sealed class PhoneReceiveServer
     /// Proves the phone can reach this PC through the firewall and Wi-Fi.
     /// </summary>
     public event EventHandler? PageServed;
+
+    /// <summary>"vi" or "en": language of the upload page and of the expired-link message.</summary>
+    public string PageLanguage { get; set; } = "vi";
+
+    private bool IsEnglish => PageLanguage == "en";
 
     public async Task<Uri?> StartAsync(CancellationToken cancellationToken = default)
     {
@@ -116,7 +123,8 @@ public sealed class PhoneReceiveServer
         PageServed?.Invoke(this, EventArgs.Empty);
         context.Response.ContentType = "text/html; charset=utf-8";
         context.Response.Headers.CacheControl = "no-store";
-        await context.Response.Body.WriteAsync(UploadPage.Value, context.RequestAborted);
+        string page = UploadPage.Value.Replace(DefaultPageLanguageTag, $"<html lang=\"{PageLanguage}\">", StringComparison.Ordinal);
+        await context.Response.WriteAsync(page, context.RequestAborted);
     }
 
     // Streams raw file body directly to disk (no multipart buffering).
@@ -156,19 +164,25 @@ public sealed class PhoneReceiveServer
         context.Response.StatusCode = StatusCodes.Status204NoContent;
     }
 
-    private static Task WriteExpiredAsync(HttpContext context)
+    private Task WriteExpiredAsync(HttpContext context)
     {
         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
         context.Response.ContentType = "text/plain; charset=utf-8";
-        return context.Response.WriteAsync("Liên kết đã hết hạn. Hãy quét lại mã QR trên máy tính.");
+        return context.Response.WriteAsync(IsEnglish
+            ? "This link has expired. Scan the QR code on the computer again."
+            : "Liên kết đã hết hạn. Hãy quét lại mã QR trên máy tính.");
     }
 
-    private static byte[] LoadUploadPage()
+    private static string LoadUploadPage()
     {
         using Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("PhoneReceive.index.html")
-            ?? throw new InvalidOperationException("Thiếu trang upload nhúng trong DLL.");
-        using var memory = new MemoryStream();
-        stream.CopyTo(memory);
-        return memory.ToArray();
+            ?? throw new InvalidOperationException("The embedded upload page is missing.");
+        using var reader = new StreamReader(stream);
+        string page = reader.ReadToEnd();
+        if (!page.Contains(DefaultPageLanguageTag, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("The upload page must start with " + DefaultPageLanguageTag);
+        }
+        return page;
     }
 }

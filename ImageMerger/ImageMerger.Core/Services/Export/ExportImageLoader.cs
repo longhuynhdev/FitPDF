@@ -24,7 +24,7 @@ internal static class ExportImageLoader
         catch (MagickException ex)
         {
             image?.Dispose();
-            throw new InvalidDataException($"Không đọc được ảnh \"{Path.GetFileName(source.Path)}\".", ex);
+            throw new SourceReadException(source.Path, isPdf: false, ex);
         }
     }
 

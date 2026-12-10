@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentDialog
     x:Class="ImageMerger.Views.PreviewDialog"
+    x:Uid="Preview_Dialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:helpers="using:ImageMerger.Helpers"
     xmlns:vm="using:ImageMerger.ViewModels"
-    Title="Xem trước bố cục"
-    CloseButtonText="Đóng"
     DefaultButton="Close"
     Style="{StaticResource DefaultContentDialogStyle}">
 
@@ -16,9 +15,9 @@
     </ContentDialog.Resources>
 
     <StackPanel Width="680" Spacing="12">
-        <TextBlock Style="{StaticResource McoBodyStrongTextStyle}" Text="Khổ trang" />
+        <TextBlock x:Uid="Preview_PageModeLabel" Style="{StaticResource McoBodyStrongTextStyle}" />
 
-        <ItemsRepeater AutomationProperties.Name="Khổ trang" ItemsSource="{x:Bind ViewModel.Export.PageModeChoices}">
+        <ItemsRepeater x:Uid="Preview_PageModeChoices" ItemsSource="{x:Bind ViewModel.Export.PageModeChoices}">
             <ItemsRepeater.Layout>
                 <UniformGridLayout
                     ItemsStretch="Fill"
@@ -53,7 +52,7 @@
                 Spacing="12"
                 Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.IsLoading), Mode=OneWay}">
                 <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
-                <TextBlock Style="{StaticResource McoBodyTextStyle}" Text="Đang đọc ảnh…" />
+                <TextBlock x:Uid="Preview_Loading" Style="{StaticResource McoBodyTextStyle}" />
             </StackPanel>
             <ScrollViewer
                 Padding="0,0,12,0"

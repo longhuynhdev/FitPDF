@@ -4,6 +4,7 @@ using ImageMerger.Helpers;
 using ImageMerger.Models;
 using ImageMerger.Services;
 using ImageMerger.Services.Compression;
+using ImageMerger.Services.Diagnostics;
 using ImageMerger.Services.Export;
 using ImageMerger.Services.PhoneReceive;
 using Microsoft.UI.Xaml.Controls;
@@ -36,7 +37,7 @@ public sealed partial class MainViewModel : BindableBase
     private ImageItemViewModel? _lastMovedItem;
     private long _lastMoveTicks;
 
-    // One entry per user delete (a single row, or every row for "Xoá tất cả"), kept in ascending index order.
+    // One entry per user delete (a single row, or every row for "Remove all"), kept in ascending index order.
     private readonly Stack<List<(int Index, ImageItemViewModel Item)>> _deletedBatches = new();
 
     public MainViewModel(
@@ -47,7 +48,8 @@ public sealed partial class MainViewModel : BindableBase
         ISizeEstimator sizeEstimator,
         PhoneReceiveServer phoneReceiveServer,
         ReceivedFileStore receivedFiles,
-        ClipboardImageService clipboardImageService)
+        ClipboardImageService clipboardImageService,
+        SettingsService settings)
     {
         _receivedFiles = receivedFiles;
         _clipboardImageService = clipboardImageService;
@@ -57,7 +59,7 @@ public sealed partial class MainViewModel : BindableBase
 
         Export = new ExportViewModel(filePickerService, pdfExporter, sizeEstimator, () => Items
             .SelectMany(item => item.GetSources())
-            .ToList());
+            .ToList(), settings);
 
         PhoneReceive = new PhoneReceiveViewModel(
             phoneReceiveServer,
@@ -140,9 +142,23 @@ public sealed partial class MainViewModel : BindableBase
 
     private async Task AddImagesAsync()
     {
-        IReadOnlyList<string> paths = await _filePickerService.PickImagesAsync();
+        IReadOnlyList<string> paths;
+        try
+        {
+            paths = await _filePickerService.PickImagesAsync();
+        }
+        catch (Exception ex)
+        {
+            // The picker is a system COM component and can fail (e.g. a broken shell extension in the folder).
+            ErrorLog.Write(ex, "Open file picker", isFatal: false);
+            ShowStatus(InfoBarSeverity.Error, Localizer.Get("Main_PickerFailed"), Localizer.Get("Main_PickerFailedDetail"));
+            return;
+        }
         AddFiles(paths);
     }
+
+    public void ShowDropFailed() =>
+        ShowStatus(InfoBarSeverity.Warning, Localizer.Get("Main_DropFailed"), Localizer.Get("Main_DropFailedDetail"));
 
     public IReadOnlyList<ImageItemViewModel> AddFiles(IReadOnlyList<string> paths, bool isFromPhone = false, int? insertIndex = null)
     {
@@ -151,7 +167,7 @@ public sealed partial class MainViewModel : BindableBase
         {
             ShowStatus(
                 InfoBarSeverity.Warning,
-                $"Đã bỏ qua {unsupported.Count} file không được hỗ trợ",
+                Localizer.Plural("Main_SkippedUnsupported", unsupported.Count),
                 string.Join(", ", unsupported.Select(Path.GetFileName)));
         }
 
@@ -184,7 +200,7 @@ public sealed partial class MainViewModel : BindableBase
         catch (Exception)
         {
             // Clipboard data comes from any app: it may be locked by its owner or hold a bitmap WIC cannot decode.
-            ShowStatus(InfoBarSeverity.Warning, "Không dán được ảnh", "Hãy sao chép lại ảnh rồi bấm Ctrl+V.");
+            ShowStatus(InfoBarSeverity.Warning, Localizer.Get("Main_PasteFailed"), Localizer.Get("Main_PasteFailedDetail"));
             return [];
         }
 
@@ -192,8 +208,8 @@ public sealed partial class MainViewModel : BindableBase
         {
             ShowStatus(
                 InfoBarSeverity.Informational,
-                "Chưa có ảnh nào được sao chép",
-                "Bấm chuột phải vào ảnh, chọn \"Sao chép hình ảnh\", rồi bấm Ctrl+V ở đây.");
+                Localizer.Get("Main_NothingToPaste"),
+                Localizer.Get("Main_NothingToPasteDetail"));
             return [];
         }
 
@@ -211,7 +227,7 @@ public sealed partial class MainViewModel : BindableBase
         if (SupportedFormats.IsPdf(path)) pdfs++;
         else images++;
 
-        ShowStatus(InfoBarSeverity.Success, $"Đã nhận {FormatPhoneCounts(images, pdfs)} từ điện thoại", "");
+        ShowStatus(InfoBarSeverity.Success, Localizer.Format("Main_ReceivedFromPhone", FormatPhoneCounts(images, pdfs)), "");
         // Assign after ShowStatus, which resets the phone counters.
         _phoneImageCount = images;
         _phonePdfCount = pdfs;
@@ -219,9 +235,9 @@ public sealed partial class MainViewModel : BindableBase
 
     private static string FormatPhoneCounts(int images, int pdfs) => (images, pdfs) switch
     {
-        (_, 0) => $"{images} ảnh",
-        (0, _) => $"{pdfs} file PDF",
-        _ => $"{images} ảnh, {pdfs} file PDF",
+        (_, 0) => Localizer.Plural("Main_PhoneImages", images),
+        (0, _) => Localizer.Plural("Main_PhonePdfs", pdfs),
+        _ => $"{Localizer.Plural("Main_PhoneImages", images)}, {Localizer.Plural("Main_PhonePdfs", pdfs)}",
     };
 
     // Process thumbnails sequentially so only one full-resolution source is decoded in RAM at a time.
@@ -254,7 +270,7 @@ public sealed partial class MainViewModel : BindableBase
         {
             ShowStatus(
                 InfoBarSeverity.Warning,
-                $"Đã bỏ qua {unreadable.Count} file không đọc được (file hỏng hoặc có mật khẩu)",
+                Localizer.Plural("Main_SkippedUnreadable", unreadable.Count),
                 string.Join(", ", unreadable));
         }
     }
@@ -355,8 +371,8 @@ public sealed partial class MainViewModel : BindableBase
         }
 
         string title = count == 1
-            ? $"Đã xoá \"{_deletedBatches.Peek()[0].Item.DisplayName}\" khỏi danh sách"
-            : $"Đã xoá {count} file khỏi danh sách";
+            ? Localizer.Format("Main_RemovedOne", _deletedBatches.Peek()[0].Item.DisplayName)
+            : Localizer.Format("Main_RemovedMany", count);
         SetStatus(InfoBarSeverity.Informational, title, "");
     }
 
