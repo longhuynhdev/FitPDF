@@ -29,7 +29,7 @@
 5. **File xuất ra nằm trong giới hạn dung lượng của cổng nộp**: app tự chọn mức nén, người dùng chỉ cần chọn giới hạn. Đây là selling point, xem mục 3.
 
 ### Không làm ở giai đoạn đầu (Non-goals)
-- Chỉnh sửa ảnh (crop, filter, vẽ), OCR.
+- Chỉnh sửa ảnh phức tạp (filter, vẽ, chỉnh màu), OCR. *Chỉ có xoay và cắt (crop) ảnh, không sửa file gốc; trang PDF đầu vào chưa xoay/cắt được.*
 - Ghép dạng lưới hoặc bố cục tự do.
 - Đồng bộ cloud, đa nền tảng (macOS/Linux).
 
@@ -115,13 +115,15 @@ Target framework:
 ImageMerger/                         // thư mục solution, chứa ImageMerger.slnx
 ├─ ImageMerger.Core/                 // net10.0 thuần: nghiệp vụ dùng chung, không phụ thuộc Windows
 │   ├─ Models/
-│   │   ├─ ImageSourceInfo.cs        // Path, PageIndex?, PixelWidth, PixelHeight
+│   │   ├─ ImageSourceInfo.cs        // Path, PageIndex?, PixelWidth, PixelHeight, Edit?
+│   │   ├─ ImageEdit.cs              // xoay + vùng cắt (tỉ lệ 0–1), áp dụng sau AutoOrient
 │   │   ├─ ExportOptions.cs          // Preset, Quality, MaxWidth
 │   │   ├─ SourceReadException.cs    // file đầu vào không đọc được (app dịch thành thông báo)
 │   │   ├─ CompressionPreset.cs
 │   │   └─ PresetSettings.cs
 │   ├─ Services/
 │   │   ├─ ThumbnailService.cs       // thumbnail ảnh bằng Magick.NET, khoảng 240 px
+│   │   ├─ ImageEditor.cs            // áp dụng ImageEdit, dùng chung cho thumbnail, ước tính, xuất
 │   │   ├─ ImageHeader.cs, MagickSetup.cs, SupportedFormats.cs
 │   │   ├─ Export/
 │   │   │   ├─ PdfExporter.cs        // PdfPig: ảnh nén JPEG một trang, PDF đầu vào chép trang (giữ chữ)
@@ -149,6 +151,7 @@ ImageMerger/                         // thư mục solution, chứa ImageMerger.
     │   ├─ ImageItemViewModel.cs     // Thumbnail, DisplayName, Move/Remove commands
     │   ├─ ExportViewModel.cs        // tuỳ chọn xuất + EstimatedSize
     │   ├─ PreviewViewModel.cs       // xem trước bố cục trang từ thumbnail
+    │   ├─ ZoomViewModel.cs          // xem ảnh to từng trang, xoay và cắt ảnh
     │   ├─ PhoneReceiveViewModel.cs  // bật/tắt server, mã QR, số ảnh đã nhận
     │   └─ SettingsViewModel.cs      // theme, ngôn ngữ, khởi động lại
     ├─ Services/
@@ -166,6 +169,8 @@ ImageMerger/                         // thư mục solution, chứa ImageMerger.
     │   ├─ MainPage.xaml             // tuỳ chọn xuất nằm ở thanh đáy (đã gỡ ExportDialog)
     │   ├─ PhoneReceiveDialog.xaml   // mã QR để điện thoại gửi ảnh lên
     │   ├─ PreviewDialog.xaml        // xem trước bố cục, chọn khổ trang
+    │   ├─ ZoomDialog.xaml           // bấm thumbnail: xem ảnh to, chuyển trang, xoay, cắt
+    │   ├─ CropOverlay.xaml          // khung cắt ảnh tự viết (không dùng thư viện)
     │   └─ SettingsPage.xaml         // trang Cài đặt (nút bánh răng trên thanh tiêu đề)
     └─ Strings/{vi-VN,en-US}/Resources.resw  // chuỗi hiển thị
 ```

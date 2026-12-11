@@ -175,7 +175,7 @@ public sealed partial class MainViewModel : BindableBase
         var newItems = paths
             .Where(SupportedFormats.IsSupportedInput)
             .OrderBy(Path.GetFileName, NaturalStringComparer.Instance)
-            .Select(path => new ImageItemViewModel(path, MoveItem, RemoveItem, OnItemPagesChanged, isFromPhone))
+            .Select(path => new ImageItemViewModel(path, MoveItem, RemoveItem, OnItemPagesChanged, OnItemEdited, isFromPhone))
             .ToList();
 
         int index = Math.Clamp(insertIndex ?? Items.Count, 0, Items.Count);
@@ -396,6 +396,12 @@ public sealed partial class MainViewModel : BindableBase
     {
         UpdatePageNumbers();
         Export.SetPageRangeErrors(Items.Any(i => i.HasPageRangeError));
+    }
+
+    private void OnItemEdited(ImageItemViewModel item)
+    {
+        Export.NotifySourcesChanged();
+        _ = item.RefreshEditedThumbnailAsync(_thumbnailService);
     }
 
     private void SortByName() =>

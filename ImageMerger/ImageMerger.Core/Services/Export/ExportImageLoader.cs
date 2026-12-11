@@ -5,7 +5,7 @@ namespace ImageMerger.Services.Export;
 
 internal static class ExportImageLoader
 {
-    /// <summary>Loads, auto-orients, and downscales an image if wider than <paramref name="maxWidth"/>. Caller owns disposal.</summary>
+    /// <summary>Loads, auto-orients, applies the user's edit, and downscales an image if wider than <paramref name="maxWidth"/>. Caller owns disposal.</summary>
     public static MagickImage Load(ImageSourceInfo source, int? maxWidth)
     {
         MagickSetup.Initialize();
@@ -14,6 +14,7 @@ internal static class ExportImageLoader
         {
             image = new MagickImage(source.Path);
             image.AutoOrient();
+            ImageEditor.Apply(image, source.Edit);
 
             if (maxWidth is int limit && image.Width > limit)
             {

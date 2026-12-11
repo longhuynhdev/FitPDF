@@ -1,12 +1,14 @@
 using ImageMerger.Helpers;
+using ImageMerger.Models;
 using ImageMerger.Services;
 using Microsoft.UI.Xaml.Media;
 
 namespace ImageMerger.ViewModels;
 
 /// <summary>
-/// Full-size view of one output page at a time, so users can tell similar thumbnails apart.
-/// Pages are a snapshot of the list taken when the dialog opens; the list cannot be reordered while it is modal.
+/// Full-size view of one output page at a time, so users can tell similar thumbnails apart, with quick
+/// rotate and crop for images. Pages are a snapshot of the list taken when the dialog opens; the list
+/// cannot be reordered while it is modal.
 /// </summary>
 public sealed partial class ZoomViewModel : BindableBase, IDisposable
 {
@@ -25,6 +27,7 @@ public sealed partial class ZoomViewModel : BindableBase, IDisposable
     private ImageSource? _image;
     private bool _isRendering;
     private bool _renderFailed;
+    private bool _isCropping;
 
     public ZoomViewModel(
         IEnumerable<ImageItemViewModel> items,
@@ -53,19 +56,50 @@ public sealed partial class ZoomViewModel : BindableBase, IDisposable
         }
         _pages = pages;
 
-        PreviousCommand = new RelayCommand(() => GoTo(_index - 1), () => _index > 0);
-        NextCommand = new RelayCommand(() => GoTo(_index + 1), () => _index < _pages.Count - 1);
+        PreviousCommand = new RelayCommand(() => GoTo(_index - 1), () => !IsCropping && _index > 0);
+        NextCommand = new RelayCommand(() => GoTo(_index + 1), () => !IsCropping && _index < _pages.Count - 1);
+        RotateLeftCommand = new RelayCommand(() => ChangeEdit(Current.Edit.Rotate(-90)));
+        RotateRightCommand = new RelayCommand(() => ChangeEdit(Current.Edit.Rotate(90)));
+        ResetEditCommand = new RelayCommand(() => ChangeEdit(ImageEdit.None), () => Current.IsEdited);
 
-        ShowCurrent();
+        ShowCurrent(usePlaceholder: true);
     }
+
+    private ImageItemViewModel Current => _pages[_index].Item;
 
     public RelayCommand PreviousCommand { get; }
 
     public RelayCommand NextCommand { get; }
 
-    public string FileName => _pages[_index].Item.DisplayName;
+    public RelayCommand RotateLeftCommand { get; }
+
+    public RelayCommand RotateRightCommand { get; }
+
+    public RelayCommand ResetEditCommand { get; }
+
+    public string FileName => Current.DisplayName;
 
     public string PageCounterText => Localizer.Format("Zoom_PageCounter", _index + 1, _pages.Count);
+
+    public bool CanEdit => Current.IsEditable;
+
+    public bool ShowEditTools => CanEdit && !IsCropping;
+
+    /// <summary>Crop saved on the current image, to place the crop frame where it was left.</summary>
+    public CropRect CurrentCrop => Current.Edit.Crop;
+
+    /// <summary>While cropping, the image is shown rotated but uncropped so the frame can grow back out.</summary>
+    public bool IsCropping
+    {
+        get => _isCropping;
+        private set
+        {
+            if (!SetProperty(ref _isCropping, value)) return;
+            OnPropertyChanged(nameof(ShowEditTools));
+            PreviousCommand.NotifyCanExecuteChanged();
+            NextCommand.NotifyCanExecuteChanged();
+        }
+    }
 
     public ImageSource? Image
     {
@@ -85,7 +119,43 @@ public sealed partial class ZoomViewModel : BindableBase, IDisposable
         private set => SetProperty(ref _renderFailed, value);
     }
 
+    public void StartCrop()
+    {
+        if (!CanEdit || IsCropping) return;
+
+        IsCropping = true;
+        ShowCurrent(usePlaceholder: false);
+    }
+
+    public void ApplyCrop(CropRect crop)
+    {
+        if (!IsCropping) return;
+
+        IsCropping = false;
+        if (!ChangeEdit(Current.Edit.WithCrop(crop))) ShowCurrent(usePlaceholder: false);
+    }
+
+    public void CancelCrop()
+    {
+        if (!IsCropping) return;
+
+        IsCropping = false;
+        ShowCurrent(usePlaceholder: false);
+    }
+
     public void Dispose() => _cts.Cancel();
+
+    /// <returns>False when the edit is unchanged and nothing was re-rendered.</returns>
+    private bool ChangeEdit(ImageEdit edit)
+    {
+        if (!CanEdit || edit == Current.Edit) return false;
+
+        Current.SetEdit(edit);
+        ResetEditCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(CurrentCrop));
+        ShowCurrent(usePlaceholder: false);
+        return true;
+    }
 
     private void GoTo(int index)
     {
@@ -94,10 +164,16 @@ public sealed partial class ZoomViewModel : BindableBase, IDisposable
         _index = index;
         PreviousCommand.NotifyCanExecuteChanged();
         NextCommand.NotifyCanExecuteChanged();
-        ShowCurrent();
+        ResetEditCommand.NotifyCanExecuteChanged();
+        OnPropertiesChanged(nameof(CanEdit), nameof(ShowEditTools), nameof(CurrentCrop));
+        ShowCurrent(usePlaceholder: true);
     }
 
-    private async void ShowCurrent()
+    /// <param name="usePlaceholder">
+    /// Show the list thumbnail while rendering. Off after an edit: the list thumbnail is re-rendered
+    /// at the same time and may still show the old orientation.
+    /// </param>
+    private async void ShowCurrent(bool usePlaceholder)
     {
         OnPropertiesChanged(nameof(FileName), nameof(PageCounterText));
 
@@ -106,9 +182,10 @@ public sealed partial class ZoomViewModel : BindableBase, IDisposable
         CancellationToken token = _cts.Token;
 
         (ImageItemViewModel item, int? pdfPageIndex) = _pages[_index];
+        ImageEdit edit = IsCropping ? item.Edit.WithCrop(CropRect.Full) : item.Edit;
 
-        // The list thumbnail is a blurry but instant placeholder; it only matches the first page of a PDF.
-        Image = pdfPageIndex is null or 0 ? item.Thumbnail : null;
+        // The list thumbnail only matches the first page of a PDF.
+        Image = usePlaceholder && pdfPageIndex is null or 0 ? item.Thumbnail : null;
         RenderFailed = false;
         IsRendering = true;
 
@@ -120,7 +197,7 @@ public sealed partial class ZoomViewModel : BindableBase, IDisposable
                 token.ThrowIfCancellationRequested();
                 byte[] png = pdfPageIndex is int pageIndex
                     ? (await _pdfThumbnailService.RenderPageAsync(item.Path, pageIndex, RenderSize, token)).EncodedPng
-                    : (await Task.Run(() => _thumbnailService.CreateThumbnail(item.Path, RenderSize, token), token)).EncodedPng;
+                    : (await Task.Run(() => _thumbnailService.CreateThumbnail(item.Path, RenderSize, edit, token), token)).EncodedPng;
 
                 token.ThrowIfCancellationRequested();
                 Image = await BitmapFactory.CreateAsync(png);

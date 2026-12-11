@@ -1,5 +1,6 @@
 using ImageMagick;
 using ImageMagick.Formats;
+using ImageMerger.Models;
 
 namespace ImageMerger.Services;
 
@@ -10,7 +11,8 @@ public sealed class ThumbnailService
 {
     public const uint DefaultMaxSize = 240;
 
-    public ThumbnailResult CreateThumbnail(string path, uint maxSize, CancellationToken cancellationToken)
+    /// <returns>Pixel size of the full auto-oriented image before <paramref name="edit"/>, not of the thumbnail.</returns>
+    public ThumbnailResult CreateThumbnail(string path, uint maxSize, ImageEdit? edit, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -18,11 +20,13 @@ public sealed class ThumbnailService
 
         // Hint target size so libjpeg decodes at reduced scale (1/2, 1/4, 1/8) for speed and lower RAM.
         var settings = new MagickReadSettings();
-        settings.SetDefines(new JpegReadDefines { Size = new MagickGeometry(maxSize * 2, maxSize * 2) });
+        uint hint = ImageEditor.DecodeHint(maxSize * 2, edit);
+        settings.SetDefines(new JpegReadDefines { Size = new MagickGeometry(hint, hint) });
 
         cancellationToken.ThrowIfCancellationRequested();
         using var image = new MagickImage(path, settings);
         image.AutoOrient();
+        ImageEditor.Apply(image, edit);
         image.Thumbnail(new MagickGeometry(maxSize, maxSize) { Greater = true });
 
         return new ThumbnailResult(image.ToByteArray(MagickFormat.Png), width, height);

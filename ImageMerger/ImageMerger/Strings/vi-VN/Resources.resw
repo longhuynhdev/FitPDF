@@ -683,4 +683,34 @@
   <data name="Zoom_RenderFailed.Text" xml:space="preserve">
     <value>Không đọc được ảnh này.</value>
   </data>
+  <data name="Item_RotateLeftMenu.Text" xml:space="preserve">
+    <value>Xoay trái</value>
+  </data>
+  <data name="Item_RotateRightMenu.Text" xml:space="preserve">
+    <value>Xoay phải</value>
+  </data>
+  <data name="Zoom_RotateLeftText.Text" xml:space="preserve">
+    <value>Xoay trái</value>
+  </data>
+  <data name="Zoom_RotateRightText.Text" xml:space="preserve">
+    <value>Xoay phải</value>
+  </data>
+  <data name="Zoom_CropText.Text" xml:space="preserve">
+    <value>Cắt ảnh</value>
+  </data>
+  <data name="Zoom_ResetText.Text" xml:space="preserve">
+    <value>Khôi phục ảnh gốc</value>
+  </data>
+  <data name="Zoom_CropHint.Text" xml:space="preserve">
+    <value>Kéo góc hoặc cạnh khung để crop ảnh.</value>
+  </data>
+  <data name="Zoom_CancelCropText.Text" xml:space="preserve">
+    <value>Huỷ</value>
+  </data>
+  <data name="Zoom_ApplyCropText.Text" xml:space="preserve">
+    <value>Áp dụng</value>
+  </data>
+  <data name="Zoom_CropFrame.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Khung cắt ảnh. Phím mũi tên để di chuyển, giữ Shift để đổi cỡ.</value>
+  </data>
 </root>

@@ -424,6 +424,28 @@
                                                             <FontIcon Glyph="&#xEDDC;" />
                                                         </MenuFlyoutItem.Icon>
                                                     </MenuFlyoutItem>
+                                                    <MenuFlyoutSeparator Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(IsEditable)}" />
+                                                    <MenuFlyoutItem
+                                                        x:Uid="Item_RotateLeftMenu"
+                                                        Command="{x:Bind RotateLeftCommand}"
+                                                        Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(IsEditable)}">
+                                                        <MenuFlyoutItem.Icon>
+                                                            <FontIcon Glyph="&#xE7AD;" />
+                                                        </MenuFlyoutItem.Icon>
+                                                    </MenuFlyoutItem>
+                                                    <MenuFlyoutItem
+                                                        x:Uid="Item_RotateRightMenu"
+                                                        Command="{x:Bind RotateRightCommand}"
+                                                        Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(IsEditable)}">
+                                                        <MenuFlyoutItem.Icon>
+                                                            <!-- Segoe Fluent Icons has no clockwise rotate glyph; mirror the counter-clockwise one -->
+                                                            <FontIcon Glyph="&#xE7AD;" RenderTransformOrigin="0.5,0.5">
+                                                                <FontIcon.RenderTransform>
+                                                                    <ScaleTransform ScaleX="-1" />
+                                                                </FontIcon.RenderTransform>
+                                                            </FontIcon>
+                                                        </MenuFlyoutItem.Icon>
+                                                    </MenuFlyoutItem>
                                                     <MenuFlyoutSeparator />
                                                     <MenuFlyoutItem x:Uid="Item_RemoveMenu" Command="{x:Bind RemoveCommand}">
                                                         <MenuFlyoutItem.Icon>

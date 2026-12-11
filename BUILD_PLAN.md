@@ -364,7 +364,7 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 - Không làm chế độ "Tự động": Vừa khít ảnh đã cho trang đúng A4 với ảnh có dáng giấy A4, và trang dài với ảnh chụp màn hình, nên một chế độ tự động riêng gần như trùng.
 - Ở Bản gốc, chiều rộng tối đa của mức nén làm trang nhỏ đi; xem trước có tính đến điều này.
 - Khổ trang chỉ đổi bố cục, không đổi ảnh JPEG nhúng bên trong, nên **không ảnh hưởng dung lượng** và không cần ước tính lại.
-- Không crop ảnh: minh chứng có thể mất chữ ký hoặc con dấu ở mép.
+- Người dùng tự cắt được trong dialog phóng to (xem dưới).
 - Xem trước **bố cục** ngay trong app, dựng từ thumbnail sẵn có, không encode. Không xem trước chất lượng nén (đó là việc riêng ở mục mở rộng).
 - Trang chép từ PDF đầu vào giữ nguyên khổ. Xem trước tách PDF thành **từng trang đã chọn**, chỉ render khi cuộn tới (lazy) để PDF lớn vẫn nhẹ; trước khi render xong hiện khung A4 dọc.
 
@@ -465,5 +465,7 @@ Người dùng tải từng ảnh từ album Facebook rồi mới thêm vào app
 - [ ] Xem trước trước/sau khi nén: phóng to một vùng ảnh để so sánh chất lượng.
 - [ ] Xuất ảnh dài (JPEG) để gửi qua ứng dụng chat. Có thể dựa trên code ghép ảnh ở tag `before-pdf-only`.
 - [ ] PDF khổ A4 với lề, căn ảnh vừa trang.
-- [ ] Xoay hoặc crop nhanh từng ảnh.
+- [x] Xoay hoặc crop nhanh từng ảnh (chỉ ảnh, không sửa file gốc). Lưu `ImageEdit` (góc xoay + vùng cắt tỉ lệ 0–1) cho từng ảnh, áp dụng sau `AutoOrient()` ở thumbnail, ước tính (khoá cache có `Edit`) và xuất. Nút ở dialog phóng to (Xoay trái/phải, Cắt ảnh, Khôi phục ảnh gốc) và menu chuột phải (Xoay). Khung cắt tự viết (`CropOverlay`), không dùng `ImageCropper` vì kéo theo Win2D.
+  - [ ] Kiểm tra trên app: ảnh dọc/ngang, ảnh HEIC, xoay rồi cắt rồi xoay tiếp, đổi cỡ cửa sổ khi đang cắt, cỡ chữ 125–150%.
+- [ ] Xoay/cắt trang PDF đầu vào. Đã thử PdfPig 0.1.16: `SetRotation` chạy trên trang chép (ghi đè, phải cộng với `/Rotate` gốc); CropBox chỉ ghi được bằng reflection vào field private `pageDictionary`, và **chỉ che chứ không xoá** nội dung bị cắt (lộ thông tin nếu người dùng cắt để giấu).
 - [x] Đa ngôn ngữ (`.resw`): tiếng Việt và tiếng Anh, xem Phase S.

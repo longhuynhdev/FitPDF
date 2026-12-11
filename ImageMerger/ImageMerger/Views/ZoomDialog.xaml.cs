@@ -43,13 +43,27 @@ public sealed partial class ZoomDialog : ContentDialog
 
     private void OnCloseClick(object sender, RoutedEventArgs e) => Hide();
 
+    private void OnStartCropClick(object sender, RoutedEventArgs e)
+    {
+        CropFrame.Crop = ViewModel.CurrentCrop;
+        ViewModel.StartCrop();
+        // The frame becomes visible on the next layout pass; focus it then so arrow keys move it.
+        DispatcherQueue.TryEnqueue(() => CropFrame.Focus(FocusState.Programmatic));
+    }
+
+    private void OnApplyCropClick(object sender, RoutedEventArgs e) => ViewModel.ApplyCrop(CropFrame.Crop);
+
+    private void OnCancelCropClick(object sender, RoutedEventArgs e) => ViewModel.CancelCrop();
+
     // PreviewKeyDown: the dialog's inner ScrollViewer consumes arrow keys before KeyDown bubbles up.
+    // While cropping, page commands are disabled, so arrows fall through to the crop frame.
     private void OnPreviewKeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (e.Key == VirtualKey.Escape)
         {
             // Without a built-in close button, Escape is not guaranteed to dismiss the dialog.
-            Hide();
+            if (ViewModel.IsCropping) ViewModel.CancelCrop();
+            else Hide();
             e.Handled = true;
             return;
         }

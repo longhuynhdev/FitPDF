@@ -683,4 +683,34 @@
   <data name="Zoom_RenderFailed.Text" xml:space="preserve">
     <value>This image could not be read.</value>
   </data>
+  <data name="Item_RotateLeftMenu.Text" xml:space="preserve">
+    <value>Rotate left</value>
+  </data>
+  <data name="Item_RotateRightMenu.Text" xml:space="preserve">
+    <value>Rotate right</value>
+  </data>
+  <data name="Zoom_RotateLeftText.Text" xml:space="preserve">
+    <value>Rotate left</value>
+  </data>
+  <data name="Zoom_RotateRightText.Text" xml:space="preserve">
+    <value>Rotate right</value>
+  </data>
+  <data name="Zoom_CropText.Text" xml:space="preserve">
+    <value>Crop</value>
+  </data>
+  <data name="Zoom_ResetText.Text" xml:space="preserve">
+    <value>Restore original</value>
+  </data>
+  <data name="Zoom_CropHint.Text" xml:space="preserve">
+    <value>Drag a corner or edge of the frame to choose what to keep.</value>
+  </data>
+  <data name="Zoom_CancelCropText.Text" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Zoom_ApplyCropText.Text" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Zoom_CropFrame.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Crop frame. Arrow keys move it; hold Shift to resize.</value>
+  </data>
 </root>

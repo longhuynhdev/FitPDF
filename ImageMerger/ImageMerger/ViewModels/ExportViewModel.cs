@@ -588,6 +588,9 @@ public sealed partial class ExportViewModel : BindableBase
         OnInputsChanged();
     }
 
+    /// <summary>An item's pixels changed (rotated or cropped) without the list itself changing.</summary>
+    public void NotifySourcesChanged() => OnInputsChanged();
+
     public void PauseEstimates() => _isEstimatePaused = true;
 
     public void ResumeEstimates()

@@ -26,15 +26,21 @@ public sealed partial class ImageItemViewModel : BindableBase
     private string _sizeText;
     private ImageSource? _thumbnail;
     private bool _isLoading = true;
+    private ImageEdit _edit = ImageEdit.None;
+    private int _orientedWidth;
+    private int _orientedHeight;
+    private CancellationTokenSource? _editThumbnailCts;
     private readonly Action<ImageItemViewModel, MoveTarget> _moveCallback;
     private readonly Action<ImageItemViewModel> _removeCallback;
     private readonly Action<ImageItemViewModel> _pagesChangedCallback;
+    private readonly Action<ImageItemViewModel> _editedCallback;
 
     public ImageItemViewModel(
         string path,
         Action<ImageItemViewModel, MoveTarget> moveCallback,
         Action<ImageItemViewModel> removeCallback,
         Action<ImageItemViewModel> pagesChangedCallback,
+        Action<ImageItemViewModel> editedCallback,
         bool isFromPhone = false)
     {
         Path = path;
@@ -50,12 +56,16 @@ public sealed partial class ImageItemViewModel : BindableBase
         _moveCallback = moveCallback;
         _removeCallback = removeCallback;
         _pagesChangedCallback = pagesChangedCallback;
+        _editedCallback = editedCallback;
 
         MoveToTopCommand = new RelayCommand(() => _moveCallback(this, MoveTarget.Top), () => !IsFirst);
         MoveUpCommand = new RelayCommand(() => _moveCallback(this, MoveTarget.Up), () => !IsFirst);
         MoveDownCommand = new RelayCommand(() => _moveCallback(this, MoveTarget.Down), () => !IsLast);
         MoveToBottomCommand = new RelayCommand(() => _moveCallback(this, MoveTarget.Bottom), () => !IsLast);
         RemoveCommand = new RelayCommand(() => _removeCallback(this));
+        // Blocked while the first load runs: it would finish later and show the unedited thumbnail.
+        RotateLeftCommand = new RelayCommand(() => SetEdit(Edit.Rotate(-90)), () => IsEditable && !IsLoading);
+        RotateRightCommand = new RelayCommand(() => SetEdit(Edit.Rotate(90)), () => IsEditable && !IsLoading);
     }
 
     public string Path { get; }
@@ -122,7 +132,7 @@ public sealed partial class ImageItemViewModel : BindableBase
     /// <summary>Returns export/estimation sources in output order; PDFs with no range yield a single whole-file entry.</summary>
     public IEnumerable<ImageSourceInfo> GetSources()
     {
-        if (!IsPdf) return (ImageSourceInfo[])[Source ?? new ImageSourceInfo(Path, null, 0, 0)];
+        if (!IsPdf) return (ImageSourceInfo[])[Source ?? new ImageSourceInfo(Path, null, 0, 0, Edit: _edit)];
 
         int? pdfPageCount = _pdfPageCount > 0 ? _pdfPageCount : null;
         if (_selectedPages is null) return (ImageSourceInfo[])[new ImageSourceInfo(Path, null, 0, 0, pdfPageCount)];
@@ -207,6 +217,65 @@ public sealed partial class ImageItemViewModel : BindableBase
 
     public RelayCommand RemoveCommand { get; }
 
+    public RelayCommand RotateLeftCommand { get; }
+
+    public RelayCommand RotateRightCommand { get; }
+
+    /// <summary>Only images can be rotated or cropped; PDF pages are copied as they are.</summary>
+    public bool IsEditable => !IsPdf;
+
+    public ImageEdit Edit => _edit;
+
+    public bool IsEdited => !_edit.IsNone;
+
+    public void SetEdit(ImageEdit edit)
+    {
+        if (!IsEditable || edit == _edit) return;
+
+        _edit = edit;
+        UpdateSource();
+        OnPropertiesChanged(nameof(Edit), nameof(IsEdited));
+        _editedCallback(this);
+    }
+
+    private void UpdateSource()
+    {
+        if (_orientedWidth == 0) return; // not loaded yet; the first load uses the current edit
+
+        (int width, int height) = _edit.Apply(_orientedWidth, _orientedHeight);
+        Source = new ImageSourceInfo(Path, null, width, height, Edit: _edit);
+    }
+
+    /// <summary>Re-renders the list thumbnail after an edit; a newer edit cancels an older render.</summary>
+    public async Task RefreshEditedThumbnailAsync(ThumbnailService thumbnailService)
+    {
+        _editThumbnailCts?.Cancel();
+        var cts = new CancellationTokenSource();
+        _editThumbnailCts = cts;
+        ImageEdit edit = _edit;
+
+        IsLoading = true;
+        try
+        {
+            ThumbnailResult result = await Task.Run(
+                () => thumbnailService.CreateThumbnail(Path, ThumbnailService.DefaultMaxSize, edit, cts.Token),
+                cts.Token);
+            if (cts.IsCancellationRequested) return;
+            Thumbnail = await BitmapFactory.CreateAsync(result.EncodedPng);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex) when (ex is ImageMagick.MagickException or IOException or UnauthorizedAccessException)
+        {
+            // File changed since it was added; keep the old thumbnail, export reports the real error.
+        }
+        finally
+        {
+            if (_editThumbnailCts == cts) IsLoading = false;
+        }
+    }
+
     public ImageSourceInfo? Source { get; private set; }
 
     public string SizeText
@@ -224,7 +293,12 @@ public sealed partial class ImageItemViewModel : BindableBase
     public bool IsLoading
     {
         get => _isLoading;
-        set => SetProperty(ref _isLoading, value);
+        set
+        {
+            if (!SetProperty(ref _isLoading, value)) return;
+            RotateLeftCommand.NotifyCanExecuteChanged();
+            RotateRightCommand.NotifyCanExecuteChanged();
+        }
     }
 
     /// <summary>
@@ -251,10 +325,12 @@ public sealed partial class ImageItemViewModel : BindableBase
             }
 
             ThumbnailResult result = await Task.Run(
-                () => thumbnailService.CreateThumbnail(Path, ThumbnailService.DefaultMaxSize, cancellationToken),
+                () => thumbnailService.CreateThumbnail(Path, ThumbnailService.DefaultMaxSize, _edit, cancellationToken),
                 cancellationToken);
 
-            Source = new ImageSourceInfo(Path, null, result.PixelWidth, result.PixelHeight);
+            _orientedWidth = result.PixelWidth;
+            _orientedHeight = result.PixelHeight;
+            UpdateSource();
             Thumbnail = await BitmapFactory.CreateAsync(result.EncodedPng);
             return true;
         }
