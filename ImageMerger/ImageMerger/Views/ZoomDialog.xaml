@@ -96,38 +96,53 @@
                 Grid.Column="1"
                 HorizontalAlignment="Center"
                 Orientation="Horizontal"
-                Spacing="8"
-                Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.ShowEditTools), Mode=OneWay}">
-                <Button Command="{x:Bind ViewModel.RotateLeftCommand}" Style="{StaticResource McoButtonStyle}">
+                Spacing="24"
+                Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.IsNotCropping), Mode=OneWay}">
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.ShowEditTools), Mode=OneWay}">
+                    <Button Command="{x:Bind ViewModel.RotateLeftCommand}" Style="{StaticResource McoButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE7AD;" Style="{StaticResource McoCommandIconStyle}" />
+                            <TextBlock x:Uid="Zoom_RotateLeftText" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{x:Bind ViewModel.RotateRightCommand}" Style="{StaticResource McoButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon
+                                Glyph="&#xE7AD;"
+                                RenderTransformOrigin="0.5,0.5"
+                                Style="{StaticResource McoCommandIconStyle}">
+                                <!-- Segoe Fluent Icons has no clockwise rotate glyph; mirror the counter-clockwise one -->
+                                <FontIcon.RenderTransform>
+                                    <ScaleTransform ScaleX="-1" />
+                                </FontIcon.RenderTransform>
+                            </FontIcon>
+                            <TextBlock x:Uid="Zoom_RotateRightText" />
+                        </StackPanel>
+                    </Button>
+                    <Button Click="OnStartCropClick" Style="{StaticResource McoButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE7A8;" Style="{StaticResource McoCommandIconStyle}" />
+                            <TextBlock x:Uid="Zoom_CropText" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{x:Bind ViewModel.ResetEditCommand}" Style="{StaticResource McoButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE7A7;" Style="{StaticResource McoCommandIconStyle}" />
+                            <TextBlock x:Uid="Zoom_ResetText" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <!-- Kept apart from the edit buttons (Spacing above) to avoid deleting by mistake -->
+                <Button
+                    x:Uid="Zoom_DeleteButton"
+                    Command="{x:Bind ViewModel.DeleteCommand}"
+                    Style="{StaticResource McoButtonStyle}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xE7AD;" Style="{StaticResource McoCommandIconStyle}" />
-                        <TextBlock x:Uid="Zoom_RotateLeftText" />
-                    </StackPanel>
-                </Button>
-                <Button Command="{x:Bind ViewModel.RotateRightCommand}" Style="{StaticResource McoButtonStyle}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon
-                            Glyph="&#xE7AD;"
-                            RenderTransformOrigin="0.5,0.5"
-                            Style="{StaticResource McoCommandIconStyle}">
-                            <!-- Segoe Fluent Icons has no clockwise rotate glyph; mirror the counter-clockwise one -->
-                            <FontIcon.RenderTransform>
-                                <ScaleTransform ScaleX="-1" />
-                            </FontIcon.RenderTransform>
-                        </FontIcon>
-                        <TextBlock x:Uid="Zoom_RotateRightText" />
-                    </StackPanel>
-                </Button>
-                <Button Click="OnStartCropClick" Style="{StaticResource McoButtonStyle}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xE7A8;" Style="{StaticResource McoCommandIconStyle}" />
-                        <TextBlock x:Uid="Zoom_CropText" />
-                    </StackPanel>
-                </Button>
-                <Button Command="{x:Bind ViewModel.ResetEditCommand}" Style="{StaticResource McoButtonStyle}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xE7A7;" Style="{StaticResource McoCommandIconStyle}" />
-                        <TextBlock x:Uid="Zoom_ResetText" />
+                        <FontIcon Glyph="&#xE74D;" Style="{StaticResource McoCommandIconStyle}" />
+                        <TextBlock Text="{x:Bind ViewModel.DeleteText, Mode=OneWay}" />
                     </StackPanel>
                 </Button>
             </StackPanel>

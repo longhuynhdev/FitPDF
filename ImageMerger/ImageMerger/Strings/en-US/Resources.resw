@@ -713,4 +713,13 @@
   <data name="Zoom_CropFrame.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Crop frame. Arrow keys move it; hold Shift to resize.</value>
   </data>
+  <data name="Zoom_DeleteImage" xml:space="preserve">
+    <value>Remove image</value>
+  </data>
+  <data name="Zoom_DeletePdfPage" xml:space="preserve">
+    <value>Skip this page</value>
+  </data>
+  <data name="Zoom_DeleteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Shortcut: Delete</value>
+  </data>
 </root>

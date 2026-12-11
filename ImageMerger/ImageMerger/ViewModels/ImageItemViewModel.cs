@@ -142,6 +142,20 @@ public sealed partial class ImageItemViewModel : BindableBase
     /// <summary>0-based PDF pages that go into the output; empty until the PDF has loaded (or for images).</summary>
     public IReadOnlyList<int> SelectedPdfPages => _selectedPages ?? (int[])[.. Enumerable.Range(0, _pdfPageCount)];
 
+    /// <summary>
+    /// Drops one output page by rewriting <see cref="PageRangeText"/>; the file itself is untouched.
+    /// Returns false when it was the last page (or the page count is not known yet): remove the item instead.
+    /// </summary>
+    /// <param name="position">Position in <see cref="SelectedPdfPages"/>, since a range may list a page twice.</param>
+    public bool TryRemovePdfPage(int position)
+    {
+        IReadOnlyList<int> pages = SelectedPdfPages;
+        if (!IsPdf || pages.Count <= 1 || position < 0 || position >= pages.Count) return false;
+
+        PageRangeText = PageRangeParser.Format((int[])[.. pages.Take(position), .. pages.Skip(position + 1)]);
+        return true;
+    }
+
     public long FileSizeBytes => _fileSizeBytes;
 
     public DateTime LastWriteTime { get; }

@@ -70,6 +70,27 @@ public static partial class PageRangeParser
         return true;
     }
 
+    /// <summary>
+    /// Writes 0-based <paramref name="pageIndices"/> back as 1-based text that <see cref="TryParse"/> reads into the
+    /// same list. Only ascending consecutive runs are merged, so order and duplicates survive.
+    /// </summary>
+    public static string Format(IReadOnlyList<int> pageIndices)
+    {
+        var parts = new List<string>();
+        int i = 0;
+        while (i < pageIndices.Count)
+        {
+            int start = i;
+            while (i + 1 < pageIndices.Count && pageIndices[i + 1] == pageIndices[i] + 1) i++;
+
+            int first = pageIndices[start] + 1;
+            int last = pageIndices[i] + 1;
+            parts.Add(first == last ? $"{first}" : $"{first}-{last}");
+            i++;
+        }
+        return string.Join(", ", parts);
+    }
+
     private static bool TryParsePage(string digits, int pageCount, out int page, out PageRangeError? error)
     {
         error = null;

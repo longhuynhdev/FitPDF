@@ -466,6 +466,7 @@ Người dùng tải từng ảnh từ album Facebook rồi mới thêm vào app
 - [ ] Xuất ảnh dài (JPEG) để gửi qua ứng dụng chat. Có thể dựa trên code ghép ảnh ở tag `before-pdf-only`.
 - [ ] PDF khổ A4 với lề, căn ảnh vừa trang.
 - [x] Xoay hoặc crop nhanh từng ảnh (chỉ ảnh, không sửa file gốc). Lưu `ImageEdit` (góc xoay + vùng cắt tỉ lệ 0–1) cho từng ảnh, áp dụng sau `AutoOrient()` ở thumbnail, ước tính (khoá cache có `Edit`) và xuất. Nút ở dialog phóng to (Xoay trái/phải, Cắt ảnh, Khôi phục ảnh gốc) và menu chuột phải (Xoay). Khung cắt tự viết (`CropOverlay`), không dùng `ImageCropper` vì kéo theo Win2D.
+  - [x] Nút Xoá (và phím Delete) trong dialog phóng to: ảnh thì xoá cả mục (đi qua Hoàn tác như nút Xoá ở danh sách), trang PDF thì chỉ bỏ trang đó bằng cách viết lại ô "Trang" (`PageRangeParser.Format`); trang cuối của PDF thì xoá cả mục.
   - [ ] Kiểm tra trên app: ảnh dọc/ngang, ảnh HEIC, xoay rồi cắt rồi xoay tiếp, đổi cỡ cửa sổ khi đang cắt, cỡ chữ 125–150%.
 - [ ] Xoay/cắt trang PDF đầu vào. Đã thử PdfPig 0.1.16: `SetRotation` chạy trên trang chép (ghi đè, phải cộng với `/Rotate` gốc); CropBox chỉ ghi được bằng reflection vào field private `pageDictionary`, và **chỉ che chứ không xoá** nội dung bị cắt (lộ thông tin nếu người dùng cắt để giấu).
 - [x] Đa ngôn ngữ (`.resw`): tiếng Việt và tiếng Anh, xem Phase S.

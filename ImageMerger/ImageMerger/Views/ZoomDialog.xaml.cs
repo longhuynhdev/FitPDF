@@ -24,6 +24,7 @@ public sealed partial class ZoomDialog : ContentDialog
             FitToWindow();
             XamlRoot.Changed += OnXamlRootChanged;
         };
+        ViewModel.Emptied += Hide;
         Closed += (_, _) =>
         {
             XamlRoot.Changed -= OnXamlRootChanged;
@@ -72,6 +73,7 @@ public sealed partial class ZoomDialog : ContentDialog
         {
             VirtualKey.Left or VirtualKey.Up => ViewModel.PreviousCommand,
             VirtualKey.Right or VirtualKey.Down => ViewModel.NextCommand,
+            VirtualKey.Delete => ViewModel.DeleteCommand,
             _ => null,
         };
         if (command is null || !command.CanExecute(null)) return;
