@@ -279,6 +279,8 @@ public sealed partial class MainViewModel : BindableBase
 
     public PreviewViewModel CreatePreview() => new(this, _thumbnailService, _pdfThumbnailService);
 
+    public ZoomViewModel CreateZoom(ImageItemViewModel start) => new(Items, start, _thumbnailService, _pdfThumbnailService);
+
     /// <summary>Raised after a row is moved by its buttons or context menu, so the view can keep it in sight.</summary>
     public event Action<ImageItemViewModel, MoveTarget>? ItemMoved;
 

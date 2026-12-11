@@ -335,6 +335,12 @@
   <data name="Item_RemoveText.Text" xml:space="preserve">
     <value>Xoá</value>
   </data>
+  <data name="Item_ThumbnailButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Phóng to ảnh</value>
+  </data>
+  <data name="Item_ThumbnailButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Bấm để xem ảnh phóng to</value>
+  </data>
   <data name="Main_AddPages.Text" xml:space="preserve">
     <value>Thêm trang</value>
   </data>
@@ -658,5 +664,23 @@
   </data>
   <data name="TitleBar_SettingsText.Text" xml:space="preserve">
     <value>Cài đặt</value>
+  </data>
+  <data name="Zoom_CloseText.Text" xml:space="preserve">
+    <value>Đóng</value>
+  </data>
+  <data name="Zoom_Image.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Ảnh phóng to</value>
+  </data>
+  <data name="Zoom_NextText.Text" xml:space="preserve">
+    <value>Trang sau</value>
+  </data>
+  <data name="Zoom_PageCounter" xml:space="preserve">
+    <value>Trang {0} / {1}</value>
+  </data>
+  <data name="Zoom_PreviousText.Text" xml:space="preserve">
+    <value>Trang trước</value>
+  </data>
+  <data name="Zoom_RenderFailed.Text" xml:space="preserve">
+    <value>Không đọc được ảnh này.</value>
   </data>
 </root>

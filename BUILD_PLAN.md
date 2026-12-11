@@ -380,6 +380,7 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 - [x] Dialog rộng hơn (trang A4 hiện rộng 360 px). Ảnh cũng render lại ở 560 px khi cuộn tới (thumbnail 240 px của danh sách bị mờ khi phóng lên), hiện thumbnail cũ trong lúc chờ. Chú thích chỉ ghi "Trang N".
 - [x] Sửa lỗi: mở xem trước khi danh sách còn đang tải thì ảnh chưa có kích thước, trang bị vẽ thành A4 và không tự sửa. Giờ dialog hiện "Đang đọc ảnh…" và chỉ dựng trang khi tải xong (dựng lại nếu có file mới từ điện thoại). Trang chưa có ảnh hiện vòng xoay; trang đã cuộn qua khi còn chờ render thì bỏ qua.
 - [x] Hàng nút ở thanh đáy: "Xuất PDF" và "Xem trước" (có icon) tỉ lệ 3:2. 2:1 không đủ chỗ cho icon và dễ vỡ khi tăng cỡ chữ Windows.
+- [x] Thumbnail trong danh sách to hơn (64×84, hàng cao 96 px). Bấm vào thumbnail mở dialog xem ảnh to (render lại 1600 px, hiện thumbnail cũ trong lúc chờ), chuyển trang trước/sau bằng nút hoặc phím ←/→, đi qua từng trang PDF đã chọn.
 - [ ] Kiểm tra trên app: ảnh to và ảnh nhỏ cạnh nhau, ảnh ngang, ảnh chụp màn hình dài, PDF đầu vào (có và không có ô chọn trang, file vài trăm trang cuộn nhanh), giao diện sáng/tối, cỡ chữ Windows 125–150%.
 
 **Xong khi:** xuất một ảnh điện thoại và một ảnh nhỏ, mở PDF thấy hai trang cùng khổ (A4) hoặc cùng chiều rộng (Vừa khít ảnh). Xem trước khớp với file xuất ra.

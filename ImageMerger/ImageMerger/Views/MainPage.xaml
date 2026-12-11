@@ -435,7 +435,7 @@
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="48" />
-                                                <ColumnDefinition Width="40" />
+                                                <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
@@ -484,20 +484,40 @@
                                                     Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(HasPageRange), Mode=OneWay}" />
                                             </StackPanel>
 
-                                            <Grid
+                                            <Button
+                                                x:Uid="Item_ThumbnailButton"
                                                 Grid.Column="2"
-                                                Width="40"
-                                                Height="52"
-                                                Background="{ThemeResource McoNeutralSoftBrush}"
-                                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                                BorderThickness="1"
+                                                Padding="0"
+                                                VerticalAlignment="Center"
+                                                Background="Transparent"
+                                                BorderThickness="0"
+                                                Click="OnThumbnailClick"
                                                 CornerRadius="3">
-                                                <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Stretch="Uniform" />
-                                                <ProgressRing
-                                                    Width="20"
-                                                    Height="20"
-                                                    IsActive="{x:Bind IsLoading, Mode=OneWay}" />
-                                            </Grid>
+                                                <Grid
+                                                    Width="64"
+                                                    Height="84"
+                                                    Background="{ThemeResource McoNeutralSoftBrush}"
+                                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="3">
+                                                    <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Stretch="Uniform" />
+                                                    <ProgressRing
+                                                        Width="20"
+                                                        Height="20"
+                                                        IsActive="{x:Bind IsLoading, Mode=OneWay}" />
+                                                    <!-- Magnifier badge tells users the thumbnail can be clicked -->
+                                                    <Border
+                                                        Margin="2"
+                                                        Padding="3"
+                                                        HorizontalAlignment="Right"
+                                                        VerticalAlignment="Bottom"
+                                                        Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+                                                        CornerRadius="3"
+                                                        Opacity="0.9">
+                                                        <FontIcon FontSize="12" Glyph="&#xE71E;" />
+                                                    </Border>
+                                                </Grid>
+                                            </Button>
 
                                             <StackPanel Grid.Column="3" VerticalAlignment="Center">
                                                 <TextBlock

@@ -335,6 +335,12 @@
   <data name="Item_RemoveText.Text" xml:space="preserve">
     <value>Remove</value>
   </data>
+  <data name="Item_ThumbnailButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Enlarge image</value>
+  </data>
+  <data name="Item_ThumbnailButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Click to view a larger image</value>
+  </data>
   <data name="Main_AddPages.Text" xml:space="preserve">
     <value>Add pages</value>
   </data>
@@ -658,5 +664,23 @@
   </data>
   <data name="TitleBar_SettingsText.Text" xml:space="preserve">
     <value>Settings</value>
+  </data>
+  <data name="Zoom_CloseText.Text" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Zoom_Image.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Enlarged image</value>
+  </data>
+  <data name="Zoom_NextText.Text" xml:space="preserve">
+    <value>Next page</value>
+  </data>
+  <data name="Zoom_PageCounter" xml:space="preserve">
+    <value>Page {0} of {1}</value>
+  </data>
+  <data name="Zoom_PreviousText.Text" xml:space="preserve">
+    <value>Previous page</value>
+  </data>
+  <data name="Zoom_RenderFailed.Text" xml:space="preserve">
+    <value>This image could not be read.</value>
   </data>
 </root>

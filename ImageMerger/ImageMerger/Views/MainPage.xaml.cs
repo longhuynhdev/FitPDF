@@ -255,6 +255,18 @@ public sealed partial class MainPage : Page
         await dialog.ShowAsync();
     }
 
+    private async void OnThumbnailClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: ImageItemViewModel item }) return;
+
+        var dialog = new ZoomDialog(ViewModel.CreateZoom(item))
+        {
+            XamlRoot = XamlRoot,
+            RequestedTheme = ActualTheme,
+        };
+        await dialog.ShowAsync();
+    }
+
     private void OnFileNameGotFocus(object sender, RoutedEventArgs e) => FileNameUnderline.Height = 3;
 
     private void OnFileNameLostFocus(object sender, RoutedEventArgs e) => FileNameUnderline.Height = 2;
