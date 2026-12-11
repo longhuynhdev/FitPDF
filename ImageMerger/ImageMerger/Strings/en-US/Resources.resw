@@ -1,0 +1,725 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppDescription" xml:space="preserve">
+    <value>Merge photos and PDFs into one PDF file that fits a size limit</value>
+  </data>
+  <data name="AppDisplayName" xml:space="preserve">
+    <value>FitPDF</value>
+  </data>
+  <data name="AppTitleBar.Title" xml:space="preserve">
+    <value>FitPDF</value>
+  </data>
+  <data name="Clipboard_PastedFileName" xml:space="preserve">
+    <value>Pasted image {0}</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Export_AutoModeHint" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="Export_BlockedMaxWidth" xml:space="preserve">
+    <value>Fix the maximum width in the compression settings to export.</value>
+  </data>
+  <data name="Export_BlockedNoPages" xml:space="preserve">
+    <value>Add at least 1 page to export.</value>
+  </data>
+  <data name="Export_BlockedPageRange" xml:space="preserve">
+    <value>Fix the page selection to export.</value>
+  </data>
+  <data name="Export_CancelButton.Content" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Export_Cancelled" xml:space="preserve">
+    <value>Export cancelled</value>
+  </data>
+  <data name="Export_CannotFitMessage" xml:space="preserve">
+    <value>Even at maximum compression the file is about {0}. Remove some pages or choose a larger limit. You can still export the .pdf, but it may exceed the limit.</value>
+  </data>
+  <data name="Export_CannotFitTitle_One" xml:space="preserve">
+    <value>{0} page does not fit in {1}</value>
+  </data>
+  <data name="Export_CannotFitTitle_Other" xml:space="preserve">
+    <value>{0} pages do not fit in {1}</value>
+  </data>
+  <data name="Export_ChooseNextLimit" xml:space="preserve">
+    <value>Use {0} limit</value>
+  </data>
+  <data name="Export_ChoosePresetLabel.Text" xml:space="preserve">
+    <value>Choose a compression level:</value>
+  </data>
+  <data name="Export_CompressionHeader.Text" xml:space="preserve">
+    <value>Compression settings</value>
+  </data>
+  <data name="Export_CustomLimit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Size limit (MB)</value>
+  </data>
+  <data name="Export_DoneTitle.Text" xml:space="preserve">
+    <value>Done! Ready to submit</value>
+  </data>
+  <data name="Export_ExportAnyway" xml:space="preserve">
+    <value>Export anyway</value>
+  </data>
+  <data name="Export_ExportPdf" xml:space="preserve">
+    <value>Export PDF</value>
+  </data>
+  <data name="Export_ExportingHint.Text" xml:space="preserve">
+    <value>You can keep using your computer while you wait.</value>
+  </data>
+  <data name="Export_ExportingTitle.Text" xml:space="preserve">
+    <value>Exporting PDF…</value>
+  </data>
+  <data name="Export_DefaultFileName" xml:space="preserve">
+    <value>Documents_{0}</value>
+    <comment>Suggested PDF file name; {0} is the date as yyyy-MM-dd. No characters invalid in file names.</comment>
+  </data>
+  <data name="Export_Failed" xml:space="preserve">
+    <value>Export failed</value>
+  </data>
+  <data name="Export_FileNameBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>File name</value>
+  </data>
+  <data name="Export_FileNameInvalidChars" xml:space="preserve">
+    <value>File names can't contain \ / : * ? " &lt; &gt; |</value>
+  </data>
+  <data name="Export_FileNameLabel.Text" xml:space="preserve">
+    <value>File name</value>
+  </data>
+  <data name="Export_GradeReadable" xml:space="preserve">
+    <value>Readable</value>
+  </data>
+  <data name="Export_GradeSharp" xml:space="preserve">
+    <value>Sharp</value>
+  </data>
+  <data name="Export_GradeVerySharp" xml:space="preserve">
+    <value>Very sharp</value>
+  </data>
+  <data name="Export_KeepEditing.Content" xml:space="preserve">
+    <value>Keep editing</value>
+  </data>
+  <data name="Export_LimitChoices.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Size limit</value>
+  </data>
+  <data name="Export_LimitLabel.Text" xml:space="preserve">
+    <value>Limit set by the submission site</value>
+  </data>
+  <data name="Export_LimitOther" xml:space="preserve">
+    <value>Other…</value>
+  </data>
+  <data name="Export_ManualModeBanner.Text" xml:space="preserve">
+    <value>Set manually</value>
+  </data>
+  <data name="Export_ManualModeHint" xml:space="preserve">
+    <value>Manual</value>
+  </data>
+  <data name="Export_MaxWidthBox.PlaceholderText" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="Export_MaxWidthBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Maximum width (px)</value>
+  </data>
+  <data name="Export_MaxWidthLabel.Text" xml:space="preserve">
+    <value>Maximum width</value>
+  </data>
+  <data name="Export_MaxWidthRange" xml:space="preserve">
+    <value>Maximum width must be from {0} to {1} px (leave empty to keep the original size).</value>
+  </data>
+  <data name="Export_MeterActual" xml:space="preserve">
+    <value>Size of the exported PDF</value>
+  </data>
+  <data name="Export_MeterEstimated" xml:space="preserve">
+    <value>Estimated PDF size</value>
+  </data>
+  <data name="Export_OpenFileButton.Content" xml:space="preserve">
+    <value>Open file</value>
+  </data>
+  <data name="Export_OpenFileFailed" xml:space="preserve">
+    <value>Couldn't open the file</value>
+  </data>
+  <data name="Export_OpenFolderButton.Content" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="Export_OpenFolderFailed" xml:space="preserve">
+    <value>Couldn't open the folder</value>
+  </data>
+  <data name="Export_PageModeA4" xml:space="preserve">
+    <value>A4 page</value>
+  </data>
+  <data name="Export_PageModeA4Hint" xml:space="preserve">
+    <value>Each image is centered on an A4 page with margins.</value>
+  </data>
+  <data name="Export_PageModeChoices.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Page size</value>
+  </data>
+  <data name="Export_PageModeFit" xml:space="preserve">
+    <value>Fit to image</value>
+  </data>
+  <data name="Export_PageModeFitHint" xml:space="preserve">
+    <value>Pages are as wide as A4 and as tall as the image, with no white border.</value>
+  </data>
+  <data name="Export_PageModeHeader.Text" xml:space="preserve">
+    <value>Page size settings</value>
+  </data>
+  <data name="Export_PageModeOriginal" xml:space="preserve">
+    <value>Original size</value>
+  </data>
+  <data name="Export_PageModeOriginalHint" xml:space="preserve">
+    <value>Page size follows the pixel size, so large and small images will differ a lot.</value>
+  </data>
+  <data name="Export_PillEstimating" xml:space="preserve">
+    <value>Calculating…</value>
+  </data>
+  <data name="Export_PillNotEstimated" xml:space="preserve">
+    <value>Not calculated</value>
+  </data>
+  <data name="Export_PillOverLimit" xml:space="preserve">
+    <value>Over the limit</value>
+  </data>
+  <data name="Export_PresetBalanced" xml:space="preserve">
+    <value>Balanced</value>
+  </data>
+  <data name="Export_PresetChoices.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Compression level</value>
+  </data>
+  <data name="Export_PresetCompact" xml:space="preserve">
+    <value>Compact</value>
+  </data>
+  <data name="Export_PresetCustom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="Export_PresetOriginal" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="Export_PreviewText.Text" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="Export_Progress.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Export progress</value>
+  </data>
+  <data name="Export_ProgressCreating" xml:space="preserve">
+    <value>Creating the PDF…</value>
+  </data>
+  <data name="Export_ProgressRetrying" xml:space="preserve">
+    <value>Still over the limit, compressing more…</value>
+  </data>
+  <data name="Export_QualityLabel.Text" xml:space="preserve">
+    <value>Image quality</value>
+  </data>
+  <data name="Export_QualitySlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Image quality</value>
+  </data>
+  <data name="Export_ResultOpenFile.Content" xml:space="preserve">
+    <value>Open file</value>
+  </data>
+  <data name="Export_ReturnToAuto.Content" xml:space="preserve">
+    <value>Switch to auto</value>
+  </data>
+  <data name="Export_SavePickerFailed" xml:space="preserve">
+    <value>Couldn't open the save dialog</value>
+  </data>
+  <data name="Export_SavePickerFailedDetail" xml:space="preserve">
+    <value>Try again, or change the file name.</value>
+  </data>
+  <data name="Export_SavedIn" xml:space="preserve">
+    <value>Saved in: {0}</value>
+  </data>
+  <data name="Export_SavedOverLimit" xml:space="preserve">
+    <value>Saved {0}, but it is still over the limit</value>
+  </data>
+  <data name="Export_SavedOverLimitDetail" xml:space="preserve">
+    <value>The actual size is {0} (limit {1}). Remove some pages or choose a larger limit, then export again.</value>
+  </data>
+  <data name="Export_SourceReadImage" xml:space="preserve">
+    <value>Couldn't read the image "{0}". The file may be damaged; remove it from the list and try again.</value>
+  </data>
+  <data name="Export_SourceReadPdf" xml:space="preserve">
+    <value>Couldn't read the PDF "{0}". The file may be damaged or password-protected; remove it from the list and try again.</value>
+  </data>
+  <data name="Export_StatusEstimateFailed" xml:space="preserve">
+    <value>Could not estimate the size.</value>
+  </data>
+  <data name="Export_StatusEstimateFailedDetail" xml:space="preserve">
+    <value>You can still export the PDF. The app checks the real size after creating the file.</value>
+  </data>
+  <data name="Export_StatusEstimating" xml:space="preserve">
+    <value>Calculating size…</value>
+  </data>
+  <data name="Export_StatusFileWithin" xml:space="preserve">
+    <value>The file is within the limit.</value>
+  </data>
+  <data name="Export_StatusInvalidWidth" xml:space="preserve">
+    <value>Maximum width is not valid.</value>
+  </data>
+  <data name="Export_StatusOverLimit" xml:space="preserve">
+    <value>Over the {0} limit.</value>
+  </data>
+  <data name="Export_StatusOverLimitDetail" xml:space="preserve">
+    <value>Choose stronger compression so the file fits the limit.</value>
+  </data>
+  <data name="Export_StatusPageRangeError" xml:space="preserve">
+    <value>Fix the page selection to calculate the size.</value>
+  </data>
+  <data name="Export_StatusPageRangeErrorDetail" xml:space="preserve">
+    <value>Look for a page box with a red error message in the list on the left.</value>
+  </data>
+  <data name="Export_StatusWithin" xml:space="preserve">
+    <value>Within the limit.</value>
+  </data>
+  <data name="Item_DragHandle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Drag to reorder</value>
+  </data>
+  <data name="Item_KindImage" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="Item_KindPhoneImage" xml:space="preserve">
+    <value>Image from phone</value>
+  </data>
+  <data name="Item_MoveDownButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Move down one</value>
+  </data>
+  <data name="Item_MoveDownMenu.Text" xml:space="preserve">
+    <value>Move down one</value>
+  </data>
+  <data name="Item_MoveDownText.Text" xml:space="preserve">
+    <value>Down</value>
+  </data>
+  <data name="Item_MoveToBottom.Text" xml:space="preserve">
+    <value>Move to bottom</value>
+  </data>
+  <data name="Item_MoveToTop.Text" xml:space="preserve">
+    <value>Move to top</value>
+  </data>
+  <data name="Item_MoveUpButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Move up one</value>
+  </data>
+  <data name="Item_MoveUpMenu.Text" xml:space="preserve">
+    <value>Move up one</value>
+  </data>
+  <data name="Item_MoveUpText.Text" xml:space="preserve">
+    <value>Up</value>
+  </data>
+  <data name="Item_PageRangeBox.PlaceholderText" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Item_PageRangeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Choose pages</value>
+  </data>
+  <data name="Item_PageRangeBox.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Leave empty for all pages. Example: 1-3, 5</value>
+  </data>
+  <data name="Item_PageRangeToolTip" xml:space="preserve">
+    <value>Pages {0} to {1}</value>
+  </data>
+  <data name="Item_PageToolTip" xml:space="preserve">
+    <value>Page {0}</value>
+  </data>
+  <data name="Item_PagesLabel.Text" xml:space="preserve">
+    <value>Pages:</value>
+  </data>
+  <data name="Item_PdfPages_One" xml:space="preserve">
+    <value>{0} page</value>
+  </data>
+  <data name="Item_PdfPages_Other" xml:space="preserve">
+    <value>{0} pages</value>
+  </data>
+  <data name="Item_RemoveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Remove page</value>
+  </data>
+  <data name="Item_RemoveMenu.Text" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Item_RemoveText.Text" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Item_ThumbnailButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Enlarge image</value>
+  </data>
+  <data name="Item_ThumbnailButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Click to view a larger image</value>
+  </data>
+  <data name="Main_AddPages.Text" xml:space="preserve">
+    <value>Add pages</value>
+  </data>
+  <data name="Main_AddPagesHint.Text" xml:space="preserve">
+    <value>Drag and drop images or PDF files here</value>
+  </data>
+  <data name="Main_ClearAllButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Remove all</value>
+  </data>
+  <data name="Main_ClearAllConfirm" xml:space="preserve">
+    <value>Remove all</value>
+  </data>
+  <data name="Main_ClearAllMessage" xml:space="preserve">
+    <value>All images and PDF files will be removed from the list. The original files on your computer are not affected.</value>
+  </data>
+  <data name="Main_ClearAllText.Text" xml:space="preserve">
+    <value>Remove all</value>
+  </data>
+  <data name="Main_ClearAllTitle" xml:space="preserve">
+    <value>Remove everything from the list?</value>
+  </data>
+  <data name="Main_DropCaption" xml:space="preserve">
+    <value>Add to list</value>
+  </data>
+  <data name="Main_DropFailed" xml:space="preserve">
+    <value>Couldn't add the dropped files</value>
+  </data>
+  <data name="Main_DropFailedDetail" xml:space="preserve">
+    <value>Try again, or click "Choose from this computer".</value>
+  </data>
+  <data name="Main_EmptyHint.Text" xml:space="preserve">
+    <value>Supports images (JPG, PNG, WebP, HEIC) and PDF files. Copied images can be pasted with Ctrl+V.</value>
+  </data>
+  <data name="Main_EmptyTitle.Text" xml:space="preserve">
+    <value>Drag and drop images or PDF files here</value>
+  </data>
+  <data name="Main_ExportingBanner.Text" xml:space="preserve">
+    <value>Exporting the PDF. The list is locked to keep the page order</value>
+  </data>
+  <data name="Main_NothingToPaste" xml:space="preserve">
+    <value>No image has been copied</value>
+  </data>
+  <data name="Main_NothingToPasteDetail" xml:space="preserve">
+    <value>Right-click an image, choose "Copy image", then press Ctrl+V here.</value>
+  </data>
+  <data name="Main_Or.Text" xml:space="preserve">
+    <value>or</value>
+  </data>
+  <data name="Main_PageList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Page list</value>
+  </data>
+  <data name="Main_PasteFailed" xml:space="preserve">
+    <value>Couldn't paste the image</value>
+  </data>
+  <data name="Main_PasteFailedDetail" xml:space="preserve">
+    <value>Copy the image again, then press Ctrl+V.</value>
+  </data>
+  <data name="Main_PhoneImages_One" xml:space="preserve">
+    <value>{0} image</value>
+  </data>
+  <data name="Main_PhoneImages_Other" xml:space="preserve">
+    <value>{0} images</value>
+  </data>
+  <data name="Main_PhonePdfs_One" xml:space="preserve">
+    <value>{0} PDF file</value>
+  </data>
+  <data name="Main_PhonePdfs_Other" xml:space="preserve">
+    <value>{0} PDF files</value>
+  </data>
+  <data name="Main_PickFromPc.Text" xml:space="preserve">
+    <value>Choose from this computer</value>
+  </data>
+  <data name="Main_PickerFailed" xml:space="preserve">
+    <value>Couldn't open the file dialog</value>
+  </data>
+  <data name="Main_PickerFailedDetail" xml:space="preserve">
+    <value>Try again, or drag files into this window.</value>
+  </data>
+  <data name="Main_ReceivedFromPhone" xml:space="preserve">
+    <value>Received {0} from your phone</value>
+  </data>
+  <data name="Main_ReceivingBanner.Text" xml:space="preserve">
+    <value>Receiving images and files from your phone</value>
+  </data>
+  <data name="Main_RemovedMany" xml:space="preserve">
+    <value>Removed {0} files from the list</value>
+  </data>
+  <data name="Main_RemovedOne" xml:space="preserve">
+    <value>Removed "{0}" from the list</value>
+  </data>
+  <data name="Main_SendFromPhone.Text" xml:space="preserve">
+    <value>Send from phone</value>
+  </data>
+  <data name="Main_ShowQrButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Show QR code</value>
+  </data>
+  <data name="Main_ShowQrText.Text" xml:space="preserve">
+    <value>Show QR code</value>
+  </data>
+  <data name="Main_SkippedUnreadable_One" xml:space="preserve">
+    <value>Skipped {0} unreadable file (damaged or password-protected)</value>
+  </data>
+  <data name="Main_SkippedUnreadable_Other" xml:space="preserve">
+    <value>Skipped {0} unreadable files (damaged or password-protected)</value>
+  </data>
+  <data name="Main_SkippedUnsupported_One" xml:space="preserve">
+    <value>Skipped {0} unsupported file</value>
+  </data>
+  <data name="Main_SkippedUnsupported_Other" xml:space="preserve">
+    <value>Skipped {0} unsupported files</value>
+  </data>
+  <data name="Main_SortButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sort</value>
+  </data>
+  <data name="Main_SortByDate.Text" xml:space="preserve">
+    <value>By date modified</value>
+  </data>
+  <data name="Main_SortByName.Text" xml:space="preserve">
+    <value>By name</value>
+  </data>
+  <data name="Main_SortText.Text" xml:space="preserve">
+    <value>Sort</value>
+  </data>
+  <data name="Main_Step1.Text" xml:space="preserve">
+    <value>Step 1</value>
+  </data>
+  <data name="Main_Step1Title.Text" xml:space="preserve">
+    <value>Add and arrange images or PDF files</value>
+  </data>
+  <data name="Main_Step2.Text" xml:space="preserve">
+    <value>Step 2</value>
+  </data>
+  <data name="Main_Step2Title.Text" xml:space="preserve">
+    <value>Choose a size limit</value>
+  </data>
+  <data name="Main_Step3.Text" xml:space="preserve">
+    <value>Step 3</value>
+  </data>
+  <data name="Main_Step3Title.Text" xml:space="preserve">
+    <value>Export PDF</value>
+  </data>
+  <data name="Main_StopReceivingButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Stop receiving</value>
+  </data>
+  <data name="Main_StopReceivingText.Text" xml:space="preserve">
+    <value>Stop receiving</value>
+  </data>
+  <data name="Main_UndoButton.Content" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="PageRange_Empty" xml:space="preserve">
+    <value>No valid page number yet. Example: 1-3, 5</value>
+  </data>
+  <data name="PageRange_InvalidPart" xml:space="preserve">
+    <value>"{0}" is not valid. Example: 1-3, 5</value>
+  </data>
+  <data name="PageRange_OutOfRange_One" xml:space="preserve">
+    <value>The file has only {0} page</value>
+  </data>
+  <data name="PageRange_OutOfRange_Other" xml:space="preserve">
+    <value>The file has only {0} pages</value>
+  </data>
+  <data name="PageRange_PageZero" xml:space="preserve">
+    <value>Pages start at 1</value>
+  </data>
+  <data name="PageRange_Reversed" xml:space="preserve">
+    <value>"{0}" is backwards, type {1}-{2}</value>
+  </data>
+  <data name="Phone_Connected.Message" xml:space="preserve">
+    <value>On your phone, tap "Take or choose photos" to send images.</value>
+  </data>
+  <data name="Phone_Connected.Title" xml:space="preserve">
+    <value>Phone connected</value>
+  </data>
+  <data name="Phone_Copied.Text" xml:space="preserve">
+    <value>Link copied</value>
+  </data>
+  <data name="Phone_CopyUrl.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Copy link</value>
+  </data>
+  <data name="Phone_CopyUrl.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Copy link</value>
+  </data>
+  <data name="Phone_Dialog.CloseButtonText" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Phone_Dialog.SecondaryButtonText" xml:space="preserve">
+    <value>Stop receiving</value>
+  </data>
+  <data name="Phone_Dialog.Title" xml:space="preserve">
+    <value>Receive images from your phone</value>
+  </data>
+  <data name="Phone_Help.Title" xml:space="preserve">
+    <value>Phone shows a blank page or an error?</value>
+  </data>
+  <data name="Phone_HelpAntivirusBold.Text" xml:space="preserve">
+    <value>FitPDF</value>
+  </data>
+  <data name="Phone_HelpAntivirusEnd.Text" xml:space="preserve">
+    <value> in it.</value>
+  </data>
+  <data name="Phone_HelpAntivirusStart.Text" xml:space="preserve">
+    <value>• If your antivirus has its own firewall (Kaspersky, ESET…), allow </value>
+  </data>
+  <data name="Phone_HelpCameraBold.Text" xml:space="preserve">
+    <value>Camera</value>
+  </data>
+  <data name="Phone_HelpCameraEnd.Text" xml:space="preserve">
+    <value> app instead of another app.</value>
+  </data>
+  <data name="Phone_HelpCameraStart.Text" xml:space="preserve">
+    <value>• Scan the code with the phone's </value>
+  </data>
+  <data name="Phone_HelpGuestNetwork.Text" xml:space="preserve">
+    <value>• Office, café or "guest" Wi-Fi often blocks devices from connecting to each other. Try another network, or connect the computer to your phone's hotspot.</value>
+  </data>
+  <data name="Phone_HelpWifiBold.Text" xml:space="preserve">
+    <value>Wi-Fi</value>
+  </data>
+  <data name="Phone_HelpWifiEnd.Text" xml:space="preserve">
+    <value> on your phone (not 4G/5G) and join the same network as the computer above.</value>
+  </data>
+  <data name="Phone_HelpWifiStart.Text" xml:space="preserve">
+    <value>• Turn on </value>
+  </data>
+  <data name="Phone_NetworkLabel.Text" xml:space="preserve">
+    <value>This computer is on network:</value>
+  </data>
+  <data name="Phone_NoNetwork" xml:space="preserve">
+    <value>This computer isn't connected to Wi-Fi or a local network. Connect to the same Wi-Fi as your phone and try again.</value>
+  </data>
+  <data name="Phone_SameWifi.Text" xml:space="preserve">
+    <value>Your phone and computer must use the same Wi-Fi network</value>
+  </data>
+  <data name="Phone_StartFailed" xml:space="preserve">
+    <value>Couldn't start receiving images: {0}</value>
+  </data>
+  <data name="Phone_Step1Camera.Text" xml:space="preserve">
+    <value>Camera</value>
+  </data>
+  <data name="Phone_Step1End.Text" xml:space="preserve">
+    <value> code next to this.</value>
+  </data>
+  <data name="Phone_Step1Open.Text" xml:space="preserve">
+    <value>Open the </value>
+  </data>
+  <data name="Phone_Step1Qr.Text" xml:space="preserve">
+    <value>QR</value>
+  </data>
+  <data name="Phone_Step1Scan.Text" xml:space="preserve">
+    <value> app on your phone and scan the </value>
+  </data>
+  <data name="Phone_Step2Send.Text" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Phone_Step2Text.Text" xml:space="preserve">
+    <value>Tap the link that appears, then tap "Take or choose photos". A menu with 3 options appears: pick one, then tap </value>
+  </data>
+  <data name="Phone_Step3.Text" xml:space="preserve">
+    <value>Images are added to the end of the app's list automatically.</value>
+  </data>
+  <data name="Preview_Dialog.CloseButtonText" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Preview_Dialog.Title" xml:space="preserve">
+    <value>Layout preview</value>
+  </data>
+  <data name="Preview_Loading.Text" xml:space="preserve">
+    <value>Reading images…</value>
+  </data>
+  <data name="Preview_PageLabel" xml:space="preserve">
+    <value>Page {0}</value>
+  </data>
+  <data name="Preview_PageModeChoices.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Page size</value>
+  </data>
+  <data name="Preview_PageModeLabel.Text" xml:space="preserve">
+    <value>Page size</value>
+  </data>
+  <data name="Settings_LanguageChoices.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Settings_LanguageHeader.Text" xml:space="preserve">
+    <value>Language (Ngôn ngữ)</value>
+  </data>
+  <data name="Settings_RestartButton.Content" xml:space="preserve">
+    <value>Restart</value>
+  </data>
+  <data name="Settings_RestartInfo.Message" xml:space="preserve">
+    <value>The new language applies when the app restarts. The current list will be cleared.</value>
+  </data>
+  <data name="Settings_RestartInfo.Title" xml:space="preserve">
+    <value>Restart required</value>
+  </data>
+  <data name="Settings_ThemeChoices.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="Settings_ThemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Settings_ThemeHeader.Text" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="Settings_ThemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Settings_ThemeSystem" xml:space="preserve">
+    <value>Same as Windows</value>
+  </data>
+  <data name="Settings_Title.Text" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings_Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="TitleBar_SettingsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="TitleBar_SettingsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="TitleBar_SettingsText.Text" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Zoom_CloseText.Text" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Zoom_Image.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Enlarged image</value>
+  </data>
+  <data name="Zoom_NextText.Text" xml:space="preserve">
+    <value>Next page</value>
+  </data>
+  <data name="Zoom_PageCounter" xml:space="preserve">
+    <value>Page {0} of {1}</value>
+  </data>
+  <data name="Zoom_PreviousText.Text" xml:space="preserve">
+    <value>Previous page</value>
+  </data>
+  <data name="Zoom_RenderFailed.Text" xml:space="preserve">
+    <value>This image could not be read.</value>
+  </data>
+  <data name="Item_RotateLeftMenu.Text" xml:space="preserve">
+    <value>Rotate left</value>
+  </data>
+  <data name="Item_RotateRightMenu.Text" xml:space="preserve">
+    <value>Rotate right</value>
+  </data>
+  <data name="Zoom_RotateLeftText.Text" xml:space="preserve">
+    <value>Rotate left</value>
+  </data>
+  <data name="Zoom_RotateRightText.Text" xml:space="preserve">
+    <value>Rotate right</value>
+  </data>
+  <data name="Zoom_CropText.Text" xml:space="preserve">
+    <value>Crop</value>
+  </data>
+  <data name="Zoom_ResetText.Text" xml:space="preserve">
+    <value>Restore original</value>
+  </data>
+  <data name="Zoom_CropHint.Text" xml:space="preserve">
+    <value>Drag a corner or edge of the frame to choose what to keep.</value>
+  </data>
+  <data name="Zoom_CancelCropText.Text" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Zoom_ApplyCropText.Text" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Zoom_CropFrame.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Crop frame. Arrow keys move it; hold Shift to resize.</value>
+  </data>
+  <data name="Zoom_DeleteImage" xml:space="preserve">
+    <value>Remove image</value>
+  </data>
+  <data name="Zoom_DeletePdfPage" xml:space="preserve">
+    <value>Skip this page</value>
+  </data>
+  <data name="Zoom_DeleteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Shortcut: Delete</value>
+  </data>
+</root>

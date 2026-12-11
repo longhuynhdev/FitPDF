@@ -4,6 +4,7 @@ using ImageMerger.Helpers;
 using ImageMerger.Models;
 using ImageMerger.Services;
 using ImageMerger.Services.Compression;
+using ImageMerger.Services.Diagnostics;
 using ImageMerger.Services.Export;
 using ImageMerger.Services.PhoneReceive;
 using Microsoft.UI.Xaml.Controls;
@@ -25,6 +26,7 @@ public sealed partial class MainViewModel : BindableBase
     private readonly ThumbnailService _thumbnailService;
     private readonly PdfThumbnailService _pdfThumbnailService;
     private readonly ReceivedFileStore _receivedFiles;
+    private readonly ClipboardImageService _clipboardImageService;
 
     // UI-thread only; no lock required.
     private readonly Queue<ImageItemViewModel> _thumbnailQueue = new();
@@ -35,7 +37,7 @@ public sealed partial class MainViewModel : BindableBase
     private ImageItemViewModel? _lastMovedItem;
     private long _lastMoveTicks;
 
-    // One entry per user delete (a single row, or every row for "Xoá tất cả"), kept in ascending index order.
+    // One entry per user delete (a single row, or every row for "Remove all"), kept in ascending index order.
     private readonly Stack<List<(int Index, ImageItemViewModel Item)>> _deletedBatches = new();
 
     public MainViewModel(
@@ -45,16 +47,19 @@ public sealed partial class MainViewModel : BindableBase
         PdfExporter pdfExporter,
         ISizeEstimator sizeEstimator,
         PhoneReceiveServer phoneReceiveServer,
-        ReceivedFileStore receivedFiles)
+        ReceivedFileStore receivedFiles,
+        ClipboardImageService clipboardImageService,
+        SettingsService settings)
     {
         _receivedFiles = receivedFiles;
+        _clipboardImageService = clipboardImageService;
         _filePickerService = filePickerService;
         _thumbnailService = thumbnailService;
         _pdfThumbnailService = pdfThumbnailService;
 
         Export = new ExportViewModel(filePickerService, pdfExporter, sizeEstimator, () => Items
             .SelectMany(item => item.GetSources())
-            .ToList());
+            .ToList(), settings);
 
         PhoneReceive = new PhoneReceiveViewModel(
             phoneReceiveServer,
@@ -137,9 +142,23 @@ public sealed partial class MainViewModel : BindableBase
 
     private async Task AddImagesAsync()
     {
-        IReadOnlyList<string> paths = await _filePickerService.PickImagesAsync();
+        IReadOnlyList<string> paths;
+        try
+        {
+            paths = await _filePickerService.PickImagesAsync();
+        }
+        catch (Exception ex)
+        {
+            // The picker is a system COM component and can fail (e.g. a broken shell extension in the folder).
+            ErrorLog.Write(ex, "Open file picker", isFatal: false);
+            ShowStatus(InfoBarSeverity.Error, Localizer.Get("Main_PickerFailed"), Localizer.Get("Main_PickerFailedDetail"));
+            return;
+        }
         AddFiles(paths);
     }
+
+    public void ShowDropFailed() =>
+        ShowStatus(InfoBarSeverity.Warning, Localizer.Get("Main_DropFailed"), Localizer.Get("Main_DropFailedDetail"));
 
     public IReadOnlyList<ImageItemViewModel> AddFiles(IReadOnlyList<string> paths, bool isFromPhone = false, int? insertIndex = null)
     {
@@ -148,7 +167,7 @@ public sealed partial class MainViewModel : BindableBase
         {
             ShowStatus(
                 InfoBarSeverity.Warning,
-                $"Đã bỏ qua {unsupported.Count} file không được hỗ trợ",
+                Localizer.Plural("Main_SkippedUnsupported", unsupported.Count),
                 string.Join(", ", unsupported.Select(Path.GetFileName)));
         }
 
@@ -156,7 +175,7 @@ public sealed partial class MainViewModel : BindableBase
         var newItems = paths
             .Where(SupportedFormats.IsSupportedInput)
             .OrderBy(Path.GetFileName, NaturalStringComparer.Instance)
-            .Select(path => new ImageItemViewModel(path, MoveItem, RemoveItem, OnItemPagesChanged, isFromPhone))
+            .Select(path => new ImageItemViewModel(path, MoveItem, RemoveItem, OnItemPagesChanged, OnItemEdited, isFromPhone))
             .ToList();
 
         int index = Math.Clamp(insertIndex ?? Items.Count, 0, Items.Count);
@@ -170,6 +189,33 @@ public sealed partial class MainViewModel : BindableBase
         return newItems;
     }
 
+    /// <summary>Adds the files or the image currently on the clipboard to the end of the list.</summary>
+    public async Task<IReadOnlyList<ImageItemViewModel>> PasteAsync()
+    {
+        IReadOnlyList<string> paths;
+        try
+        {
+            paths = await _clipboardImageService.GetPathsAsync();
+        }
+        catch (Exception)
+        {
+            // Clipboard data comes from any app: it may be locked by its owner or hold a bitmap WIC cannot decode.
+            ShowStatus(InfoBarSeverity.Warning, Localizer.Get("Main_PasteFailed"), Localizer.Get("Main_PasteFailedDetail"));
+            return [];
+        }
+
+        if (paths.Count == 0)
+        {
+            ShowStatus(
+                InfoBarSeverity.Informational,
+                Localizer.Get("Main_NothingToPaste"),
+                Localizer.Get("Main_NothingToPasteDetail"));
+            return [];
+        }
+
+        return AddFiles(paths);
+    }
+
     private void AddFileFromPhone(string path)
     {
         AddFiles((string[])[path], isFromPhone: true);
@@ -181,7 +227,7 @@ public sealed partial class MainViewModel : BindableBase
         if (SupportedFormats.IsPdf(path)) pdfs++;
         else images++;
 
-        ShowStatus(InfoBarSeverity.Success, $"Đã nhận {FormatPhoneCounts(images, pdfs)} từ điện thoại", "");
+        ShowStatus(InfoBarSeverity.Success, Localizer.Format("Main_ReceivedFromPhone", FormatPhoneCounts(images, pdfs)), "");
         // Assign after ShowStatus, which resets the phone counters.
         _phoneImageCount = images;
         _phonePdfCount = pdfs;
@@ -189,9 +235,9 @@ public sealed partial class MainViewModel : BindableBase
 
     private static string FormatPhoneCounts(int images, int pdfs) => (images, pdfs) switch
     {
-        (_, 0) => $"{images} ảnh",
-        (0, _) => $"{pdfs} file PDF",
-        _ => $"{images} ảnh, {pdfs} file PDF",
+        (_, 0) => Localizer.Plural("Main_PhoneImages", images),
+        (0, _) => Localizer.Plural("Main_PhonePdfs", pdfs),
+        _ => $"{Localizer.Plural("Main_PhoneImages", images)}, {Localizer.Plural("Main_PhonePdfs", pdfs)}",
     };
 
     // Process thumbnails sequentially so only one full-resolution source is decoded in RAM at a time.
@@ -224,7 +270,7 @@ public sealed partial class MainViewModel : BindableBase
         {
             ShowStatus(
                 InfoBarSeverity.Warning,
-                $"Đã bỏ qua {unreadable.Count} file không đọc được (file hỏng hoặc có mật khẩu)",
+                Localizer.Plural("Main_SkippedUnreadable", unreadable.Count),
                 string.Join(", ", unreadable));
         }
     }
@@ -232,6 +278,8 @@ public sealed partial class MainViewModel : BindableBase
     public ExportViewModel Export { get; }
 
     public PreviewViewModel CreatePreview() => new(this, _thumbnailService, _pdfThumbnailService);
+
+    public ZoomViewModel CreateZoom(ImageItemViewModel start) => new(Items, start, _thumbnailService, _pdfThumbnailService);
 
     /// <summary>Raised after a row is moved by its buttons or context menu, so the view can keep it in sight.</summary>
     public event Action<ImageItemViewModel, MoveTarget>? ItemMoved;
@@ -325,8 +373,8 @@ public sealed partial class MainViewModel : BindableBase
         }
 
         string title = count == 1
-            ? $"Đã xoá \"{_deletedBatches.Peek()[0].Item.DisplayName}\" khỏi danh sách"
-            : $"Đã xoá {count} file khỏi danh sách";
+            ? Localizer.Format("Main_RemovedOne", _deletedBatches.Peek()[0].Item.DisplayName)
+            : Localizer.Format("Main_RemovedMany", count);
         SetStatus(InfoBarSeverity.Informational, title, "");
     }
 
@@ -348,6 +396,12 @@ public sealed partial class MainViewModel : BindableBase
     {
         UpdatePageNumbers();
         Export.SetPageRangeErrors(Items.Any(i => i.HasPageRangeError));
+    }
+
+    private void OnItemEdited(ImageItemViewModel item)
+    {
+        Export.NotifySourcesChanged();
+        _ = item.RefreshEditedThumbnailAsync(_thumbnailService);
     }
 
     private void SortByName() =>

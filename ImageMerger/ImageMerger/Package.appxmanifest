@@ -2,7 +2,6 @@
 
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
-  xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
@@ -12,12 +11,10 @@
   <Identity
     Name="SuikaDev.MinhChngi"
     Publisher="CN=2C0DCB2F-7CE8-40BF-B3FE-7E79E62A0668"
-    Version="1.0.2.0" />
-
-  <mp:PhoneIdentity PhoneProductId="e4ea152d-341e-4c58-ba89-60bebee22f88" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
+    Version="1.0.3.0" />
 
   <Properties>
-    <DisplayName>Minh Chứng Ơi</DisplayName>
+    <DisplayName>ms-resource:AppDisplayName</DisplayName>
     <PublisherDisplayName>SuikaDev</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <uap10:PackageIntegrity>
@@ -30,7 +27,9 @@
   </Dependencies>
 
   <Resources>
-    <Resource Language="x-generate"/>
+    <!-- Listed explicitly so PrimaryLanguageOverride can select either language at runtime. -->
+    <Resource Language="vi-VN"/>
+    <Resource Language="en-US"/>
   </Resources>
 
   <Applications>
@@ -38,10 +37,10 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="$targetentrypoint$">
       <uap:VisualElements
-        DisplayName="Minh Chứng Ơi"
+        DisplayName="ms-resource:AppDisplayName"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
-        Square44x44Logo="Assets\Square44x44Logo.png" Description="Minh Chứng Ơi">
+        Square44x44Logo="Assets\Square44x44Logo.png" Description="ms-resource:AppDescription">
         <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
         <uap:SplashScreen Image="Assets\SplashScreen.png" />
       </uap:VisualElements>

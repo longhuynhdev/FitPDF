@@ -20,7 +20,7 @@ public sealed class SampleSizeEstimator : ISizeEstimator
 {
     public const uint SampleMaxSize = 512;
 
-    // Provisional calibration exponent (0 = uncorrected); tune via "k gợi ý" in Debug logs.
+    // Provisional calibration exponent (0 = uncorrected); tune via "suggestedK" in Debug logs.
     internal const double ScaleExponent = 0.1;
 
     // Measured PdfPig per-page object/content/xref overhead (~560 B) and file header/trailer (~200 B).
@@ -30,7 +30,7 @@ public sealed class SampleSizeEstimator : ISizeEstimator
     // Capped at 4: diminishing returns beyond 4 threads on 20×12 MP photos (1.6 s → 0.7 s).
     private static readonly int MaxParallelSamples = Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
 
-    private readonly record struct SampleKey(string Path, int? PageIndex);
+    private readonly record struct SampleKey(string Path, int? PageIndex, ImageEdit? Edit);
 
     // Stores raw pixels instead of MagickImage so cache eviction needs no Dispose coordination across threads.
     // Gray samples stay 1 channel: a third of the memory, and the encoded JPEG is gray too.
@@ -180,11 +180,11 @@ public sealed class SampleSizeEstimator : ISizeEstimator
     }
 
     private Sample? GetSample(ImageSourceInfo source) =>
-        _samples.GetOrAdd(new SampleKey(source.Path, source.PageIndex), _ => CreateSample(source));
+        _samples.GetOrAdd(new SampleKey(source.Path, source.PageIndex, source.Edit), _ => CreateSample(source));
 
     private void RemoveStaleEntries(IReadOnlyList<ImageSourceInfo> sources)
     {
-        var current = sources.Select(s => new SampleKey(s.Path, s.PageIndex)).ToHashSet();
+        var current = sources.Select(s => new SampleKey(s.Path, s.PageIndex, s.Edit)).ToHashSet();
         foreach (SampleKey key in _samples.Keys)
         {
             if (!current.Contains(key)) _samples.TryRemove(key, out _);
@@ -253,7 +253,7 @@ public sealed class SampleSizeEstimator : ISizeEstimator
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            Debug.WriteLine($"[SizeEstimate] Không mở được PDF \"{path}\": {ex.Message}");
+            Debug.WriteLine($"[SizeEstimate] Could not open PDF \"{path}\": {ex.Message}");
             return null;
         }
     }
@@ -290,7 +290,7 @@ public sealed class SampleSizeEstimator : ISizeEstimator
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            Debug.WriteLine($"[SizeEstimate] Bỏ qua ảnh {image.Reference} trong PDF: {ex.Message}");
+            Debug.WriteLine($"[SizeEstimate] Skipped PDF image {image.Reference}: {ex.Message}");
             return null;
         }
     }
@@ -299,14 +299,17 @@ public sealed class SampleSizeEstimator : ISizeEstimator
     {
         try
         {
-            (int sourceWidth, int sourceHeight) = ImageHeader.ReadOrientedSize(source.Path);
+            (int orientedWidth, int orientedHeight) = ImageHeader.ReadOrientedSize(source.Path);
+            (int sourceWidth, int sourceHeight) = source.Edit?.Apply(orientedWidth, orientedHeight) ?? (orientedWidth, orientedHeight);
 
             // Hint exact SampleMaxSize so libjpeg decodes 12 MP photos at 1/8 scale (~2x faster than 2x hint).
+            uint hint = ImageEditor.DecodeHint(SampleMaxSize, source.Edit);
             var settings = new MagickReadSettings();
-            settings.SetDefines(new JpegReadDefines { Size = new MagickGeometry(SampleMaxSize, SampleMaxSize) });
+            settings.SetDefines(new JpegReadDefines { Size = new MagickGeometry(hint, hint) });
 
             using var image = new MagickImage(source.Path, settings);
             image.AutoOrient();
+            ImageEditor.Apply(image, source.Edit);
             image.Resize(new MagickGeometry(SampleMaxSize, SampleMaxSize) { Greater = true });
             ExportImageLoader.PrepareForJpeg(image);
 
@@ -315,7 +318,7 @@ public sealed class SampleSizeEstimator : ISizeEstimator
         }
         catch (Exception ex) when (ex is MagickException or IOException or UnauthorizedAccessException)
         {
-            Debug.WriteLine($"[SizeEstimate] Bỏ qua \"{source.Path}\": {ex.Message}");
+            Debug.WriteLine($"[SizeEstimate] Skipped \"{source.Path}\": {ex.Message}");
             return null;
         }
     }

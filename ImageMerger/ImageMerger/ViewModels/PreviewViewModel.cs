@@ -32,14 +32,15 @@ public sealed partial class PreviewPageViewModel : BindableBase
     }
 
     public static PreviewPageViewModel ForImage(ImageItemViewModel item, int pageNumber) =>
-        new($"Trang {pageNumber}", item.Thumbnail, item.Source?.PixelWidth ?? 0, item.Source?.PixelHeight ?? 0)
+        new(Localizer.Format("Preview_PageLabel", pageNumber), item.Thumbnail, item.Source?.PixelWidth ?? 0, item.Source?.PixelHeight ?? 0)
         {
             ImagePath = item.Path,
+            ImageEdit = item.Edit,
         };
 
     public static PreviewPageViewModel ForPdfPage(ImageItemViewModel item, int pdfPageIndex, int pageNumber)
     {
-        var page = new PreviewPageViewModel($"Trang {pageNumber}", null, 0, 0)
+        var page = new PreviewPageViewModel(Localizer.Format("Preview_PageLabel", pageNumber), null, 0, 0)
         {
             PdfPath = item.Path,
             PdfPageIndex = pdfPageIndex,
@@ -57,6 +58,8 @@ public sealed partial class PreviewPageViewModel : BindableBase
 
     /// <summary>Set for image pages; re-rendered sharper than the list thumbnail when scrolled into view.</summary>
     public string? ImagePath { get; private init; }
+
+    public ImageEdit? ImageEdit { get; private init; }
 
     public bool IsThumbnailRequested { get; set; }
 
@@ -243,7 +246,7 @@ public sealed partial class PreviewViewModel : BindableBase, IDisposable
                 else if (page.ImagePath is string imagePath)
                 {
                     ThumbnailResult result = await Task.Run(
-                        () => _thumbnailService.CreateThumbnail(imagePath, RenderSize, token), token);
+                        () => _thumbnailService.CreateThumbnail(imagePath, RenderSize, page.ImageEdit, token), token);
                     page.Thumbnail = await BitmapFactory.CreateAsync(result.EncodedPng);
                 }
             }

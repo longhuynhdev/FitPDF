@@ -3,6 +3,8 @@ using ImageMerger.Models;
 using ImageMerger.Services;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
+// The PageRangeError property below hides the Core type of the same name.
+using RangeError = ImageMerger.Helpers.PageRangeError;
 
 namespace ImageMerger.ViewModels;
 
@@ -24,21 +26,27 @@ public sealed partial class ImageItemViewModel : BindableBase
     private string _sizeText;
     private ImageSource? _thumbnail;
     private bool _isLoading = true;
+    private ImageEdit _edit = ImageEdit.None;
+    private int _orientedWidth;
+    private int _orientedHeight;
+    private CancellationTokenSource? _editThumbnailCts;
     private readonly Action<ImageItemViewModel, MoveTarget> _moveCallback;
     private readonly Action<ImageItemViewModel> _removeCallback;
     private readonly Action<ImageItemViewModel> _pagesChangedCallback;
+    private readonly Action<ImageItemViewModel> _editedCallback;
 
     public ImageItemViewModel(
         string path,
         Action<ImageItemViewModel, MoveTarget> moveCallback,
         Action<ImageItemViewModel> removeCallback,
         Action<ImageItemViewModel> pagesChangedCallback,
+        Action<ImageItemViewModel> editedCallback,
         bool isFromPhone = false)
     {
         Path = path;
         DisplayName = System.IO.Path.GetFileName(path);
         IsPdf = SupportedFormats.IsPdf(path);
-        _kindText = IsPdf ? "PDF" : isFromPhone ? "Ảnh từ điện thoại" : "Ảnh";
+        _kindText = IsPdf ? "PDF" : Localizer.Get(isFromPhone ? "Item_KindPhoneImage" : "Item_KindImage");
 
         var fileInfo = new FileInfo(path);
         _fileSizeBytes = fileInfo.Length;
@@ -48,12 +56,16 @@ public sealed partial class ImageItemViewModel : BindableBase
         _moveCallback = moveCallback;
         _removeCallback = removeCallback;
         _pagesChangedCallback = pagesChangedCallback;
+        _editedCallback = editedCallback;
 
         MoveToTopCommand = new RelayCommand(() => _moveCallback(this, MoveTarget.Top), () => !IsFirst);
         MoveUpCommand = new RelayCommand(() => _moveCallback(this, MoveTarget.Up), () => !IsFirst);
         MoveDownCommand = new RelayCommand(() => _moveCallback(this, MoveTarget.Down), () => !IsLast);
         MoveToBottomCommand = new RelayCommand(() => _moveCallback(this, MoveTarget.Bottom), () => !IsLast);
         RemoveCommand = new RelayCommand(() => _removeCallback(this));
+        // Blocked while the first load runs: it would finish later and show the unedited thumbnail.
+        RotateLeftCommand = new RelayCommand(() => SetEdit(Edit.Rotate(-90)), () => IsEditable && !IsLoading);
+        RotateRightCommand = new RelayCommand(() => SetEdit(Edit.Rotate(90)), () => IsEditable && !IsLoading);
     }
 
     public string Path { get; }
@@ -99,19 +111,28 @@ public sealed partial class ImageItemViewModel : BindableBase
     {
         if (_pdfPageCount == 0) return;
 
-        if (PageRangeParser.TryParse(_pageRangeText, _pdfPageCount, out IReadOnlyList<int>? pages, out string error))
+        if (PageRangeParser.TryParse(_pageRangeText, _pdfPageCount, out IReadOnlyList<int>? pages, out RangeError? error))
         {
             _selectedPages = pages;
             PageCount = pages?.Count ?? _pdfPageCount;
         }
-        PageRangeError = error;
+        PageRangeError = error is null ? "" : Describe(error);
         _pagesChangedCallback(this);
     }
+
+    private static string Describe(RangeError error) => error.Kind switch
+    {
+        PageRangeErrorKind.InvalidPart => Localizer.Format("PageRange_InvalidPart", error.Part),
+        PageRangeErrorKind.Reversed => Localizer.Format("PageRange_Reversed", error.Part, error.Last, error.First),
+        PageRangeErrorKind.Empty => Localizer.Get("PageRange_Empty"),
+        PageRangeErrorKind.PageZero => Localizer.Get("PageRange_PageZero"),
+        _ => Localizer.Plural("PageRange_OutOfRange", error.PageCount),
+    };
 
     /// <summary>Returns export/estimation sources in output order; PDFs with no range yield a single whole-file entry.</summary>
     public IEnumerable<ImageSourceInfo> GetSources()
     {
-        if (!IsPdf) return (ImageSourceInfo[])[Source ?? new ImageSourceInfo(Path, null, 0, 0)];
+        if (!IsPdf) return (ImageSourceInfo[])[Source ?? new ImageSourceInfo(Path, null, 0, 0, Edit: _edit)];
 
         int? pdfPageCount = _pdfPageCount > 0 ? _pdfPageCount : null;
         if (_selectedPages is null) return (ImageSourceInfo[])[new ImageSourceInfo(Path, null, 0, 0, pdfPageCount)];
@@ -120,6 +141,20 @@ public sealed partial class ImageItemViewModel : BindableBase
 
     /// <summary>0-based PDF pages that go into the output; empty until the PDF has loaded (or for images).</summary>
     public IReadOnlyList<int> SelectedPdfPages => _selectedPages ?? (int[])[.. Enumerable.Range(0, _pdfPageCount)];
+
+    /// <summary>
+    /// Drops one output page by rewriting <see cref="PageRangeText"/>; the file itself is untouched.
+    /// Returns false when it was the last page (or the page count is not known yet): remove the item instead.
+    /// </summary>
+    /// <param name="position">Position in <see cref="SelectedPdfPages"/>, since a range may list a page twice.</param>
+    public bool TryRemovePdfPage(int position)
+    {
+        IReadOnlyList<int> pages = SelectedPdfPages;
+        if (!IsPdf || pages.Count <= 1 || position < 0 || position >= pages.Count) return false;
+
+        PageRangeText = PageRangeParser.Format((int[])[.. pages.Take(position), .. pages.Skip(position + 1)]);
+        return true;
+    }
 
     public long FileSizeBytes => _fileSizeBytes;
 
@@ -156,8 +191,8 @@ public sealed partial class ImageItemViewModel : BindableBase
         FirstPageText = firstPage.ToString();
         LastPageText = PageCount > 1 ? lastPage.ToString() : "";
         PageNumberToolTip = PageCount > 1
-            ? $"Trang {firstPage} đến {lastPage}"
-            : $"Trang {firstPage}";
+            ? Localizer.Format("Item_PageRangeToolTip", firstPage, lastPage)
+            : Localizer.Format("Item_PageToolTip", firstPage);
     }
 
     public bool IsFirst
@@ -196,6 +231,65 @@ public sealed partial class ImageItemViewModel : BindableBase
 
     public RelayCommand RemoveCommand { get; }
 
+    public RelayCommand RotateLeftCommand { get; }
+
+    public RelayCommand RotateRightCommand { get; }
+
+    /// <summary>Only images can be rotated or cropped; PDF pages are copied as they are.</summary>
+    public bool IsEditable => !IsPdf;
+
+    public ImageEdit Edit => _edit;
+
+    public bool IsEdited => !_edit.IsNone;
+
+    public void SetEdit(ImageEdit edit)
+    {
+        if (!IsEditable || edit == _edit) return;
+
+        _edit = edit;
+        UpdateSource();
+        OnPropertiesChanged(nameof(Edit), nameof(IsEdited));
+        _editedCallback(this);
+    }
+
+    private void UpdateSource()
+    {
+        if (_orientedWidth == 0) return; // not loaded yet; the first load uses the current edit
+
+        (int width, int height) = _edit.Apply(_orientedWidth, _orientedHeight);
+        Source = new ImageSourceInfo(Path, null, width, height, Edit: _edit);
+    }
+
+    /// <summary>Re-renders the list thumbnail after an edit; a newer edit cancels an older render.</summary>
+    public async Task RefreshEditedThumbnailAsync(ThumbnailService thumbnailService)
+    {
+        _editThumbnailCts?.Cancel();
+        var cts = new CancellationTokenSource();
+        _editThumbnailCts = cts;
+        ImageEdit edit = _edit;
+
+        IsLoading = true;
+        try
+        {
+            ThumbnailResult result = await Task.Run(
+                () => thumbnailService.CreateThumbnail(Path, ThumbnailService.DefaultMaxSize, edit, cts.Token),
+                cts.Token);
+            if (cts.IsCancellationRequested) return;
+            Thumbnail = await BitmapFactory.CreateAsync(result.EncodedPng);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex) when (ex is ImageMagick.MagickException or IOException or UnauthorizedAccessException)
+        {
+            // File changed since it was added; keep the old thumbnail, export reports the real error.
+        }
+        finally
+        {
+            if (_editThumbnailCts == cts) IsLoading = false;
+        }
+    }
+
     public ImageSourceInfo? Source { get; private set; }
 
     public string SizeText
@@ -213,7 +307,12 @@ public sealed partial class ImageItemViewModel : BindableBase
     public bool IsLoading
     {
         get => _isLoading;
-        set => SetProperty(ref _isLoading, value);
+        set
+        {
+            if (!SetProperty(ref _isLoading, value)) return;
+            RotateLeftCommand.NotifyCanExecuteChanged();
+            RotateRightCommand.NotifyCanExecuteChanged();
+        }
     }
 
     /// <summary>
@@ -234,16 +333,18 @@ public sealed partial class ImageItemViewModel : BindableBase
                 _pdfPageCount = pdf.PageCount;
                 OnPropertyChanged(nameof(IsPageRangeEnabled));
                 ApplyPageRange();
-                SizeText = $"{_kindText} {pdf.PageCount} trang · {FileSizeFormatter.Format(_fileSizeBytes)}";
+                SizeText = $"{_kindText} {Localizer.Plural("Item_PdfPages", pdf.PageCount)} · {FileSizeFormatter.Format(_fileSizeBytes)}";
                 Thumbnail = await BitmapFactory.CreateAsync(pdf.EncodedPng);
                 return true;
             }
 
             ThumbnailResult result = await Task.Run(
-                () => thumbnailService.CreateThumbnail(Path, ThumbnailService.DefaultMaxSize, cancellationToken),
+                () => thumbnailService.CreateThumbnail(Path, ThumbnailService.DefaultMaxSize, _edit, cancellationToken),
                 cancellationToken);
 
-            Source = new ImageSourceInfo(Path, null, result.PixelWidth, result.PixelHeight);
+            _orientedWidth = result.PixelWidth;
+            _orientedHeight = result.PixelHeight;
+            UpdateSource();
             Thumbnail = await BitmapFactory.CreateAsync(result.EncodedPng);
             return true;
         }

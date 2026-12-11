@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using ImageMerger.Helpers;
 using ImageMerger.Services;
 using ImageMerger.Services.Compression;
 using ImageMerger.Services.Export;
@@ -8,6 +9,8 @@ using ImageMerger.Views;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Navigation;
 using Windows.Graphics;
 using Windows.Storage;
 
@@ -26,12 +29,18 @@ public sealed partial class MainWindow : Window
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(IntPtr hWnd);
 
-    public MainWindow()
+    private readonly SettingsViewModel _settingsViewModel;
+
+    public MainWindow(SettingsService settings)
     {
         InitializeComponent();
+        // Window is not a DependencyObject, so x:Uid can't set its title.
+        Title = Localizer.Get("AppDisplayName");
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
+        ApplyTheme(settings.Theme);
+        _settingsViewModel = new SettingsViewModel(settings, ApplyTheme);
 
         AppWindow.SetIcon("Assets/AppIcon.ico");
         ResizeAndCenter();
@@ -46,11 +55,45 @@ public sealed partial class MainWindow : Window
             new PdfThumbnailService(),
             new PdfExporter(),
             new SampleSizeEstimator(),
-            new PhoneReceiveServer(receivedFiles),
-            receivedFiles);
+            new PhoneReceiveServer(receivedFiles) { PageLanguage = AppLanguage.ToPageLanguage(settings.Language) },
+            receivedFiles,
+            new ClipboardImageService(receivedFiles),
+            settings);
         RootFrame.Navigate(typeof(MainPage), viewModel);
 
         Closed += (_, _) => viewModel.CleanupOnExit();
+    }
+
+    private void ApplyTheme(AppTheme theme)
+    {
+        RootGrid.RequestedTheme = theme switch
+        {
+            AppTheme.Light => ElementTheme.Light,
+            AppTheme.Dark => ElementTheme.Dark,
+            _ => ElementTheme.Default,
+        };
+        // Caption buttons are drawn by the system and don't follow RequestedTheme.
+        AppWindow.TitleBar.PreferredTheme = theme switch
+        {
+            AppTheme.Light => TitleBarTheme.Light,
+            AppTheme.Dark => TitleBarTheme.Dark,
+            _ => TitleBarTheme.UseDefaultAppMode,
+        };
+    }
+
+    private void OnSettingsClick(object sender, RoutedEventArgs e) =>
+        RootFrame.Navigate(typeof(SettingsPage), _settingsViewModel);
+
+    private void OnBackRequested(TitleBar sender, object args)
+    {
+        if (RootFrame.CanGoBack) RootFrame.GoBack();
+    }
+
+    private void OnFrameNavigated(object sender, NavigationEventArgs e)
+    {
+        bool isSettings = e.SourcePageType == typeof(SettingsPage);
+        AppTitleBar.IsBackButtonVisible = isSettings;
+        SettingsButton.Visibility = isSettings ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void ResizeAndCenter()

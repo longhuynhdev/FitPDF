@@ -124,6 +124,15 @@
                             Visibility="Collapsed">
                             <Border Background="{ThemeResource McoAccentSoftBrush}" CornerRadius="2" />
                         </Border>
+                        <!-- Invisible SemiBold copy reserves the checked width, so checking a chip doesn't resize it and shift its neighbours -->
+                        <TextBlock
+                            Padding="{TemplateBinding Padding}"
+                            AutomationProperties.AccessibilityView="Raw"
+                            FontSize="{TemplateBinding FontSize}"
+                            FontWeight="SemiBold"
+                            IsHitTestVisible="False"
+                            Opacity="0"
+                            Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" />
                         <ContentPresenter
                             x:Name="ContentPresenter"
                             Padding="{TemplateBinding Padding}"

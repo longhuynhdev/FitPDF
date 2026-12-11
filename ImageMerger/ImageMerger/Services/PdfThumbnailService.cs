@@ -21,7 +21,7 @@ public sealed class PdfThumbnailService
 
         using var fileStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         Windows.Data.Pdf.PdfDocument pdf = await LoadAsync(fileStream, cancellationToken);
-        if (pdf.PageCount == 0) throw new InvalidDataException("File PDF không có trang nào.");
+        if (pdf.PageCount == 0) throw new InvalidDataException("The PDF file has no pages.");
 
         PdfPageRender render = await RenderAsync(pdf, 0, maxSize, cancellationToken);
         return new PdfThumbnailResult(render.EncodedPng, (int)pdf.PageCount);

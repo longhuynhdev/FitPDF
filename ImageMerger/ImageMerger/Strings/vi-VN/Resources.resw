@@ -1,0 +1,725 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppDescription" xml:space="preserve">
+    <value>Gộp ảnh và PDF thành một file PDF vừa giới hạn dung lượng</value>
+  </data>
+  <data name="AppDisplayName" xml:space="preserve">
+    <value>Minh Chứng Ơi</value>
+  </data>
+  <data name="AppTitleBar.Title" xml:space="preserve">
+    <value>Minh Chứng Ơi</value>
+  </data>
+  <data name="Clipboard_PastedFileName" xml:space="preserve">
+    <value>Ảnh dán {0}</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Huỷ</value>
+  </data>
+  <data name="Export_AutoModeHint" xml:space="preserve">
+    <value>Chế độ nén tự động</value>
+  </data>
+  <data name="Export_BlockedMaxWidth" xml:space="preserve">
+    <value>Sửa chiều rộng tối đa trong mục Tuỳ chỉnh mức nén để xuất.</value>
+  </data>
+  <data name="Export_BlockedNoPages" xml:space="preserve">
+    <value>Cần ít nhất 1 trang để xuất.</value>
+  </data>
+  <data name="Export_BlockedPageRange" xml:space="preserve">
+    <value>Sửa ô chọn trang để xuất.</value>
+  </data>
+  <data name="Export_CancelButton.Content" xml:space="preserve">
+    <value>Huỷ</value>
+  </data>
+  <data name="Export_Cancelled" xml:space="preserve">
+    <value>Đã huỷ xuất file</value>
+  </data>
+  <data name="Export_CannotFitMessage" xml:space="preserve">
+    <value>Dù đã nén tối đa, file vẫn khoảng {0}. Hãy bỏ bớt trang hoặc chọn giới hạn lớn hơn. Bạn vẫn có thể xuất file .pdf, nhưng có thể vượt dung lượng giới hạn.</value>
+  </data>
+  <data name="Export_CannotFitTitle_One" xml:space="preserve">
+    <value>{0} trang không vừa {1}</value>
+  </data>
+  <data name="Export_CannotFitTitle_Other" xml:space="preserve">
+    <value>{0} trang không vừa {1}</value>
+  </data>
+  <data name="Export_ChooseNextLimit" xml:space="preserve">
+    <value>Chọn giới hạn {0}</value>
+  </data>
+  <data name="Export_ChoosePresetLabel.Text" xml:space="preserve">
+    <value>Chọn mức nén:</value>
+  </data>
+  <data name="Export_CompressionHeader.Text" xml:space="preserve">
+    <value>Tuỳ chỉnh mức nén</value>
+  </data>
+  <data name="Export_CustomLimit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Giới hạn dung lượng (MB)</value>
+  </data>
+  <data name="Export_DoneTitle.Text" xml:space="preserve">
+    <value>Xong rồi! Sẵn sàng để nộp</value>
+  </data>
+  <data name="Export_ExportAnyway" xml:space="preserve">
+    <value>Vẫn xuất PDF</value>
+  </data>
+  <data name="Export_ExportPdf" xml:space="preserve">
+    <value>Xuất PDF</value>
+  </data>
+  <data name="Export_ExportingHint.Text" xml:space="preserve">
+    <value>Vẫn có thể dùng máy bình thường trong lúc chờ.</value>
+  </data>
+  <data name="Export_ExportingTitle.Text" xml:space="preserve">
+    <value>Đang xuất PDF…</value>
+  </data>
+  <data name="Export_DefaultFileName" xml:space="preserve">
+    <value>MinhChung_{0}</value>
+    <comment>Suggested PDF file name; {0} is the date as yyyy-MM-dd. No characters invalid in file names.</comment>
+  </data>
+  <data name="Export_Failed" xml:space="preserve">
+    <value>Xuất file thất bại</value>
+  </data>
+  <data name="Export_FileNameBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Tên file</value>
+  </data>
+  <data name="Export_FileNameInvalidChars" xml:space="preserve">
+    <value>Tên file không được chứa các ký tự \ / : * ? " &lt; &gt; |</value>
+  </data>
+  <data name="Export_FileNameLabel.Text" xml:space="preserve">
+    <value>Đặt tên file</value>
+  </data>
+  <data name="Export_GradeReadable" xml:space="preserve">
+    <value>Đủ đọc</value>
+  </data>
+  <data name="Export_GradeSharp" xml:space="preserve">
+    <value>Nét</value>
+  </data>
+  <data name="Export_GradeVerySharp" xml:space="preserve">
+    <value>Rất nét</value>
+  </data>
+  <data name="Export_KeepEditing.Content" xml:space="preserve">
+    <value>Tiếp tục chỉnh sửa</value>
+  </data>
+  <data name="Export_LimitChoices.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Giới hạn dung lượng</value>
+  </data>
+  <data name="Export_LimitLabel.Text" xml:space="preserve">
+    <value>Giới hạn của nơi nộp</value>
+  </data>
+  <data name="Export_LimitOther" xml:space="preserve">
+    <value>Khác…</value>
+  </data>
+  <data name="Export_ManualModeBanner.Text" xml:space="preserve">
+    <value>Đang tự chỉnh mức nén</value>
+  </data>
+  <data name="Export_ManualModeHint" xml:space="preserve">
+    <value>Chế độ tự chỉnh</value>
+  </data>
+  <data name="Export_MaxWidthBox.PlaceholderText" xml:space="preserve">
+    <value>Giữ nguyên</value>
+  </data>
+  <data name="Export_MaxWidthBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Chiều rộng tối đa (px)</value>
+  </data>
+  <data name="Export_MaxWidthLabel.Text" xml:space="preserve">
+    <value>Chiều rộng tối đa</value>
+  </data>
+  <data name="Export_MaxWidthRange" xml:space="preserve">
+    <value>Chiều rộng tối đa từ {0} đến {1} px (để trống để giữ kích thước gốc).</value>
+  </data>
+  <data name="Export_MeterActual" xml:space="preserve">
+    <value>Dung lượng file PDF đã xuất</value>
+  </data>
+  <data name="Export_MeterEstimated" xml:space="preserve">
+    <value>Dung lượng file PDF ước tính</value>
+  </data>
+  <data name="Export_OpenFileButton.Content" xml:space="preserve">
+    <value>Mở file</value>
+  </data>
+  <data name="Export_OpenFileFailed" xml:space="preserve">
+    <value>Không mở được file</value>
+  </data>
+  <data name="Export_OpenFolderButton.Content" xml:space="preserve">
+    <value>Mở thư mục</value>
+  </data>
+  <data name="Export_OpenFolderFailed" xml:space="preserve">
+    <value>Không mở được thư mục</value>
+  </data>
+  <data name="Export_PageModeA4" xml:space="preserve">
+    <value>Trang A4</value>
+  </data>
+  <data name="Export_PageModeA4Hint" xml:space="preserve">
+    <value>Mỗi ảnh nằm giữa một trang A4 có lề.</value>
+  </data>
+  <data name="Export_PageModeChoices.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Khổ trang</value>
+  </data>
+  <data name="Export_PageModeFit" xml:space="preserve">
+    <value>Vừa khít ảnh</value>
+  </data>
+  <data name="Export_PageModeFitHint" xml:space="preserve">
+    <value>Trang rộng bằng A4, cao theo ảnh, không có viền trắng.</value>
+  </data>
+  <data name="Export_PageModeHeader.Text" xml:space="preserve">
+    <value>Tuỳ chỉnh khổ trang</value>
+  </data>
+  <data name="Export_PageModeOriginal" xml:space="preserve">
+    <value>Bản gốc</value>
+  </data>
+  <data name="Export_PageModeOriginalHint" xml:space="preserve">
+    <value>Trang to hay nhỏ dựa theo số điểm ảnh, nên ảnh lớn và ảnh nhỏ sẽ chênh nhau nhiều.</value>
+  </data>
+  <data name="Export_PillEstimating" xml:space="preserve">
+    <value>Đang tính…</value>
+  </data>
+  <data name="Export_PillNotEstimated" xml:space="preserve">
+    <value>Chưa tính</value>
+  </data>
+  <data name="Export_PillOverLimit" xml:space="preserve">
+    <value>Vượt giới hạn</value>
+  </data>
+  <data name="Export_PresetBalanced" xml:space="preserve">
+    <value>Cân bằng</value>
+  </data>
+  <data name="Export_PresetChoices.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Mức nén</value>
+  </data>
+  <data name="Export_PresetCompact" xml:space="preserve">
+    <value>Nhỏ gọn</value>
+  </data>
+  <data name="Export_PresetCustom" xml:space="preserve">
+    <value>Tuỳ chỉnh</value>
+  </data>
+  <data name="Export_PresetOriginal" xml:space="preserve">
+    <value>Gốc</value>
+  </data>
+  <data name="Export_PreviewText.Text" xml:space="preserve">
+    <value>Xem trước</value>
+  </data>
+  <data name="Export_Progress.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Tiến độ xuất</value>
+  </data>
+  <data name="Export_ProgressCreating" xml:space="preserve">
+    <value>Đang tạo file PDF…</value>
+  </data>
+  <data name="Export_ProgressRetrying" xml:space="preserve">
+    <value>File vẫn vượt giới hạn, đang nén thêm…</value>
+  </data>
+  <data name="Export_QualityLabel.Text" xml:space="preserve">
+    <value>Chất lượng ảnh</value>
+  </data>
+  <data name="Export_QualitySlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Chất lượng ảnh</value>
+  </data>
+  <data name="Export_ResultOpenFile.Content" xml:space="preserve">
+    <value>Mở file</value>
+  </data>
+  <data name="Export_ReturnToAuto.Content" xml:space="preserve">
+    <value>Dùng nén tự động</value>
+  </data>
+  <data name="Export_SavePickerFailed" xml:space="preserve">
+    <value>Không mở được hộp thoại lưu file</value>
+  </data>
+  <data name="Export_SavePickerFailedDetail" xml:space="preserve">
+    <value>Hãy thử lại, hoặc đổi tên file.</value>
+  </data>
+  <data name="Export_SavedIn" xml:space="preserve">
+    <value>Lưu tại: {0}</value>
+  </data>
+  <data name="Export_SavedOverLimit" xml:space="preserve">
+    <value>Đã lưu {0}, nhưng vẫn vượt giới hạn</value>
+  </data>
+  <data name="Export_SavedOverLimitDetail" xml:space="preserve">
+    <value>Dung lượng thực tế là {0} (giới hạn {1}). Hãy bỏ bớt trang hoặc chọn giới hạn lớn hơn rồi xuất lại.</value>
+  </data>
+  <data name="Export_SourceReadImage" xml:space="preserve">
+    <value>Không đọc được ảnh "{0}". File có thể bị hỏng; hãy xoá khỏi danh sách rồi thử lại.</value>
+  </data>
+  <data name="Export_SourceReadPdf" xml:space="preserve">
+    <value>Không đọc được file PDF "{0}". File có thể bị hỏng hoặc có mật khẩu; hãy xoá khỏi danh sách rồi thử lại.</value>
+  </data>
+  <data name="Export_StatusEstimateFailed" xml:space="preserve">
+    <value>Chưa ước tính được dung lượng.</value>
+  </data>
+  <data name="Export_StatusEstimateFailedDetail" xml:space="preserve">
+    <value>Bạn vẫn có thể xuất file PDF. Ứng dụng sẽ kiểm tra dung lượng thực tế sau khi tạo file.</value>
+  </data>
+  <data name="Export_StatusEstimating" xml:space="preserve">
+    <value>Đang tính dung lượng…</value>
+  </data>
+  <data name="Export_StatusFileWithin" xml:space="preserve">
+    <value>File nằm trong giới hạn.</value>
+  </data>
+  <data name="Export_StatusInvalidWidth" xml:space="preserve">
+    <value>Chiều rộng tối đa chưa hợp lệ.</value>
+  </data>
+  <data name="Export_StatusOverLimit" xml:space="preserve">
+    <value>Vượt giới hạn {0}.</value>
+  </data>
+  <data name="Export_StatusOverLimitDetail" xml:space="preserve">
+    <value>Chọn mức nén mạnh hơn để file nằm trong giới hạn.</value>
+  </data>
+  <data name="Export_StatusPageRangeError" xml:space="preserve">
+    <value>Sửa ô chọn trang để tính dung lượng.</value>
+  </data>
+  <data name="Export_StatusPageRangeErrorDetail" xml:space="preserve">
+    <value>Kiểm tra ô chọn trang có dòng báo lỗi màu đỏ ở danh sách bên trái.</value>
+  </data>
+  <data name="Export_StatusWithin" xml:space="preserve">
+    <value>Nằm trong giới hạn.</value>
+  </data>
+  <data name="Item_DragHandle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Kéo để đổi chỗ</value>
+  </data>
+  <data name="Item_KindImage" xml:space="preserve">
+    <value>Ảnh</value>
+  </data>
+  <data name="Item_KindPhoneImage" xml:space="preserve">
+    <value>Ảnh từ điện thoại</value>
+  </data>
+  <data name="Item_MoveDownButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Xuống 1 bậc</value>
+  </data>
+  <data name="Item_MoveDownMenu.Text" xml:space="preserve">
+    <value>Xuống 1 bậc</value>
+  </data>
+  <data name="Item_MoveDownText.Text" xml:space="preserve">
+    <value>Xuống</value>
+  </data>
+  <data name="Item_MoveToBottom.Text" xml:space="preserve">
+    <value>Xuống cuối</value>
+  </data>
+  <data name="Item_MoveToTop.Text" xml:space="preserve">
+    <value>Lên đầu</value>
+  </data>
+  <data name="Item_MoveUpButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Lên 1 bậc</value>
+  </data>
+  <data name="Item_MoveUpMenu.Text" xml:space="preserve">
+    <value>Lên 1 bậc</value>
+  </data>
+  <data name="Item_MoveUpText.Text" xml:space="preserve">
+    <value>Lên</value>
+  </data>
+  <data name="Item_PageRangeBox.PlaceholderText" xml:space="preserve">
+    <value>Tất cả</value>
+  </data>
+  <data name="Item_PageRangeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Chọn trang</value>
+  </data>
+  <data name="Item_PageRangeBox.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Để trống để lấy tất cả. Ví dụ: 1-3, 5</value>
+  </data>
+  <data name="Item_PageRangeToolTip" xml:space="preserve">
+    <value>Trang {0} đến {1}</value>
+  </data>
+  <data name="Item_PageToolTip" xml:space="preserve">
+    <value>Trang {0}</value>
+  </data>
+  <data name="Item_PagesLabel.Text" xml:space="preserve">
+    <value>Trang:</value>
+  </data>
+  <data name="Item_PdfPages_One" xml:space="preserve">
+    <value>{0} trang</value>
+  </data>
+  <data name="Item_PdfPages_Other" xml:space="preserve">
+    <value>{0} trang</value>
+  </data>
+  <data name="Item_RemoveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Xoá trang</value>
+  </data>
+  <data name="Item_RemoveMenu.Text" xml:space="preserve">
+    <value>Xoá</value>
+  </data>
+  <data name="Item_RemoveText.Text" xml:space="preserve">
+    <value>Xoá</value>
+  </data>
+  <data name="Item_ThumbnailButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Phóng to ảnh</value>
+  </data>
+  <data name="Item_ThumbnailButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Bấm để xem ảnh phóng to</value>
+  </data>
+  <data name="Main_AddPages.Text" xml:space="preserve">
+    <value>Thêm trang</value>
+  </data>
+  <data name="Main_AddPagesHint.Text" xml:space="preserve">
+    <value>Kéo thả ảnh hoặc file PDF vào đây</value>
+  </data>
+  <data name="Main_ClearAllButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Xoá tất cả</value>
+  </data>
+  <data name="Main_ClearAllConfirm" xml:space="preserve">
+    <value>Xoá tất cả</value>
+  </data>
+  <data name="Main_ClearAllMessage" xml:space="preserve">
+    <value>Tất cả ảnh và file PDF sẽ bị xoá khỏi danh sách. File gốc trên máy không bị ảnh hưởng.</value>
+  </data>
+  <data name="Main_ClearAllText.Text" xml:space="preserve">
+    <value>Xoá tất cả</value>
+  </data>
+  <data name="Main_ClearAllTitle" xml:space="preserve">
+    <value>Xoá tất cả khỏi danh sách?</value>
+  </data>
+  <data name="Main_DropCaption" xml:space="preserve">
+    <value>Thêm vào danh sách</value>
+  </data>
+  <data name="Main_DropFailed" xml:space="preserve">
+    <value>Không thêm được file vừa kéo vào</value>
+  </data>
+  <data name="Main_DropFailedDetail" xml:space="preserve">
+    <value>Hãy thử lại, hoặc bấm "Chọn từ máy tính" để chọn file.</value>
+  </data>
+  <data name="Main_EmptyHint.Text" xml:space="preserve">
+    <value>Hỗ trợ định dạng ảnh (JPG, PNG, WebP, HEIC) hoặc file PDF. Ảnh đã sao chép có thể dán vào bằng Ctrl+V.</value>
+  </data>
+  <data name="Main_EmptyTitle.Text" xml:space="preserve">
+    <value>Kéo thả ảnh hoặc file PDF vào đây</value>
+  </data>
+  <data name="Main_ExportingBanner.Text" xml:space="preserve">
+    <value>Đang xuất file PDF, tạm khoá danh sách để giữ nguyên thứ tự trang</value>
+  </data>
+  <data name="Main_NothingToPaste" xml:space="preserve">
+    <value>Chưa có ảnh nào được sao chép</value>
+  </data>
+  <data name="Main_NothingToPasteDetail" xml:space="preserve">
+    <value>Bấm chuột phải vào ảnh, chọn "Sao chép hình ảnh", rồi bấm Ctrl+V ở đây.</value>
+  </data>
+  <data name="Main_Or.Text" xml:space="preserve">
+    <value>hoặc</value>
+  </data>
+  <data name="Main_PageList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Danh sách trang</value>
+  </data>
+  <data name="Main_PasteFailed" xml:space="preserve">
+    <value>Không dán được ảnh</value>
+  </data>
+  <data name="Main_PasteFailedDetail" xml:space="preserve">
+    <value>Hãy sao chép lại ảnh rồi bấm Ctrl+V.</value>
+  </data>
+  <data name="Main_PhoneImages_One" xml:space="preserve">
+    <value>{0} ảnh</value>
+  </data>
+  <data name="Main_PhoneImages_Other" xml:space="preserve">
+    <value>{0} ảnh</value>
+  </data>
+  <data name="Main_PhonePdfs_One" xml:space="preserve">
+    <value>{0} file PDF</value>
+  </data>
+  <data name="Main_PhonePdfs_Other" xml:space="preserve">
+    <value>{0} file PDF</value>
+  </data>
+  <data name="Main_PickFromPc.Text" xml:space="preserve">
+    <value>Chọn từ máy tính</value>
+  </data>
+  <data name="Main_PickerFailed" xml:space="preserve">
+    <value>Không mở được hộp thoại chọn file</value>
+  </data>
+  <data name="Main_PickerFailedDetail" xml:space="preserve">
+    <value>Hãy thử lại, hoặc kéo thả file vào cửa sổ này.</value>
+  </data>
+  <data name="Main_ReceivedFromPhone" xml:space="preserve">
+    <value>Đã nhận {0} từ điện thoại</value>
+  </data>
+  <data name="Main_ReceivingBanner.Text" xml:space="preserve">
+    <value>Đang nhận ảnh, file từ điện thoại</value>
+  </data>
+  <data name="Main_RemovedMany" xml:space="preserve">
+    <value>Đã xoá {0} file khỏi danh sách</value>
+  </data>
+  <data name="Main_RemovedOne" xml:space="preserve">
+    <value>Đã xoá "{0}" khỏi danh sách</value>
+  </data>
+  <data name="Main_SendFromPhone.Text" xml:space="preserve">
+    <value>Gửi từ điện thoại</value>
+  </data>
+  <data name="Main_ShowQrButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Hiện mã QR</value>
+  </data>
+  <data name="Main_ShowQrText.Text" xml:space="preserve">
+    <value>Hiện mã QR</value>
+  </data>
+  <data name="Main_SkippedUnreadable_One" xml:space="preserve">
+    <value>Đã bỏ qua {0} file không đọc được (file hỏng hoặc có mật khẩu)</value>
+  </data>
+  <data name="Main_SkippedUnreadable_Other" xml:space="preserve">
+    <value>Đã bỏ qua {0} file không đọc được (file hỏng hoặc có mật khẩu)</value>
+  </data>
+  <data name="Main_SkippedUnsupported_One" xml:space="preserve">
+    <value>Đã bỏ qua {0} file không được hỗ trợ</value>
+  </data>
+  <data name="Main_SkippedUnsupported_Other" xml:space="preserve">
+    <value>Đã bỏ qua {0} file không được hỗ trợ</value>
+  </data>
+  <data name="Main_SortButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sắp xếp</value>
+  </data>
+  <data name="Main_SortByDate.Text" xml:space="preserve">
+    <value>Theo ngày sửa đổi</value>
+  </data>
+  <data name="Main_SortByName.Text" xml:space="preserve">
+    <value>Theo tên</value>
+  </data>
+  <data name="Main_SortText.Text" xml:space="preserve">
+    <value>Sắp xếp</value>
+  </data>
+  <data name="Main_Step1.Text" xml:space="preserve">
+    <value>Bước 1</value>
+  </data>
+  <data name="Main_Step1Title.Text" xml:space="preserve">
+    <value>Thêm và sắp xếp ảnh hoặc file PDF</value>
+  </data>
+  <data name="Main_Step2.Text" xml:space="preserve">
+    <value>Bước 2</value>
+  </data>
+  <data name="Main_Step2Title.Text" xml:space="preserve">
+    <value>Chọn giới hạn dung lượng</value>
+  </data>
+  <data name="Main_Step3.Text" xml:space="preserve">
+    <value>Bước 3</value>
+  </data>
+  <data name="Main_Step3Title.Text" xml:space="preserve">
+    <value>Xuất PDF</value>
+  </data>
+  <data name="Main_StopReceivingButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Dừng nhận</value>
+  </data>
+  <data name="Main_StopReceivingText.Text" xml:space="preserve">
+    <value>Dừng nhận</value>
+  </data>
+  <data name="Main_UndoButton.Content" xml:space="preserve">
+    <value>Hoàn tác</value>
+  </data>
+  <data name="PageRange_Empty" xml:space="preserve">
+    <value>Chưa nhập số trang hợp lệ. Ví dụ: 1-3, 5</value>
+  </data>
+  <data name="PageRange_InvalidPart" xml:space="preserve">
+    <value>"{0}" không hợp lệ. Ví dụ: 1-3, 5</value>
+  </data>
+  <data name="PageRange_OutOfRange_One" xml:space="preserve">
+    <value>File chỉ có {0} trang</value>
+  </data>
+  <data name="PageRange_OutOfRange_Other" xml:space="preserve">
+    <value>File chỉ có {0} trang</value>
+  </data>
+  <data name="PageRange_PageZero" xml:space="preserve">
+    <value>Số trang bắt đầu từ 1</value>
+  </data>
+  <data name="PageRange_Reversed" xml:space="preserve">
+    <value>Số trang "{0}" bị ngược, hãy nhập {1}-{2}</value>
+  </data>
+  <data name="Phone_Connected.Message" xml:space="preserve">
+    <value>Trên điện thoại, bấm "Chụp hoặc chọn ảnh" để gửi ảnh.</value>
+  </data>
+  <data name="Phone_Connected.Title" xml:space="preserve">
+    <value>Điện thoại đã kết nối</value>
+  </data>
+  <data name="Phone_Copied.Text" xml:space="preserve">
+    <value>Đã chép đường dẫn</value>
+  </data>
+  <data name="Phone_CopyUrl.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Chép đường dẫn</value>
+  </data>
+  <data name="Phone_CopyUrl.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Chép đường dẫn</value>
+  </data>
+  <data name="Phone_Dialog.CloseButtonText" xml:space="preserve">
+    <value>Đóng</value>
+  </data>
+  <data name="Phone_Dialog.SecondaryButtonText" xml:space="preserve">
+    <value>Dừng nhận</value>
+  </data>
+  <data name="Phone_Dialog.Title" xml:space="preserve">
+    <value>Nhận ảnh từ điện thoại</value>
+  </data>
+  <data name="Phone_Help.Title" xml:space="preserve">
+    <value>Điện thoại chỉ hiện trang trắng hoặc báo lỗi?</value>
+  </data>
+  <data name="Phone_HelpAntivirusBold.Text" xml:space="preserve">
+    <value>Minh Chứng Ơi</value>
+  </data>
+  <data name="Phone_HelpAntivirusEnd.Text" xml:space="preserve">
+    <value> trong phần mềm đó.</value>
+  </data>
+  <data name="Phone_HelpAntivirusStart.Text" xml:space="preserve">
+    <value>• Nếu máy có phần mềm diệt virus có tường lửa riêng (Kaspersky, ESET…), hãy cho phép </value>
+  </data>
+  <data name="Phone_HelpCameraBold.Text" xml:space="preserve">
+    <value>Camera</value>
+  </data>
+  <data name="Phone_HelpCameraEnd.Text" xml:space="preserve">
+    <value> của điện thoại thay vì Zalo hay ứng dụng khác.</value>
+  </data>
+  <data name="Phone_HelpCameraStart.Text" xml:space="preserve">
+    <value>• Quét mã bằng ứng dụng </value>
+  </data>
+  <data name="Phone_HelpGuestNetwork.Text" xml:space="preserve">
+    <value>• Wi-Fi cơ quan, quán cà phê hoặc mạng "khách" thường chặn các máy kết nối với nhau. Hãy thử mạng khác, hoặc cho máy tính bắt Wi-Fi phát từ điện thoại.</value>
+  </data>
+  <data name="Phone_HelpWifiBold.Text" xml:space="preserve">
+    <value>Wi-Fi</value>
+  </data>
+  <data name="Phone_HelpWifiEnd.Text" xml:space="preserve">
+    <value> trên điện thoại (không dùng 4G/5G) và bắt đúng mạng của máy tính ở trên.</value>
+  </data>
+  <data name="Phone_HelpWifiStart.Text" xml:space="preserve">
+    <value>• Bật </value>
+  </data>
+  <data name="Phone_NetworkLabel.Text" xml:space="preserve">
+    <value>Máy tính đang dùng mạng:</value>
+  </data>
+  <data name="Phone_NoNetwork" xml:space="preserve">
+    <value>Máy tính chưa kết nối Wi-Fi hoặc mạng nội bộ. Hãy kết nối cùng mạng Wi-Fi với điện thoại rồi thử lại.</value>
+  </data>
+  <data name="Phone_SameWifi.Text" xml:space="preserve">
+    <value>Điện thoại và máy tính phải dùng cùng một mạng Wi-Fi</value>
+  </data>
+  <data name="Phone_StartFailed" xml:space="preserve">
+    <value>Không bật được chức năng nhận ảnh: {0}</value>
+  </data>
+  <data name="Phone_Step1Camera.Text" xml:space="preserve">
+    <value>Camera</value>
+  </data>
+  <data name="Phone_Step1End.Text" xml:space="preserve">
+    <value> bên cạnh.</value>
+  </data>
+  <data name="Phone_Step1Open.Text" xml:space="preserve">
+    <value>Mở </value>
+  </data>
+  <data name="Phone_Step1Qr.Text" xml:space="preserve">
+    <value>QR</value>
+  </data>
+  <data name="Phone_Step1Scan.Text" xml:space="preserve">
+    <value> trên điện thoại, quét mã </value>
+  </data>
+  <data name="Phone_Step2Send.Text" xml:space="preserve">
+    <value>Gửi</value>
+  </data>
+  <data name="Phone_Step2Text.Text" xml:space="preserve">
+    <value>Bấm vào đường dẫn hiện ra, rồi bấm vào nút "Chụp hoặc chọn ảnh". Ở đây sẽ hiện hộp thoại 3 lựa chọn, chọn lựa chọn phù hợp rồi bấm </value>
+  </data>
+  <data name="Phone_Step3.Text" xml:space="preserve">
+    <value>Ảnh sẽ tự động được thêm vào cuối danh sách của ứng dụng.</value>
+  </data>
+  <data name="Preview_Dialog.CloseButtonText" xml:space="preserve">
+    <value>Đóng</value>
+  </data>
+  <data name="Preview_Dialog.Title" xml:space="preserve">
+    <value>Xem trước bố cục</value>
+  </data>
+  <data name="Preview_Loading.Text" xml:space="preserve">
+    <value>Đang đọc ảnh…</value>
+  </data>
+  <data name="Preview_PageLabel" xml:space="preserve">
+    <value>Trang {0}</value>
+  </data>
+  <data name="Preview_PageModeChoices.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Khổ trang</value>
+  </data>
+  <data name="Preview_PageModeLabel.Text" xml:space="preserve">
+    <value>Khổ trang</value>
+  </data>
+  <data name="Settings_LanguageChoices.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Ngôn ngữ</value>
+  </data>
+  <data name="Settings_LanguageHeader.Text" xml:space="preserve">
+    <value>Ngôn ngữ (Language)</value>
+  </data>
+  <data name="Settings_RestartButton.Content" xml:space="preserve">
+    <value>Khởi động lại</value>
+  </data>
+  <data name="Settings_RestartInfo.Message" xml:space="preserve">
+    <value>Ngôn ngữ mới được áp dụng khi mở lại ứng dụng. Danh sách ảnh hiện tại sẽ bị xoá.</value>
+  </data>
+  <data name="Settings_RestartInfo.Title" xml:space="preserve">
+    <value>Cần khởi động lại ứng dụng</value>
+  </data>
+  <data name="Settings_ThemeChoices.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Giao diện</value>
+  </data>
+  <data name="Settings_ThemeDark" xml:space="preserve">
+    <value>Tối</value>
+  </data>
+  <data name="Settings_ThemeHeader.Text" xml:space="preserve">
+    <value>Giao diện</value>
+  </data>
+  <data name="Settings_ThemeLight" xml:space="preserve">
+    <value>Sáng</value>
+  </data>
+  <data name="Settings_ThemeSystem" xml:space="preserve">
+    <value>Theo Windows</value>
+  </data>
+  <data name="Settings_Title.Text" xml:space="preserve">
+    <value>Cài đặt</value>
+  </data>
+  <data name="Settings_Version" xml:space="preserve">
+    <value>Phiên bản {0}</value>
+  </data>
+  <data name="TitleBar_SettingsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Cài đặt</value>
+  </data>
+  <data name="TitleBar_SettingsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Cài đặt</value>
+  </data>
+  <data name="TitleBar_SettingsText.Text" xml:space="preserve">
+    <value>Cài đặt</value>
+  </data>
+  <data name="Zoom_CloseText.Text" xml:space="preserve">
+    <value>Đóng</value>
+  </data>
+  <data name="Zoom_Image.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Ảnh phóng to</value>
+  </data>
+  <data name="Zoom_NextText.Text" xml:space="preserve">
+    <value>Trang sau</value>
+  </data>
+  <data name="Zoom_PageCounter" xml:space="preserve">
+    <value>Trang {0} / {1}</value>
+  </data>
+  <data name="Zoom_PreviousText.Text" xml:space="preserve">
+    <value>Trang trước</value>
+  </data>
+  <data name="Zoom_RenderFailed.Text" xml:space="preserve">
+    <value>Không đọc được ảnh này.</value>
+  </data>
+  <data name="Item_RotateLeftMenu.Text" xml:space="preserve">
+    <value>Xoay trái</value>
+  </data>
+  <data name="Item_RotateRightMenu.Text" xml:space="preserve">
+    <value>Xoay phải</value>
+  </data>
+  <data name="Zoom_RotateLeftText.Text" xml:space="preserve">
+    <value>Xoay trái</value>
+  </data>
+  <data name="Zoom_RotateRightText.Text" xml:space="preserve">
+    <value>Xoay phải</value>
+  </data>
+  <data name="Zoom_CropText.Text" xml:space="preserve">
+    <value>Cắt ảnh</value>
+  </data>
+  <data name="Zoom_ResetText.Text" xml:space="preserve">
+    <value>Khôi phục ảnh gốc</value>
+  </data>
+  <data name="Zoom_CropHint.Text" xml:space="preserve">
+    <value>Kéo góc hoặc cạnh khung để crop ảnh.</value>
+  </data>
+  <data name="Zoom_CancelCropText.Text" xml:space="preserve">
+    <value>Huỷ</value>
+  </data>
+  <data name="Zoom_ApplyCropText.Text" xml:space="preserve">
+    <value>Áp dụng</value>
+  </data>
+  <data name="Zoom_CropFrame.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Khung cắt ảnh. Phím mũi tên để di chuyển, giữ Shift để đổi cỡ.</value>
+  </data>
+  <data name="Zoom_DeleteImage" xml:space="preserve">
+    <value>Xoá ảnh</value>
+  </data>
+  <data name="Zoom_DeletePdfPage" xml:space="preserve">
+    <value>Bỏ trang này</value>
+  </data>
+  <data name="Zoom_DeleteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Phím tắt: Delete</value>
+  </data>
+</root>

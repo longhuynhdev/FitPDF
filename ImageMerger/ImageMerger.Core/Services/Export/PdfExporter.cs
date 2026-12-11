@@ -87,7 +87,7 @@ public sealed class PdfExporter
         }
         catch (Exception ex)
         {
-            throw new InvalidDataException($"Không đọc được file PDF \"{Path.GetFileName(path)}\".", ex);
+            throw new SourceReadException(path, isPdf: true, ex);
         }
         openPdfs.Add(path, pdf);
         return pdf;
@@ -144,7 +144,7 @@ public sealed class PdfExporter
         catch (Exception ex) when (ex is MagickException or IOException or UnauthorizedAccessException)
         {
             // The file may have been moved, deleted or corrupted after it was added to the list.
-            throw new InvalidDataException($"Không đọc được ảnh \"{Path.GetFileName(source.Path)}\".", ex);
+            throw new SourceReadException(source.Path, isPdf: false, ex);
         }
     }
 }

@@ -63,7 +63,7 @@
 - [ ] Các bậc của thang mức nén: đang dùng đúng thang ví dụ ở mục 1 (`CompressionLadder`), **chưa thí nghiệm** với ảnh giấy tờ thật.
 - [x] Chỉnh tay ở phần nâng cao thì chuyển sang **chế độ Tự chỉnh**: tắt tự động, vẫn cảnh báo "Vượt giới hạn" khi ước tính vượt, có nút quay lại chế độ tự động.
 - [x] Nút chọn nhanh 5 / 10 / 15 / 20 MB + "Khác…". Chất lượng bằng chữ: "Rất nét" / "Nét" / "Đủ đọc" (`QualityGrade`).
-- [ ] Có nhớ giới hạn lần trước không (làm cùng phần Settings, `LocalSettings`).
+- [x] Nhớ giới hạn lần trước (`SettingsService`, `LocalSettings`). Chế độ tự chỉnh và mức nén không nhớ: mỗi lần mở app quay về tự động.
 
 ### Task
 - [x] Logic chọn bậc nén theo giới hạn, nằm trong Core (`TargetSizeSolver`, `CompressionLadder`), biên an toàn 90%.
@@ -130,7 +130,7 @@
 
 ## Phase 8 — Trau chuốt và đóng gói (v1.0)
 
-- [ ] Nhớ tuỳ chọn xuất lần trước (`ApplicationData.Current.LocalSettings`).
+- [x] Nhớ giới hạn dung lượng lần trước (`ApplicationData.Current.LocalSettings`), xem Phase S.
 - [ ] Phím tắt (`KeyboardAccelerator`): `Ctrl+E` xuất đã có; còn thiếu `Ctrl+O` thêm ảnh, `Delete` xoá.
 - [x] Theme Sáng/Tối theo hệ thống, bảng màu riêng (`Theme/MinhChungOi.Theme.xaml`).
 - [ ] Nền `Mica`: chưa làm. Cần chốt có làm không, vì app đã có bảng màu nền riêng.
@@ -138,7 +138,7 @@
 - [x] Đặt icon app (`Assets/AppIcon.svg` và các ảnh logo) và tên hiển thị trong `Package.appxmanifest`.
 - [x] Dọn manifest: đã bỏ `systemAIModels` và `Windows.Universal`.
 - [ ] Đóng gói MSIX và cài thử trên một máy sạch (Windows Sandbox), bằng tài khoản không phải admin: kiểm tra luôn luật tường lửa (Phase P).
-- [ ] Bắt lỗi toàn cục: hiện chưa có handler nào trong `App.xaml.cs`, app crash thì chỉ thấy qua Partner Center → Health. Làm ở Phase E1.
+- [x] Bắt lỗi toàn cục: xem Phase E1.
 
 ### Phát hành lên Microsoft Store (đã chọn Store, không làm `.msi`)
 > Lý do: Store ký số giúp (không bị SmartScreen cảnh báo), tự cập nhật, tự cài Windows App Runtime. `.msi` cần chuyển sang unpackaged (mất `ApplicationData`, `LocalSettings`) và cần mua chứng chỉ ký code.
@@ -161,6 +161,13 @@
 - [ ] Tagline: chưa chốt, các gợi ý ghi ở `CLAUDE.md` mục 1.
 
 **Xong khi:** Start menu, thanh tiêu đề và taskbar đều hiện "Minh Chứng Ơi".
+
+### R3. Tên tiếng Anh "FitPDF" (đã chốt)
+- Người nước ngoài khó đọc và nhớ "Minh Chứng Ơi". Bản tiếng Anh dùng **FitPDF**: nhấn vào điểm mạnh là file vừa giới hạn dung lượng.
+- [x] Đặt tên FitPDF trên Partner Center (trạng thái "Reserved for this app"). ⚠️ Tên chỉ được giữ có hạn (khoảng 3 tháng), phải gửi bản dùng tên này trước khi hết hạn.
+- [x] Manifest dùng `ms-resource:AppDisplayName`; thanh tiêu đề (`x:Uid="AppTitleBar"`), tiêu đề cửa sổ (code-behind), header trang upload, dòng hướng dẫn diệt virus đều lấy tên theo ngôn ngữ.
+- [ ] Partner Center: thêm trang Store **English (United States)** với tên FitPDF, gửi bản cập nhật.
+- [ ] Cài thử: Start menu và taskbar hiện đúng tên theo ngôn ngữ (có thể phải gỡ app cài lại).
 
 ### R2. Đổi tên trong code sang tên tiếng Anh (lên plan sau)
 - Lý do: app thuần Việt, nhưng code theo chuẩn tiếng Anh thì có lợi khi xin việc sau này.
@@ -323,8 +330,14 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 
 ### Task
 **E1. Phía app (chưa cần server)**
-- [ ] Bắt lỗi toàn cục (`Application.UnhandledException`, `AppDomain.UnhandledException`, `TaskScheduler.UnobservedTaskException`), ghi log vào `LocalFolder`.
-- [ ] Lọc dữ liệu cá nhân khỏi log (thư mục user, tên file).
+> ⚠️ Mục 1–2 và phần bắt lỗi tại chỗ đã code, **chưa build, chưa chạy thử**.
+
+- [x] Bắt lỗi toàn cục (`Application.UnhandledException`, `AppDomain.UnhandledException`, `TaskScheduler.UnobservedTaskException`), đăng ký trong `App`. Chỉ ghi log, **không** đặt `Handled = true` (sau lỗi lạ, chạy tiếp có thể xuất ra file hỏng).
+  - `ErrorLog` (Core, `Services/Diagnostics/`): mỗi lỗi một file trong `LocalFolder\ErrorLogs`. Crash là `crash-*.txt`, lỗi đã bắt được là `error-*.txt`, giữ 5 file mỗi loại. Ghi đồng bộ, không bao giờ ném lỗi.
+  - Nội dung: thời gian, nguồn lỗi, phiên bản app, Windows, kiến trúc, HResult, `Exception.ToString()`.
+- [x] Lọc dữ liệu cá nhân khỏi log (`ErrorReportSanitizer`): đường dẫn tuyệt đối (ổ đĩa và UNC) thành `<path>.đuôi`, tên user, tên máy. Tên file **không kèm đường dẫn** trong message (ví dụ lỗi của `PdfExporter`) chưa lọc được: người dùng sẽ thấy nguyên văn trước khi gửi.
+- [x] Bắt lỗi tại chỗ ở những nơi nghi gây crash (ghi `error-*.txt`, app chạy tiếp): copy địa chỉ trong dialog điện thoại (clipboard bị app khác giữ), mở picker thêm ảnh, mở picker lưu file, kéo thả file, dừng server nhận ảnh. Lỗi khi xuất PDF (đã bắt từ trước) giờ cũng được ghi log.
+- [ ] Unit test cho `ErrorReportSanitizer` (làm cùng C5).
 - [ ] Lần mở sau có log chưa gửi: dialog "Lần trước ứng dụng bị tắt đột ngột…" với các nút [Xem nội dung] [Sao chép] [Bỏ qua].
 
 **E2. Endpoint**
@@ -351,7 +364,7 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 - Không làm chế độ "Tự động": Vừa khít ảnh đã cho trang đúng A4 với ảnh có dáng giấy A4, và trang dài với ảnh chụp màn hình, nên một chế độ tự động riêng gần như trùng.
 - Ở Bản gốc, chiều rộng tối đa của mức nén làm trang nhỏ đi; xem trước có tính đến điều này.
 - Khổ trang chỉ đổi bố cục, không đổi ảnh JPEG nhúng bên trong, nên **không ảnh hưởng dung lượng** và không cần ước tính lại.
-- Không crop ảnh: minh chứng có thể mất chữ ký hoặc con dấu ở mép.
+- Người dùng tự cắt được trong dialog phóng to (xem dưới).
 - Xem trước **bố cục** ngay trong app, dựng từ thumbnail sẵn có, không encode. Không xem trước chất lượng nén (đó là việc riêng ở mục mở rộng).
 - Trang chép từ PDF đầu vào giữ nguyên khổ. Xem trước tách PDF thành **từng trang đã chọn**, chỉ render khi cuộn tới (lazy) để PDF lớn vẫn nhẹ; trước khi render xong hiện khung A4 dọc.
 
@@ -367,6 +380,7 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 - [x] Dialog rộng hơn (trang A4 hiện rộng 360 px). Ảnh cũng render lại ở 560 px khi cuộn tới (thumbnail 240 px của danh sách bị mờ khi phóng lên), hiện thumbnail cũ trong lúc chờ. Chú thích chỉ ghi "Trang N".
 - [x] Sửa lỗi: mở xem trước khi danh sách còn đang tải thì ảnh chưa có kích thước, trang bị vẽ thành A4 và không tự sửa. Giờ dialog hiện "Đang đọc ảnh…" và chỉ dựng trang khi tải xong (dựng lại nếu có file mới từ điện thoại). Trang chưa có ảnh hiện vòng xoay; trang đã cuộn qua khi còn chờ render thì bỏ qua.
 - [x] Hàng nút ở thanh đáy: "Xuất PDF" và "Xem trước" (có icon) tỉ lệ 3:2. 2:1 không đủ chỗ cho icon và dễ vỡ khi tăng cỡ chữ Windows.
+- [x] Thumbnail trong danh sách to hơn (64×84, hàng cao 96 px). Bấm vào thumbnail mở dialog xem ảnh to (render lại 1600 px, hiện thumbnail cũ trong lúc chờ), chuyển trang trước/sau bằng nút hoặc phím ←/→, đi qua từng trang PDF đã chọn.
 - [ ] Kiểm tra trên app: ảnh to và ảnh nhỏ cạnh nhau, ảnh ngang, ảnh chụp màn hình dài, PDF đầu vào (có và không có ô chọn trang, file vài trăm trang cuộn nhanh), giao diện sáng/tối, cỡ chữ Windows 125–150%.
 
 **Xong khi:** xuất một ảnh điện thoại và một ảnh nhỏ, mở PDF thấy hai trang cùng khổ (A4) hoặc cùng chiều rộng (Vừa khít ảnh). Xem trước khớp với file xuất ra.
@@ -400,11 +414,49 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 
 ---
 
+## Dán ảnh bằng Ctrl+V
+
+Người dùng tải từng ảnh từ album Facebook rồi mới thêm vào app. Không tự tải album (Graph API gần như không dùng được, scrape thì vi phạm Điều khoản của Facebook và có thể khiến tài khoản người dùng bị khoá). Thay vào đó: chuột phải vào ảnh, chọn "Sao chép hình ảnh", rồi bấm Ctrl+V trong app.
+
+- [x] `ClipboardImageService`: file đã sao chép (Explorer) thì thêm thẳng; ảnh trong clipboard thì giải mã bằng WIC, lưu PNG vào `ReceivedFileStore` (tên `Ảnh dán N.png` / `Pasted image N.png` theo ngôn ngữ), dọn cùng file nhận từ điện thoại.
+- [x] `KeyboardAccelerator` Ctrl+V ở `MainPage`. Ô nhập chữ vẫn dán chữ như thường. Bỏ qua khi đang xuất hoặc khi có dialog mở.
+- [x] Clipboard trống hoặc chỉ có chữ: InfoBar hướng dẫn cách sao chép ảnh. Lỗi đọc clipboard: InfoBar cảnh báo.
+- [ ] Chạy thử: "Sao chép hình ảnh" trên Facebook (Edge, Chrome), ảnh chụp màn hình (Win+Shift+S), copy file trong Explorer, Ctrl+V khi đang gõ tên file.
+- [ ] Thử ảnh PNG trong suốt: kênh alpha bị bỏ, nền có thể thành màu đen.
+
+---
+
+## Phase S — Cài đặt và đa ngôn ngữ
+
+> Chưa build, chưa chạy thử.
+
+### Quyết định đã chốt
+- Cài đặt là **trang riêng** (nút bánh răng ở thanh tiêu đề, `Frame` điều hướng, nút Back của `TitleBar`). `MainPage` dùng `NavigationCacheMode="Required"` để quay lại không mất danh sách.
+- Ngôn ngữ mặc định **luôn là tiếng Việt**, không theo ngôn ngữ Windows (nhiều người dùng mục tiêu cài Windows tiếng Anh). Không có lựa chọn "Theo Windows".
+- Đổi ngôn ngữ cần **khởi động lại app** (`PrimaryLanguageOverride` chỉ có hiệu lực từ lần mở sau). Trang Cài đặt hiện InfoBar có nút "Khởi động lại"; danh sách hiện tại bị mất.
+- Chuỗi trong `ImageMerger.Core` là **mã lỗi** (`PageRangeError`, `SourceReadException`), app dịch. Core không chứa chữ hiển thị (trừ trang upload và thông báo 401).
+- Trang upload trên điện thoại **theo ngôn ngữ của app**: server thay `<html lang>` khi trả trang, JS chọn bảng chữ `vi`/`en`.
+- Số và dung lượng định dạng theo ngôn ngữ app (`CultureInfo.CurrentCulture`): `4,2 MB` / `4.2 MB`.
+
+### Task
+- [x] `SettingsService` (`LocalSettings`): theme, ngôn ngữ, giới hạn dung lượng.
+- [x] Theme Theo Windows / Sáng / Tối: đổi ngay, kể cả nút của thanh tiêu đề (`AppWindow.TitleBar.PreferredTheme`).
+- [x] `AppLanguage` + `Localizer` (`ResourceLoader`, số ít/số nhiều qua hậu tố `_One` / `_Other`).
+- [x] `Strings/vi-VN/Resources.resw`, `Strings/en-US/Resources.resw`; manifest khai báo `vi-VN` và `en-US`.
+- [x] XAML dùng `x:Uid`. Chữ có in đậm (dialog điện thoại) tách thành nhiều `Run`.
+- [x] Chuỗi trong ViewModel và code-behind chuyển sang `Localizer`.
+- [x] Trang upload (`index.html`) và thông báo hết hạn song ngữ.
+- [ ] Build, chạy thử cả hai ngôn ngữ; kiểm tra chữ tiếng Anh có bị tràn/cắt ở các nút chip và thanh đáy.
+- [ ] Partner Center: thêm trang mô tả Store tiếng Anh (khai báo `en-US` trong manifest thì Store có thể yêu cầu).
+- [ ] Nhờ người đọc lại bản tiếng Anh.
+
+---
+
 ## Nợ kỹ thuật (bàn trước khi làm Settings và Phase E)
 
 - [ ] `ExportViewModel.cs` khoảng 880 dòng, gộp giới hạn, chế độ tự động/tự chỉnh, ước tính, xuất và xuất lại. Settings (nhớ giới hạn, chế độ) sẽ sửa vào đây nhiều, nên cân nhắc tách trước.
 - [ ] `MainPage.xaml` khoảng 1240 dòng: tách bớt thành `UserControl` (như `SizeMeter`).
-- [ ] `App.xaml.cs` vẫn là code template (namespace dạng khối, nhiều `using` thừa). Dọn khi thêm bắt lỗi toàn cục.
+- [x] `App.xaml.cs` vẫn là code template (namespace dạng khối, nhiều `using` thừa): đã dọn khi thêm bắt lỗi toàn cục.
 
 ---
 
@@ -413,5 +465,8 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 - [ ] Xem trước trước/sau khi nén: phóng to một vùng ảnh để so sánh chất lượng.
 - [ ] Xuất ảnh dài (JPEG) để gửi qua ứng dụng chat. Có thể dựa trên code ghép ảnh ở tag `before-pdf-only`.
 - [ ] PDF khổ A4 với lề, căn ảnh vừa trang.
-- [ ] Xoay hoặc crop nhanh từng ảnh.
-- [ ] Đa ngôn ngữ (`.resw`): tiếng Việt và tiếng Anh.
+- [x] Xoay hoặc crop nhanh từng ảnh (chỉ ảnh, không sửa file gốc). Lưu `ImageEdit` (góc xoay + vùng cắt tỉ lệ 0–1) cho từng ảnh, áp dụng sau `AutoOrient()` ở thumbnail, ước tính (khoá cache có `Edit`) và xuất. Nút ở dialog phóng to (Xoay trái/phải, Cắt ảnh, Khôi phục ảnh gốc) và menu chuột phải (Xoay). Khung cắt tự viết (`CropOverlay`), không dùng `ImageCropper` vì kéo theo Win2D.
+  - [x] Nút Xoá (và phím Delete) trong dialog phóng to: ảnh thì xoá cả mục (đi qua Hoàn tác như nút Xoá ở danh sách), trang PDF thì chỉ bỏ trang đó bằng cách viết lại ô "Trang" (`PageRangeParser.Format`); trang cuối của PDF thì xoá cả mục.
+  - [ ] Kiểm tra trên app: ảnh dọc/ngang, ảnh HEIC, xoay rồi cắt rồi xoay tiếp, đổi cỡ cửa sổ khi đang cắt, cỡ chữ 125–150%.
+- [ ] Xoay/cắt trang PDF đầu vào. Đã thử PdfPig 0.1.16: `SetRotation` chạy trên trang chép (ghi đè, phải cộng với `/Rotate` gốc); CropBox chỉ ghi được bằng reflection vào field private `pageDictionary`, và **chỉ che chứ không xoá** nội dung bị cắt (lộ thông tin nếu người dùng cắt để giấu).
+- [x] Đa ngôn ngữ (`.resw`): tiếng Việt và tiếng Anh, xem Phase S.

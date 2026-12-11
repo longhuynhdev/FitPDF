@@ -21,6 +21,8 @@
     <!-- Required by CsWinRT source generator to emit trim-safe vtables for WinRT-projected generic collections and ViewModels. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <CsWinRTAotWarningLevel>2</CsWinRTAotWarningLevel>
+    <!-- Collection expressions targeting read-only interfaces aren't trim/AOT safe for WinRT; cast to a concrete type. -->
+    <WarningsAsErrors>$(WarningsAsErrors);CsWinRT1032</WarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
@@ -90,6 +92,9 @@
     <GenerateTestArtifacts>True</GenerateTestArtifacts>
     <AppxBundle>Always</AppxBundle>
     <AppxBundlePlatforms>x64|arm64</AppxBundlePlatforms>
+    <!-- Keep every language in the main package: the in-app language switch needs both, and the Store
+         only installs language packs matching the Windows display language. -->
+    <AppxBundleAutoResourcePackageQualifiers>Scale|DXFeatureLevel</AppxBundleAutoResourcePackageQualifiers>
     <HoursBetweenUpdateChecks>0</HoursBetweenUpdateChecks>
   </PropertyGroup>
 </Project>

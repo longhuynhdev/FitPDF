@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gửi ảnh lên máy tính</title>
+<title data-t="title">Gửi ảnh lên máy tính</title>
 <style>
   /* Hex instead of oklch: older iOS Safari (< 15.4) ignores oklch colors. */
   :root {
@@ -90,14 +90,14 @@
 </style>
 </head>
 <body>
-<header>Minh Chứng Ơi</header>
+<header data-t="brand">Minh Chứng Ơi</header>
 <main>
-<h1>Gửi ảnh lên máy tính</h1>
-<p class="hint">Chụp ảnh mới hoặc chọn ảnh có sẵn.</p>
+<h1 data-t="title">Gửi ảnh lên máy tính</h1>
+<p class="hint" data-t="hint">Chụp ảnh mới hoặc chọn ảnh có sẵn.</p>
 
 <label class="pick" for="files">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-  Chụp hoặc chọn ảnh
+  <span data-t="pick">Chụp hoặc chọn ảnh</span>
 </label>
 <!-- Omitting image/heic lets iOS auto-convert Photo Library picks to JPEG while keeping PDF selection available. -->
 <input id="files" type="file" accept="image/*,application/pdf" multiple>
@@ -107,6 +107,44 @@
 </main>
 
 <script>
+  // The app sets <html lang> to its own language; the Vietnamese text in the markup is the fallback.
+  const TEXT = {
+    vi: {
+      brand: "Minh Chứng Ơi",
+      title: "Gửi ảnh lên máy tính",
+      hint: "Chụp ảnh mới hoặc chọn ảnh có sẵn.",
+      pick: "Chụp hoặc chọn ảnh",
+      waiting: "Chờ gửi",
+      sending: "Đang gửi…",
+      sent: "Đã gửi ✓",
+      summary: n => `Đã gửi ${n} tệp qua ứng dụng.`,
+      expired: "Mã QR đã hết hạn. Hãy quét lại mã trên ứng dụng",
+      tooLarge: "Tệp quá lớn",
+      unsupported: "Chỉ nhận ảnh hoặc file PDF",
+      failed: "Gửi không được",
+      offline: "Mất kết nối với máy tính. Kiểm tra ứng dụng vẫn đang nhận ảnh (chưa bấm “Dừng nhận”), rồi bấm Gửi lại",
+      retry: "Gửi lại",
+    },
+    en: {
+      brand: "FitPDF",
+      title: "Send photos to your computer",
+      hint: "Take a new photo or choose existing ones.",
+      pick: "Take or choose photos",
+      waiting: "Waiting",
+      sending: "Sending…",
+      sent: "Sent ✓",
+      summary: n => n === 1 ? "Sent 1 file to the app." : `Sent ${n} files to the app.`,
+      expired: "This QR code has expired. Scan the code in the app again",
+      tooLarge: "File is too large",
+      unsupported: "Only images or PDF files",
+      failed: "Could not send",
+      offline: "Lost connection to the computer. Check that the app is still receiving (“Stop receiving” not pressed), then tap Retry",
+      retry: "Retry",
+    },
+  };
+  const t = TEXT[document.documentElement.lang] || TEXT.vi;
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = t[el.dataset.t];
+
   const token = new URLSearchParams(location.search).get("t") || "";
   const input = document.getElementById("files");
   const list = document.getElementById("list");
@@ -125,7 +163,8 @@
 
   function addRow(file) {
     const li = document.createElement("li");
-    li.innerHTML = '<div class="row"><span class="name"></span><span class="status">Chờ gửi</span></div>';
+    li.innerHTML = '<div class="row"><span class="name"></span><span class="status"></span></div>';
+    li.querySelector(".status").textContent = t.waiting;
     li.querySelector(".name").textContent = file.name;
     list.appendChild(li);
     return { file, li };
@@ -136,7 +175,7 @@
     sending = true;
     while (queue.length > 0) await upload(queue.shift());
     sending = false;
-    if (sentCount > 0) summary.textContent = `Đã gửi ${sentCount} tệp qua ứng dụng.`;
+    if (sentCount > 0) summary.textContent = t.summary(sentCount);
   }
 
   // Use XHR instead of fetch for upload progress events.
@@ -147,7 +186,7 @@
     item.li.querySelector(".retry")?.remove();
     item.li.appendChild(bar);
     status.className = "status";
-    status.textContent = "Đang gửi…";
+    status.textContent = t.sending;
 
     return new Promise(resolve => {
       const xhr = new XMLHttpRequest();
@@ -159,17 +198,17 @@
         if (xhr.status >= 200 && xhr.status < 300) {
           sentCount++;
           status.className = "status ok";
-          status.textContent = "Đã gửi ✓";
+          status.textContent = t.sent;
         } else {
-          fail(item, xhr.status === 401 ? "Mã QR đã hết hạn. Hãy quét lại mã trên ứng dụng"
-            : xhr.status === 413 ? "Tệp quá lớn"
-            : xhr.status === 415 ? "Chỉ nhận ảnh hoặc file PDF"
-            : "Gửi không được",
+          fail(item, xhr.status === 401 ? t.expired
+            : xhr.status === 413 ? t.tooLarge
+            : xhr.status === 415 ? t.unsupported
+            : t.failed,
             xhr.status !== 415 && xhr.status !== 401); // retrying with an expired token always fails
         }
         resolve();
       };
-      xhr.onerror = () => { bar.remove(); fail(item, "Mất kết nối. Trên ứng dụng, mở lại phần “Gửi từ điện thoại” rồi thử gửi lại"); resolve(); };
+      xhr.onerror = () => { bar.remove(); fail(item, t.offline); resolve(); };
       xhr.send(item.file);
     });
   }
@@ -181,7 +220,7 @@
     if (!canRetry) return;
     const retry = document.createElement("button");
     retry.className = "retry";
-    retry.textContent = "Gửi lại";
+    retry.textContent = t.retry;
     retry.onclick = () => { queue.push(item); sendNext(); };
     item.li.appendChild(retry);
   }

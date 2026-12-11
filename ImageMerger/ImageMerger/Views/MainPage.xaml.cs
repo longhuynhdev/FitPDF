@@ -1,7 +1,10 @@
 using System.Collections.Specialized;
+using ImageMerger.Helpers;
+using ImageMerger.Services.Diagnostics;
 using ImageMerger.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
@@ -29,6 +32,9 @@ public sealed partial class MainPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        // The page is cached (NavigationCacheMode), so coming back from Settings must not subscribe twice.
+        if (e.NavigationMode == NavigationMode.Back) return;
+
         ViewModel = (MainViewModel)e.Parameter;
         ViewModel.ItemMoved += OnItemMoved;
         ViewModel.Items.CollectionChanged += OnItemsChanged;
@@ -140,7 +146,7 @@ public sealed partial class MainPage : Page
         if (!e.DataView.Contains(StandardDataFormats.StorageItems) || ViewModel.Export.IsExporting) return;
 
         e.AcceptedOperation = DataPackageOperation.Copy;
-        e.DragUIOverride.Caption = "Thêm vào danh sách";
+        e.DragUIOverride.Caption = Localizer.Get("Main_DropCaption");
     }
 
     private async void OnFilesDrop(object sender, DragEventArgs e)
@@ -154,18 +160,39 @@ public sealed partial class MainPage : Page
         try
         {
             IReadOnlyList<IStorageItem> storageItems = await e.DataView.GetStorageItemsAsync();
-            var added = ViewModel.AddFiles(storageItems.Select(item => item.Path).ToList(), insertIndex: insertIndex);
-            if (added.Count > 0)
-            {
-                // Dropping outside the list appends to the end, which may be off screen.
-                PageList.ScrollIntoView(added[^1]);
-                foreach (var item in added) FlashRow(item);
-            }
+            RevealAdded(ViewModel.AddFiles(storageItems.Select(item => item.Path).ToList(), insertIndex: insertIndex));
+        }
+        catch (Exception ex)
+        {
+            // The drag data belongs to the source app (Explorer, a browser, a zip viewer) and can fail to deliver.
+            ErrorLog.Write(ex, "Drop files", isFatal: false);
+            ViewModel.ShowDropFailed();
         }
         finally
         {
             deferral.Complete();
         }
+    }
+
+    private async void OnPasteInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        // Page accelerators can still fire while a dialog is open; pasting behind it would go unnoticed.
+        if (ViewModel.Export.IsExporting || IsDialogOpen()) return;
+
+        args.Handled = true;
+        RevealAdded(await ViewModel.PasteAsync());
+    }
+
+    private bool IsDialogOpen() =>
+        VisualTreeHelper.GetOpenPopupsForXamlRoot(XamlRoot).Any(popup => popup.Child is ContentDialog);
+
+    private void RevealAdded(IReadOnlyList<ImageItemViewModel> added)
+    {
+        if (added.Count == 0) return;
+
+        // New items may be appended at the end, which may be off screen.
+        PageList.ScrollIntoView(added[^1]);
+        foreach (var item in added) FlashRow(item);
     }
 
     // Returns insertion index over PageList, or null if dropped outside (append to end).
@@ -195,10 +222,10 @@ public sealed partial class MainPage : Page
         {
             XamlRoot = XamlRoot,
             RequestedTheme = ActualTheme,
-            Title = "Xoá tất cả khỏi danh sách?",
-            Content = "Tất cả ảnh và file PDF sẽ bị xoá khỏi danh sách. File gốc trên máy không bị ảnh hưởng.",
-            PrimaryButtonText = "Xoá tất cả",
-            CloseButtonText = "Huỷ",
+            Title = Localizer.Get("Main_ClearAllTitle"),
+            Content = Localizer.Get("Main_ClearAllMessage"),
+            PrimaryButtonText = Localizer.Get("Main_ClearAllConfirm"),
+            CloseButtonText = Localizer.Get("Common_Cancel"),
             DefaultButton = ContentDialogButton.Close,
         };
         if (await dialog.ShowAsync() == ContentDialogResult.Primary)
@@ -221,6 +248,18 @@ public sealed partial class MainPage : Page
     private async void OnPreviewClick(object sender, RoutedEventArgs e)
     {
         var dialog = new PreviewDialog(ViewModel.CreatePreview())
+        {
+            XamlRoot = XamlRoot,
+            RequestedTheme = ActualTheme,
+        };
+        await dialog.ShowAsync();
+    }
+
+    private async void OnThumbnailClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: ImageItemViewModel item }) return;
+
+        var dialog = new ZoomDialog(ViewModel.CreateZoom(item))
         {
             XamlRoot = XamlRoot,
             RequestedTheme = ActualTheme,

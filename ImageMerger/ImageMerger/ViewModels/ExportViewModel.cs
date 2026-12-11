@@ -4,6 +4,7 @@ using ImageMerger.Helpers;
 using ImageMerger.Models;
 using ImageMerger.Services;
 using ImageMerger.Services.Compression;
+using ImageMerger.Services.Diagnostics;
 using ImageMerger.Services.Export;
 using Microsoft.UI.Xaml.Controls;
 
@@ -34,6 +35,7 @@ public sealed partial class ExportViewModel : BindableBase
     private readonly ISizeEstimator _sizeEstimator;
     private readonly TargetSizeSolver _solver;
     private readonly Func<IReadOnlyList<ImageSourceInfo>> _getSources;
+    private readonly SettingsService _settings;
 
     private static readonly TimeSpan EstimateDebounce = TimeSpan.FromMilliseconds(300);
 
@@ -85,36 +87,39 @@ public sealed partial class ExportViewModel : BindableBase
         IFilePickerService filePickerService,
         PdfExporter pdfExporter,
         ISizeEstimator sizeEstimator,
-        Func<IReadOnlyList<ImageSourceInfo>> getSources)
+        Func<IReadOnlyList<ImageSourceInfo>> getSources,
+        SettingsService settings)
     {
         _filePickerService = filePickerService;
         _pdfExporter = pdfExporter;
         _sizeEstimator = sizeEstimator;
         _solver = new TargetSizeSolver(sizeEstimator);
         _getSources = getSources;
+        _settings = settings;
+        RestoreLimit();
 
         LimitChoices = (ChoiceViewModel[])
         [
             .. LimitPresetsMb.Select((mb, i) => new ChoiceViewModel(i, FileSizeFormatter.FormatMegabytes(mb), OnLimitChosen)),
-            new ChoiceViewModel(CustomLimitIndex, "Khác…", OnLimitChosen),
+            new ChoiceViewModel(CustomLimitIndex, Localizer.Get("Export_LimitOther"), OnLimitChosen),
         ];
         LimitChoices[_limitIndex].SetSelected(true);
 
         // Order matches CompressionPreset enum values.
         PresetChoices = (ChoiceViewModel[])
         [
-            new ChoiceViewModel((int)CompressionPreset.Original, "Gốc", OnPresetChosen),
-            new ChoiceViewModel((int)CompressionPreset.Balanced, "Cân bằng", OnPresetChosen),
-            new ChoiceViewModel((int)CompressionPreset.Compact, "Nhỏ gọn", OnPresetChosen),
-            new ChoiceViewModel((int)CompressionPreset.Custom, "Tuỳ chỉnh", OnPresetChosen),
+            new ChoiceViewModel((int)CompressionPreset.Original, Localizer.Get("Export_PresetOriginal"), OnPresetChosen),
+            new ChoiceViewModel((int)CompressionPreset.Balanced, Localizer.Get("Export_PresetBalanced"), OnPresetChosen),
+            new ChoiceViewModel((int)CompressionPreset.Compact, Localizer.Get("Export_PresetCompact"), OnPresetChosen),
+            new ChoiceViewModel((int)CompressionPreset.Custom, Localizer.Get("Export_PresetCustom"), OnPresetChosen),
         ];
 
         // Order matches PageMode enum values.
         PageModeChoices = (ChoiceViewModel[])
         [
-            new ChoiceViewModel((int)PageMode.UniformWidth, "Vừa khít ảnh", OnPageModeChosen),
-            new ChoiceViewModel((int)PageMode.A4, "Trang A4", OnPageModeChosen),
-            new ChoiceViewModel((int)PageMode.Original, "Bản gốc", OnPageModeChosen),
+            new ChoiceViewModel((int)PageMode.UniformWidth, Localizer.Get("Export_PageModeFit"), OnPageModeChosen),
+            new ChoiceViewModel((int)PageMode.A4, Localizer.Get("Export_PageModeA4"), OnPageModeChosen),
+            new ChoiceViewModel((int)PageMode.Original, Localizer.Get("Export_PageModeOriginal"), OnPageModeChosen),
         ];
         PageModeChoices[(int)_pageMode].SetSelected(true);
 
@@ -142,7 +147,11 @@ public sealed partial class ExportViewModel : BindableBase
             var rounded = Math.Max(1, Math.Round(value, MidpointRounding.AwayFromZero));
             if (SetProperty(ref _customLimitMb, rounded))
             {
-                if (IsCustomLimit) OnInputsChanged();
+                if (IsCustomLimit)
+                {
+                    SaveLimit();
+                    OnInputsChanged();
+                }
             }
             else if (rounded != value)
             {
@@ -169,8 +178,27 @@ public sealed partial class ExportViewModel : BindableBase
         _limitIndex = choice.Index;
         foreach (ChoiceViewModel c in LimitChoices) c.SetSelected(c == choice);
         OnPropertyChanged(nameof(IsCustomLimit));
+        SaveLimit();
         OnInputsChanged();
     }
+
+    private void RestoreLimit()
+    {
+        if (_settings.LimitMb is not double saved) return;
+
+        int preset = Array.IndexOf(LimitPresetsMb, saved);
+        if (preset >= 0)
+        {
+            _limitIndex = preset;
+        }
+        else
+        {
+            _limitIndex = CustomLimitIndex;
+            _customLimitMb = Math.Clamp(Math.Round(saved), 1, MaxCustomLimitMb);
+        }
+    }
+
+    private void SaveLimit() => _settings.LimitMb = LimitMb;
 
     // Over the limit: start just above the current size so choosing "Khác…" clears the warning at once.
     // Otherwise keep the active limit. Auto mode uses the max-compression estimate, the smallest it can reach.
@@ -186,7 +214,7 @@ public sealed partial class ExportViewModel : BindableBase
         return Math.Clamp(Math.Ceiling(b / (double)FileSizeFormatter.BytesPerMegabyte), 1, MaxCustomLimitMb);
     }
 
-    public string MeterCaption => _isDone ? "Dung lượng file PDF đã xuất" : "Dung lượng file PDF ước tính";
+    public string MeterCaption => _isDone ? Localizer.Get("Export_MeterActual") : Localizer.Get("Export_MeterEstimated");
 
     public string MeterValueText =>
         _itemCount == 0 ? "0 MB"
@@ -200,12 +228,14 @@ public sealed partial class ExportViewModel : BindableBase
 
     public string MeterPillText =>
         _itemCount == 0 ? ""
-        : !_isDone && IsEstimating ? "Đang tính…"
-        : IsOverLimit ? "Vượt giới hạn"
-        : !_isDone && _estimate is null ? "Chưa tính"
+        : !_isDone && IsEstimating ? Localizer.Get("Export_PillEstimating")
+        : IsOverLimit ? Localizer.Get("Export_PillOverLimit")
+        : !_isDone && _estimate is null ? Localizer.Get("Export_PillNotEstimated")
         : GradeText(_isDone ? _doneGrade : CurrentGrade);
 
     public bool IsMeterMuted => _itemCount > 0 && !_isDone && (IsEstimating || _estimate is null);
+
+    public string ExportButtonText => Localizer.Get(IsOverLimit ? "Export_ExportAnyway" : "Export_ExportPdf");
 
     public bool IsOverLimit =>
         _itemCount > 0 && (_isDone ? _doneBytes > LimitBytes
@@ -236,41 +266,39 @@ public sealed partial class ExportViewModel : BindableBase
 
         if (_isDone)
         {
-            return (StatusTone.Ok, "File nằm trong giới hạn.", "");
+            return (StatusTone.Ok, Localizer.Get("Export_StatusFileWithin"), "");
         }
 
-        if (HasValidationError) return (StatusTone.Warning, "Chiều rộng tối đa chưa hợp lệ.", ValidationMessage);
-        if (_hasPageRangeErrors) return (StatusTone.Warning, "Sửa ô chọn trang để tính dung lượng.", "Kiểm tra ô chọn trang có dòng báo lỗi màu đỏ ở danh sách bên trái.");
-        if (IsEstimating) return (StatusTone.Busy, "Đang tính dung lượng…", "");
+        if (HasValidationError) return (StatusTone.Warning, Localizer.Get("Export_StatusInvalidWidth"), ValidationMessage);
+        if (_hasPageRangeErrors) return (StatusTone.Warning, Localizer.Get("Export_StatusPageRangeError"), Localizer.Get("Export_StatusPageRangeErrorDetail"));
+        if (IsEstimating) return (StatusTone.Busy, Localizer.Get("Export_StatusEstimating"), "");
         if (_estimateFailed || _estimate is null)
         {
-            return (StatusTone.Info, "Chưa ước tính được dung lượng.", "Bạn vẫn có thể xuất file PDF. Ứng dụng sẽ kiểm tra dung lượng thực tế sau khi tạo file.");
+            return (StatusTone.Info, Localizer.Get("Export_StatusEstimateFailed"), Localizer.Get("Export_StatusEstimateFailedDetail"));
         }
         if (IsCannotFit) return (StatusTone.None, "", ""); // handled by the dedicated cannot-fit banner
 
         if (IsOverLimit)
         {
-            return (StatusTone.Warning, $"Vượt giới hạn {LimitText}.", "Chọn mức nén mạnh hơn để file nằm trong giới hạn.");
+            return (StatusTone.Warning, Localizer.Format("Export_StatusOverLimit", LimitText), Localizer.Get("Export_StatusOverLimitDetail"));
         }
 
-        return (StatusTone.Ok, "Nằm trong giới hạn.", "");
+        return (StatusTone.Ok, Localizer.Get("Export_StatusWithin"), "");
     }
 
     public bool IsCannotFit => _itemCount > 0 && !_isDone && IsAutoMode && !IsEstimating && _autoResult is { Fits: false };
 
-    public string CannotFitTitle => $"{_pageCount} trang không vừa {LimitText}";
+    public string CannotFitTitle => Localizer.Plural("Export_CannotFitTitle", _pageCount, LimitText);
 
     public string CannotFitMessage =>
-        $"Dù đã nén tối đa, file vẫn khoảng {FileSizeFormatter.Format(_autoResult?.Estimate.Bytes ?? 0)}. " +
-        "Hãy bỏ bớt trang hoặc chọn giới hạn lớn hơn. " +
-        "Bạn vẫn có thể xuất file .pdf, nhưng có thể vượt dung lượng giới hạn.";
+        Localizer.Format("Export_CannotFitMessage", FileSizeFormatter.Format(_autoResult?.Estimate.Bytes ?? 0));
 
     private int NextLimitIndex => Array.FindIndex(LimitPresetsMb, mb => mb > LimitMb);
 
     public bool HasNextLimit => NextLimitIndex >= 0;
 
     public string NextLimitText =>
-        NextLimitIndex >= 0 ? $"Chọn giới hạn {FileSizeFormatter.FormatMegabytes(LimitPresetsMb[NextLimitIndex])}" : "";
+        NextLimitIndex >= 0 ? Localizer.Format("Export_ChooseNextLimit", FileSizeFormatter.FormatMegabytes(LimitPresetsMb[NextLimitIndex])) : "";
 
     public RelayCommand ChooseNextLimitCommand { get; }
 
@@ -280,9 +308,9 @@ public sealed partial class ExportViewModel : BindableBase
 
     public string PageModeHint => _pageMode switch
     {
-        PageMode.A4 => "Mỗi ảnh nằm giữa một trang A4 có lề.",
-        PageMode.Original => "Trang to hay nhỏ dựa theo số điểm ảnh, nên ảnh lớn và ảnh nhỏ sẽ chênh nhau nhiều.",
-        _ => "Trang rộng bằng A4, cao theo ảnh, không có viền trắng.",
+        PageMode.A4 => Localizer.Get("Export_PageModeA4Hint"),
+        PageMode.Original => Localizer.Get("Export_PageModeOriginalHint"),
+        _ => Localizer.Get("Export_PageModeFitHint"),
     };
 
     public string PageModeHeaderText => PageModeChoices[(int)_pageMode].Label;
@@ -327,7 +355,7 @@ public sealed partial class ExportViewModel : BindableBase
 
     public bool IsManualMode => !IsAutoMode;
 
-    public string AdvancedHintText => IsAutoMode ? "Chế độ nén tự động" : "Chế độ tự chỉnh";
+    public string AdvancedHintText => IsAutoMode ? Localizer.Get("Export_AutoModeHint") : Localizer.Get("Export_ManualModeHint");
 
     public RelayCommand ReturnToAutoCommand { get; }
 
@@ -387,7 +415,7 @@ public sealed partial class ExportViewModel : BindableBase
 
     public string ValidationMessage =>
         IsCustom && !double.IsNaN(CustomMaxWidth) && CustomMaxWidth is < MinMaxWidth or > MaxMaxWidth
-            ? $"Chiều rộng tối đa từ {MinMaxWidth} đến {MaxMaxWidth.ToString("N0", CultureInfo.GetCultureInfo("vi-VN"))} px (để trống để giữ kích thước gốc)."
+            ? Localizer.Format("Export_MaxWidthRange", MinMaxWidth, MaxMaxWidth.ToString("N0", CultureInfo.CurrentCulture))
             : "";
 
     public bool HasValidationError => ValidationMessage.Length > 0;
@@ -428,7 +456,7 @@ public sealed partial class ExportViewModel : BindableBase
 
     public string FileNameError =>
         ResolvedFileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
-            ? "Tên file không được chứa các ký tự \\ / : * ? \" < > |"
+            ? Localizer.Get("Export_FileNameInvalidChars")
             : "";
 
     public bool HasFileNameError => FileNameError.Length > 0;
@@ -440,9 +468,9 @@ public sealed partial class ExportViewModel : BindableBase
         && !(IsAutoMode && IsEstimating);
 
     public string ExportBlockedText =>
-        _itemCount == 0 ? "Cần ít nhất 1 trang để xuất."
-        : _hasPageRangeErrors ? "Sửa ô chọn trang để xuất."
-        : HasValidationError ? "Sửa chiều rộng tối đa trong mục Tuỳ chỉnh mức nén để xuất."
+        _itemCount == 0 ? Localizer.Get("Export_BlockedNoPages")
+        : _hasPageRangeErrors ? Localizer.Get("Export_BlockedPageRange")
+        : HasValidationError ? Localizer.Get("Export_BlockedMaxWidth")
         : "";
 
     public bool HasExportBlockedText => ExportBlockedText.Length > 0;
@@ -490,7 +518,7 @@ public sealed partial class ExportViewModel : BindableBase
 
     public string ResultFileName => _resultPath is null ? "" : Path.GetFileName(_resultPath);
 
-    public string ResultFolderText => _resultPath is null ? "" : $"Lưu tại: {Path.GetDirectoryName(_resultPath)}";
+    public string ResultFolderText => _resultPath is null ? "" : Localizer.Format("Export_SavedIn", Path.GetDirectoryName(_resultPath));
 
     public bool HasResult
     {
@@ -559,6 +587,9 @@ public sealed partial class ExportViewModel : BindableBase
         _hasPageRangeErrors = hasErrors;
         OnInputsChanged();
     }
+
+    /// <summary>An item's pixels changed (rotated or cropped) without the list itself changing.</summary>
+    public void NotifySourcesChanged() => OnInputsChanged();
 
     public void PauseEstimates() => _isEstimatePaused = true;
 
@@ -655,7 +686,7 @@ public sealed partial class ExportViewModel : BindableBase
         catch (Exception ex)
         {
             // Never block export if estimation fails; post-export size check acts as fallback.
-            Debug.WriteLine($"[SizeEstimate] Lỗi: {ex}");
+            Debug.WriteLine($"[SizeEstimate] Failed: {ex}");
             _estimate = null;
             _estimateKey = null;
             _autoResult = null;
@@ -684,7 +715,17 @@ public sealed partial class ExportViewModel : BindableBase
         QualityGrade grade = CurrentGrade;
         SizeEstimate? estimate = IsEstimating ? null : _estimate;
 
-        string? outputPath = await _filePickerService.PickSaveFileAsync(ResolvedFileName, "File PDF", FileExtension);
+        string? outputPath;
+        try
+        {
+            outputPath = await _filePickerService.PickSaveFileAsync(ResolvedFileName, "File PDF", FileExtension);
+        }
+        catch (Exception ex)
+        {
+            ErrorLog.Write(ex, "Open save picker", isFatal: false);
+            ShowResult(InfoBarSeverity.Error, Localizer.Get("Export_SavePickerFailed"), Localizer.Get("Export_SavePickerFailedDetail"), null);
+            return;
+        }
         if (outputPath is null) return;
 
         IReadOnlyList<ImageSourceInfo> sources = _getSources();
@@ -692,7 +733,7 @@ public sealed partial class ExportViewModel : BindableBase
 
         _exportCts = new CancellationTokenSource();
         Progress = 0;
-        ProgressText = "Đang tạo file PDF…";
+        ProgressText = Localizer.Get("Export_ProgressCreating");
         HasResult = false;
         IsExporting = true;
         try
@@ -710,7 +751,7 @@ public sealed partial class ExportViewModel : BindableBase
                 options = step.ToOptions() with { PageMode = pageMode };
                 grade = step.Grade;
                 Progress = 0;
-                ProgressText = "File vẫn vượt giới hạn, đang nén thêm…";
+                ProgressText = Localizer.Get("Export_ProgressRetrying");
                 pageCount = await _pdfExporter.ExportAsync(sources, outputPath, options, progress, _exportCts.Token);
                 size = new FileInfo(outputPath).Length;
             }
@@ -723,18 +764,29 @@ public sealed partial class ExportViewModel : BindableBase
             {
                 ShowResult(
                     InfoBarSeverity.Warning,
-                    $"Đã lưu {Path.GetFileName(outputPath)}, nhưng vẫn vượt giới hạn",
-                    $"Dung lượng thực tế là {FileSizeFormatter.Format(size)} (giới hạn {FileSizeFormatter.Format(limitBytes)}). Hãy bỏ bớt trang hoặc chọn giới hạn lớn hơn rồi xuất lại.",
+                    Localizer.Format("Export_SavedOverLimit", Path.GetFileName(outputPath)),
+                    Localizer.Format("Export_SavedOverLimitDetail", FileSizeFormatter.Format(size), FileSizeFormatter.Format(limitBytes)),
                     outputPath);
             }
         }
         catch (OperationCanceledException)
         {
-            ShowResult(InfoBarSeverity.Informational, "Đã huỷ xuất file", "", null);
+            ShowResult(InfoBarSeverity.Informational, Localizer.Get("Export_Cancelled"), "", null);
+        }
+        catch (SourceReadException ex)
+        {
+            // A damaged or password-protected input is the user's file, not an app bug: no error log.
+            string name = Path.GetFileName(ex.SourcePath);
+            ShowResult(
+                InfoBarSeverity.Error,
+                Localizer.Get("Export_Failed"),
+                Localizer.Format(ex.IsPdf ? "Export_SourceReadPdf" : "Export_SourceReadImage", name),
+                null);
         }
         catch (Exception ex)
         {
-            ShowResult(InfoBarSeverity.Error, "Xuất file thất bại", ex.Message, null);
+            ErrorLog.Write(ex, "Export PDF", isFatal: false);
+            ShowResult(InfoBarSeverity.Error, Localizer.Get("Export_Failed"), ex.Message, null);
         }
         finally
         {
@@ -786,7 +838,7 @@ public sealed partial class ExportViewModel : BindableBase
         }
         catch (Exception ex)
         {
-            ShowResult(InfoBarSeverity.Error, "Không mở được file", ex.Message, null);
+            ShowResult(InfoBarSeverity.Error, Localizer.Get("Export_OpenFileFailed"), ex.Message, null);
         }
     }
 
@@ -799,7 +851,7 @@ public sealed partial class ExportViewModel : BindableBase
         }
         catch (Exception ex)
         {
-            ShowResult(InfoBarSeverity.Error, "Không mở được thư mục", ex.Message, null);
+            ShowResult(InfoBarSeverity.Error, Localizer.Get("Export_OpenFolderFailed"), ex.Message, null);
         }
     }
 
@@ -838,9 +890,9 @@ public sealed partial class ExportViewModel : BindableBase
 
     private static string GradeText(QualityGrade grade) => grade switch
     {
-        QualityGrade.VerySharp => "Rất nét",
-        QualityGrade.Sharp => "Nét",
-        _ => "Đủ đọc",
+        QualityGrade.VerySharp => Localizer.Get("Export_GradeVerySharp"),
+        QualityGrade.Sharp => Localizer.Get("Export_GradeSharp"),
+        _ => Localizer.Get("Export_GradeReadable"),
     };
 
     private void RaiseDisplayChanged()
@@ -848,7 +900,7 @@ public sealed partial class ExportViewModel : BindableBase
         OnPropertiesChanged(
             nameof(LimitMb), nameof(LimitBytes),
             nameof(MeterCaption), nameof(MeterValueText), nameof(MeterLimitText), nameof(MeterBytes),
-            nameof(MeterPillText), nameof(IsMeterMuted), nameof(IsOverLimit),
+            nameof(MeterPillText), nameof(IsMeterMuted), nameof(IsOverLimit), nameof(ExportButtonText),
             nameof(StatusTone), nameof(StatusTitle), nameof(StatusDetail), nameof(HasStatus), nameof(HasStatusDetail),
             nameof(IsStatusOk), nameof(IsStatusBusy), nameof(IsStatusInfo), nameof(IsStatusWarning),
             nameof(IsCannotFit), nameof(CannotFitTitle), nameof(CannotFitMessage),
@@ -871,13 +923,14 @@ public sealed partial class ExportViewModel : BindableBase
     {
         string suggestedK = estimate.TypicalScale > 1.5
             ? (-Math.Log((double)actual / estimate.UncorrectedBytes) / Math.Log(estimate.TypicalScale)).ToString("0.000")
-            : "n/a (ảnh gần bằng bản mẫu)";
+            : "n/a (images close to sample size)";
 
         Debug.WriteLine(
-            $"[SizeEstimate] q={options.Quality} maxWidth={options.MaxWidth?.ToString() ?? "giữ nguyên"} pages={pageCount} " +
+            $"[SizeEstimate] q={options.Quality} maxWidth={options.MaxWidth?.ToString() ?? "original"} pages={pageCount} " +
             $"estimate={estimate.Bytes} actual={actual} error={PercentError(estimate.Bytes, actual):+0.0;-0.0}% " +
-            $"uncorrected={estimate.UncorrectedBytes} scale={estimate.TypicalScale:0.0} k gợi ý={suggestedK}");
+            $"uncorrected={estimate.UncorrectedBytes} scale={estimate.TypicalScale:0.0} suggestedK={suggestedK}");
     }
 
-    private static string FallbackFileName() => $"MinhChung_{DateTime.Now:yyyy-MM-dd}";
+    private static string FallbackFileName() =>
+        Localizer.Format("Export_DefaultFileName", DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 }
