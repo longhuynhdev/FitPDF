@@ -372,7 +372,7 @@
     <value>Try again, or click "Choose from this computer".</value>
   </data>
   <data name="Main_EmptyHint.Text" xml:space="preserve">
-    <value>Supports images (JPG, PNG, WebP, HEIC) and PDF files. Copied images can be pasted with Ctrl+V.</value>
+    <value>Supports images (JPG, JFIF, PNG, WebP, AVIF, HEIC) and PDF files. Copied images can be pasted with Ctrl+V.</value>
   </data>
   <data name="Main_EmptyTitle.Text" xml:space="preserve">
     <value>Drag and drop images or PDF files here</value>

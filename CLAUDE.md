@@ -104,7 +104,7 @@ Target framework:
 
 ## 5. Định dạng hỗ trợ
 
-- **Đầu vào:** `.png`, `.jpg`, `.jpeg`, `.webp`, `.heic`, `.heif`, `.pdf` (mỗi trang PDF trở thành một item riêng).
+- **Đầu vào:** `.png`, `.jpg`, `.jpeg`, `.jfif`, `.webp`, `.avif`, `.heic`, `.heif`, `.bmp`, `.jxl`, `.pdf` (mỗi trang PDF trở thành một item riêng).
 - **Đầu ra:** `.pdf`.
 
 ---

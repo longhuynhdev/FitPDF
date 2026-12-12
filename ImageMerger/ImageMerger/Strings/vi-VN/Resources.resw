@@ -372,7 +372,7 @@
     <value>Hãy thử lại, hoặc bấm "Chọn từ máy tính" để chọn file.</value>
   </data>
   <data name="Main_EmptyHint.Text" xml:space="preserve">
-    <value>Hỗ trợ định dạng ảnh (JPG, PNG, WebP, HEIC) hoặc file PDF. Ảnh đã sao chép có thể dán vào bằng Ctrl+V.</value>
+    <value>Hỗ trợ định dạng ảnh (JPG, JFIF, PNG, WebP, AVIF, HEIC) hoặc file PDF. Ảnh đã sao chép có thể dán vào bằng Ctrl+V.</value>
   </data>
   <data name="Main_EmptyTitle.Text" xml:space="preserve">
     <value>Kéo thả ảnh hoặc file PDF vào đây</value>
