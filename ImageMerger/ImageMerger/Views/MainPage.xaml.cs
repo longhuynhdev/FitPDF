@@ -270,4 +270,19 @@ public sealed partial class MainPage : Page
     private void OnFileNameGotFocus(object sender, RoutedEventArgs e) => FileNameUnderline.Height = 3;
 
     private void OnFileNameLostFocus(object sender, RoutedEventArgs e) => FileNameUnderline.Height = 2;
+
+    // Set from ItemClick, not a TwoWay SelectedItem: re-clicking the current folder must still close the flyout.
+    private void OnSaveFolderItemClick(object sender, ItemClickEventArgs e)
+    {
+        ViewModel.Export.SelectedSaveFolder = (SaveFolderOption)e.ClickedItem;
+        SaveFolderFlyout.Hide();
+    }
+
+    private void OnRemoveSaveFolderClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: SaveFolderOption folder }) ViewModel.Export.RemoveSaveFolder(folder);
+    }
+
+    // Close first so the folder picker does not open on top of the flyout.
+    private void OnChooseSaveFolderClick(object sender, RoutedEventArgs e) => SaveFolderFlyout.Hide();
 }

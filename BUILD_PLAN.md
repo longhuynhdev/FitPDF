@@ -131,6 +131,7 @@
 ## Phase 8 — Trau chuốt và đóng gói (v1.0)
 
 - [x] Nhớ giới hạn dung lượng lần trước (`ApplicationData.Current.LocalSettings`), xem Phase S.
+- [x] Thư mục lưu: bấm "Xuất PDF" thì lưu thẳng, không mở hộp thoại Save. ComboBox "Lưu vào thư mục" nhớ 5 thư mục gần nhất (mặc định Downloads), nút "Chọn thư mục khác…" mở `FolderPicker`. Trùng tên thì tự thêm " (2)", không bao giờ ghi đè.
 - [ ] Phím tắt (`KeyboardAccelerator`): `Ctrl+E` xuất đã có; còn thiếu `Ctrl+O` thêm ảnh, `Delete` xoá.
 - [x] Theme Sáng/Tối theo hệ thống, bảng màu riêng (`Theme/MinhChungOi.Theme.xaml`).
 - [ ] Kiểm tra với 50+ ảnh: RAM, tốc độ, ListView cuộn mượt.

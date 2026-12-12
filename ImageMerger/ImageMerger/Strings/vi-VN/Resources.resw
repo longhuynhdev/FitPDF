@@ -218,11 +218,38 @@
   <data name="Export_ReturnToAuto.Content" xml:space="preserve">
     <value>Dùng nén tự động</value>
   </data>
-  <data name="Export_SavePickerFailed" xml:space="preserve">
-    <value>Không mở được hộp thoại lưu file</value>
+  <data name="Export_SaveFolderLabel.Text" xml:space="preserve">
+    <value>Lưu vào thư mục</value>
   </data>
-  <data name="Export_SavePickerFailedDetail" xml:space="preserve">
-    <value>Hãy thử lại, hoặc đổi tên file.</value>
+  <data name="Export_SaveFolderBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Thư mục lưu file PDF</value>
+  </data>
+  <data name="Export_SaveFolderChoose.Text" xml:space="preserve">
+    <value>Chọn thư mục khác…</value>
+  </data>
+  <data name="Export_SaveFolderRemove.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Xoá khỏi danh sách</value>
+  </data>
+  <data name="Export_SaveFolderRemove.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Xoá khỏi danh sách</value>
+  </data>
+  <data name="Export_FolderPickerFailed" xml:space="preserve">
+    <value>Không mở được hộp thoại chọn thư mục</value>
+  </data>
+  <data name="Export_FolderPickerFailedDetail" xml:space="preserve">
+    <value>Hãy thử lại.</value>
+  </data>
+  <data name="Export_FolderMissing" xml:space="preserve">
+    <value>Không tìm thấy thư mục "{0}"</value>
+  </data>
+  <data name="Export_FolderMissingDetail" xml:space="preserve">
+    <value>Thư mục có thể đã bị xoá hoặc ổ USB đã rút ra. Hãy chọn thư mục khác rồi xuất lại.</value>
+  </data>
+  <data name="Export_FolderNoAccess" xml:space="preserve">
+    <value>Không lưu được vào thư mục "{0}"</value>
+  </data>
+  <data name="Export_FolderNoAccessDetail" xml:space="preserve">
+    <value>Windows không cho phép ghi file vào thư mục này. Hãy chọn thư mục khác rồi xuất lại.</value>
   </data>
   <data name="Export_SavedIn" xml:space="preserve">
     <value>Lưu tại: {0}</value>

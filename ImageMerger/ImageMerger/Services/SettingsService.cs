@@ -18,6 +18,7 @@ public sealed class SettingsService
     private const string ThemeKey = "Theme";
     private const string LanguageKey = "Language";
     private const string LimitMbKey = "LimitMb";
+    private const string SaveFoldersKey = "SaveFolders";
 
     private readonly IPropertySet _values = ApplicationData.Current.LocalSettings.Values;
 
@@ -43,5 +44,15 @@ public sealed class SettingsService
             if (value is double mb) _values[LimitMbKey] = mb;
             else _values.Remove(LimitMbKey);
         }
+    }
+
+    /// <summary>Recently used export folders, most recent first. May contain folders that no longer exist.</summary>
+    // Newline-joined because LocalSettings has no string-array type and paths cannot contain '\n'.
+    public IReadOnlyList<string> SaveFolders
+    {
+        get => _values[SaveFoldersKey] is string value
+            ? value.Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            : Array.Empty<string>();
+        set => _values[SaveFoldersKey] = string.Join('\n', value);
     }
 }

@@ -21,17 +21,15 @@ public sealed class FilePickerService(WindowId windowId) : IFilePickerService
         return results.Select(r => r.Path).ToList();
     }
 
-    public async Task<string?> PickSaveFileAsync(string suggestedFileName, string fileTypeLabel, string extension)
+    public async Task<string?> PickFolderAsync(string? suggestedFolder)
     {
-        var picker = new FileSavePicker(windowId)
+        var picker = new FolderPicker(windowId)
         {
-            SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
-            SuggestedFileName = suggestedFileName,
-            DefaultFileExtension = extension,
+            SuggestedStartLocation = PickerLocationId.Downloads,
         };
-        picker.FileTypeChoices.Add(fileTypeLabel, [extension]);
+        if (suggestedFolder is not null) picker.SuggestedFolder = suggestedFolder;
 
-        PickFileResult? result = await picker.PickSaveFileAsync();
+        PickFolderResult? result = await picker.PickSingleFolderAsync();
         return result?.Path;
     }
 }

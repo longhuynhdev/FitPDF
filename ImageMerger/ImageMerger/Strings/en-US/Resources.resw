@@ -218,11 +218,38 @@
   <data name="Export_ReturnToAuto.Content" xml:space="preserve">
     <value>Switch to auto</value>
   </data>
-  <data name="Export_SavePickerFailed" xml:space="preserve">
-    <value>Couldn't open the save dialog</value>
+  <data name="Export_SaveFolderLabel.Text" xml:space="preserve">
+    <value>Save to folder</value>
   </data>
-  <data name="Export_SavePickerFailedDetail" xml:space="preserve">
-    <value>Try again, or change the file name.</value>
+  <data name="Export_SaveFolderBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Folder to save the PDF in</value>
+  </data>
+  <data name="Export_SaveFolderChoose.Text" xml:space="preserve">
+    <value>Choose another folder…</value>
+  </data>
+  <data name="Export_SaveFolderRemove.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Remove from list</value>
+  </data>
+  <data name="Export_SaveFolderRemove.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Remove from list</value>
+  </data>
+  <data name="Export_FolderPickerFailed" xml:space="preserve">
+    <value>Couldn't open the folder picker</value>
+  </data>
+  <data name="Export_FolderPickerFailedDetail" xml:space="preserve">
+    <value>Please try again.</value>
+  </data>
+  <data name="Export_FolderMissing" xml:space="preserve">
+    <value>Folder "{0}" not found</value>
+  </data>
+  <data name="Export_FolderMissingDetail" xml:space="preserve">
+    <value>It may have been deleted, or the USB drive was unplugged. Choose another folder and export again.</value>
+  </data>
+  <data name="Export_FolderNoAccess" xml:space="preserve">
+    <value>Couldn't save to folder "{0}"</value>
+  </data>
+  <data name="Export_FolderNoAccessDetail" xml:space="preserve">
+    <value>Windows doesn't allow writing files to this folder. Choose another folder and export again.</value>
   </data>
   <data name="Export_SavedIn" xml:space="preserve">
     <value>Saved in: {0}</value>

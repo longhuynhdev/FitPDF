@@ -1108,6 +1108,103 @@
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <FontIcon
                                         Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                        Glyph="&#xE8B7;"
+                                        Style="{StaticResource McoCommandIconStyle}" />
+                                    <TextBlock x:Uid="Export_SaveFolderLabel" Style="{StaticResource McoBodyStrongTextStyle}" />
+                                </StackPanel>
+                                <DropDownButton
+                                    x:Uid="Export_SaveFolderBox"
+                                    Height="44"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch"
+                                    IsEnabled="{x:Bind ViewModel.Export.IsNotExporting, Mode=OneWay}"
+                                    ToolTipService.ToolTip="{x:Bind ViewModel.Export.SelectedSaveFolder.Path, Mode=OneWay}">
+                                    <Grid ColumnSpacing="10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontWeight="SemiBold"
+                                            Text="{x:Bind ViewModel.Export.SelectedSaveFolder.Name, Mode=OneWay}" />
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource McoCaptionTextStyle}"
+                                            Text="{x:Bind ViewModel.Export.SelectedSaveFolder.Path, Mode=OneWay}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                    <DropDownButton.Flyout>
+                                        <Flyout x:Name="SaveFolderFlyout" Placement="BottomEdgeAlignedLeft">
+                                            <StackPanel MinWidth="360" MaxWidth="520" Spacing="4">
+                                                <ListView
+                                                    IsItemClickEnabled="True"
+                                                    ItemClick="OnSaveFolderItemClick"
+                                                    ItemsSource="{x:Bind ViewModel.Export.SaveFolders}"
+                                                    SelectedItem="{x:Bind ViewModel.Export.SelectedSaveFolder, Mode=OneWay}"
+                                                    SelectionMode="Single">
+                                                    <ListView.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:SaveFolderOption">
+                                                            <Grid ColumnSpacing="8">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="*" />
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <StackPanel Padding="0,6" ToolTipService.ToolTip="{x:Bind Path}">
+                                                                    <TextBlock
+                                                                        FontWeight="SemiBold"
+                                                                        Text="{x:Bind Name}"
+                                                                        TextTrimming="CharacterEllipsis" />
+                                                                    <TextBlock
+                                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                                        Style="{StaticResource McoCaptionTextStyle}"
+                                                                        Text="{x:Bind Path}"
+                                                                        TextTrimming="CharacterEllipsis" />
+                                                                </StackPanel>
+                                                                <Button
+                                                                    x:Uid="Export_SaveFolderRemove"
+                                                                    Grid.Column="1"
+                                                                    Width="32"
+                                                                    Height="32"
+                                                                    Padding="0"
+                                                                    VerticalAlignment="Center"
+                                                                    Background="Transparent"
+                                                                    BorderThickness="0"
+                                                                    Click="OnRemoveSaveFolderClick">
+                                                                    <FontIcon
+                                                                        FontSize="12"
+                                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                                        Glyph="&#xE711;" />
+                                                                </Button>
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ListView.ItemTemplate>
+                                                </ListView>
+                                                <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                                                <Button
+                                                    HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Left"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    Click="OnChooseSaveFolderClick"
+                                                    Command="{x:Bind ViewModel.Export.ChooseSaveFolderCommand}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                                        <FontIcon FontSize="16" Glyph="&#xE838;" />
+                                                        <TextBlock x:Uid="Export_SaveFolderChoose" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </StackPanel>
+                                        </Flyout>
+                                    </DropDownButton.Flyout>
+                                </DropDownButton>
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon
+                                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                         Glyph="&#xE70F;"
                                         Style="{StaticResource McoCommandIconStyle}" />
                                     <TextBlock x:Uid="Export_FileNameLabel" Style="{StaticResource McoBodyStrongTextStyle}" />
