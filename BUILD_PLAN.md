@@ -7,7 +7,7 @@
 | 7 | Định dạng khó: HEIC, PDF đầu vào | 6–10h | |
 | 8 | Trau chuốt và đóng gói | 8–15h | **v1.0** |
 | — | **Tổng** | **khoảng 48–81h** | |
-| R | Đổi tên: hiển thị "Minh Chứng Ơi" (đã chốt), tên trong code (lên plan sau) | 1–4h | |
+| R | Đổi tên: hiển thị "FitPDF" cho mọi ngôn ngữ (đã chốt), tên trong code (lên plan sau) | 1–4h | |
 | C | Tách nghiệp vụ ra thư viện `ImageMerger.Core` (làm dần, xen kẽ Phase 7–8) | 4–8h | |
 | P | Nhận ảnh từ iPhone qua Wi-Fi (Safari + mã QR) | 10–16h | |
 | E | Báo lỗi (crash) và góp ý từ người dùng | 8–14h | Đã lên Store (1.0.1) mà chưa có, nên làm sớm |
@@ -154,13 +154,21 @@
 
 ## Phase R — Đổi tên
 
-### R1. Đổi tên hiển thị thành "Minh Chứng Ơi" (đã chốt)
+### R1. Đổi tên hiển thị thành "Minh Chứng Ơi" (đã thay bằng R4)
 - [x] `Package.appxmanifest`: `<DisplayName>` (dòng 20) và `uap:VisualElements DisplayName` (dòng 42).
 - [x] `MainWindow.xaml`: `Title` của `Window` và `TitleBar`.
 - [x] **Không đổi `Identity Name`** trong manifest. Đổi nó thì Windows coi là một app khác, bản cài cũ không được cập nhật và mất `LocalSettings`.
 - [ ] Tagline: chưa chốt, các gợi ý ghi ở `CLAUDE.md` mục 1.
 
 **Xong khi:** Start menu, thanh tiêu đề và taskbar đều hiện "Minh Chứng Ơi".
+
+### R4. Dùng "FitPDF" cho mọi ngôn ngữ (đã chốt)
+- Windows chọn tên app theo danh sách ngôn ngữ ưu tiên, không theo vùng hay thị trường. Đã thử trên 3 máy: Windows tiếng Anh luôn hiện FitPDF, trong khi app mặc định mở bằng tiếng Việt và hiện "Minh Chứng Ơi". Tìm "minh chứng" trong Start menu không ra app.
+- [x] `vi-VN/Resources.resw`: `AppDisplayName`, `AppTitleBar.Title`, `Phone_HelpAntivirusBold.Text` đổi thành FitPDF.
+- [x] Trang upload trên điện thoại, landing page, `PRIVACY.md`.
+- [ ] Partner Center: đổi tên trang Store tiếng Việt sang FitPDF, đưa chất Việt vào mô tả và tagline. "Minh Chứng Ơi" vẫn giữ là tên đã đăng ký.
+- [ ] Cài lại app trên máy thử: Start menu, taskbar, thanh tiêu đề đều hiện FitPDF.
+- [ ] Cập nhật ảnh chụp màn hình (landing, Store) nếu còn hiện tên cũ.
 
 ### R3. Tên tiếng Anh "FitPDF" (đã chốt)
 - Người nước ngoài khó đọc và nhớ "Minh Chứng Ơi". Bản tiếng Anh dùng **FitPDF**: nhấn vào điểm mạnh là file vừa giới hạn dung lượng.
@@ -250,7 +258,7 @@
 
 ### Kiến trúc
 ```
-PC: Minh Chứng Ơi
+PC: FitPDF
  ├─ Dialog "Nhận từ điện thoại": mã QR + số file đã nhận
  ├─ PhoneReceiveServer (Kestrel, chỉ chạy khi dialog mở)
  │    GET  /?t=<token>   → index.html (nhúng sẵn)

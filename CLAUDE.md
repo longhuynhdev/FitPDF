@@ -1,4 +1,4 @@
-# CLAUDE.md — Minh Chứng Ơi (tên trong code: ImageMerger)
+# CLAUDE.md — FitPDF (tên trong code: ImageMerger)
 
 > File này là bối cảnh chung của dự án dành cho Claude (và cho chính tôi).
 > Kế hoạch triển khai chi tiết theo từng phase nằm ở **`BUILD_PLAN.md`**.
@@ -7,12 +7,13 @@
 
 ## 1. Mục đích dự án
 
-**Minh Chứng Ơi** là ứng dụng desktop Windows viết bằng **WinUI 3**. Ứng dụng gộp nhiều ảnh (và các trang PDF) thành **một file PDF duy nhất**, mỗi ảnh một trang, với **dung lượng nằm trong giới hạn của cổng nộp** (xem mục 3).
+**FitPDF** là ứng dụng desktop Windows viết bằng **WinUI 3**. Ứng dụng gộp nhiều ảnh (và các trang PDF) thành **một file PDF duy nhất**, mỗi ảnh một trang, với **dung lượng nằm trong giới hạn của cổng nộp** (xem mục 3).
 
 - **Người dùng mục tiêu:** người trung niên, nhân viên văn phòng ở Việt Nam cần nộp minh chứng và hồ sơ lên các cổng thông tin.
 - **Miễn phí, không kiếm tiền.** Mục tiêu là hỗ trợ người dùng. Khi phải chọn, ưu tiên **sự thuận tiện cho người dùng** hơn là thêm tính năng.
 - **Tên:**
-  - Tên hiển thị cho người dùng: **Minh Chứng Ơi** (bản tiếng Việt) và **FitPDF** (bản tiếng Anh), đều đã chốt và đặt trên Partner Center. Tên lấy từ key `AppDisplayName` trong `.resw`, không viết cứng.
+  - Tên hiển thị cho người dùng: **FitPDF**, dùng chung cho cả bản tiếng Việt và tiếng Anh. Tên lấy từ key `AppDisplayName` trong `.resw`, không viết cứng.
+  - *Vì sao không dùng hai tên:* Windows chọn tên app theo danh sách ngôn ngữ ưu tiên của người dùng, không theo vùng hay thị trường. Đa số người dùng Việt chạy Windows tiếng Anh nên vẫn thấy tên bản en-US. Hai tên khiến Start menu và trong app hiện hai tên khác nhau. "Minh Chứng Ơi" vẫn giữ trên Partner Center, chất Việt đặt ở tagline và mô tả trên Store.
   - Tên trong code (namespace, repo, project) dùng **tiếng Anh**, hiện tại vẫn là `ImageMerger`. Sẽ đổi sang tên tiếng Anh khác, xem `BUILD_PLAN.md` Phase R.
 - **Tagline (chưa chốt, đang cân nhắc):**
 - **Lưu ý khi đặt tên và viết nội dung:** không dùng từ pháp lý ("chứng thực", "công chứng", "sao y"), không làm giống app hoặc cổng của nhà nước. Ghi rõ đây là công cụ miễn phí, không phải dịch vụ của cơ quan nhà nước.

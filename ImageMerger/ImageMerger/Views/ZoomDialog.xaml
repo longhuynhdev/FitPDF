@@ -104,21 +104,21 @@
                     Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.ShowEditTools), Mode=OneWay}">
                     <Button Command="{x:Bind ViewModel.RotateLeftCommand}" Style="{StaticResource McoButtonStyle}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <FontIcon Glyph="&#xE7AD;" Style="{StaticResource McoCommandIconStyle}" />
+                            <FontIcon
+                                Glyph="&#xE7AD;"
+                                RenderTransformOrigin="0.5,0.5"
+                                Style="{StaticResource McoCommandIconStyle}">
+                                <!-- Segoe Fluent Icons has no counter-clockwise rotate glyph; mirror the clockwise one -->
+                                <FontIcon.RenderTransform>
+                                    <ScaleTransform ScaleX="-1" />
+                                </FontIcon.RenderTransform>
+                            </FontIcon>
                             <TextBlock x:Uid="Zoom_RotateLeftText" />
                         </StackPanel>
                     </Button>
                     <Button Command="{x:Bind ViewModel.RotateRightCommand}" Style="{StaticResource McoButtonStyle}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <FontIcon
-                                Glyph="&#xE7AD;"
-                                RenderTransformOrigin="0.5,0.5"
-                                Style="{StaticResource McoCommandIconStyle}">
-                                <!-- Segoe Fluent Icons has no clockwise rotate glyph; mirror the counter-clockwise one -->
-                                <FontIcon.RenderTransform>
-                                    <ScaleTransform ScaleX="-1" />
-                                </FontIcon.RenderTransform>
-                            </FontIcon>
+                            <FontIcon Glyph="&#xE7AD;" Style="{StaticResource McoCommandIconStyle}" />
                             <TextBlock x:Uid="Zoom_RotateRightText" />
                         </StackPanel>
                     </Button>

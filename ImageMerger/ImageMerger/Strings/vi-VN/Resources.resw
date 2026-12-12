@@ -8,10 +8,10 @@
     <value>Gộp ảnh và PDF thành một file PDF vừa giới hạn dung lượng</value>
   </data>
   <data name="AppDisplayName" xml:space="preserve">
-    <value>Minh Chứng Ơi</value>
+    <value>FitPDF</value>
   </data>
   <data name="AppTitleBar.Title" xml:space="preserve">
-    <value>Minh Chứng Ơi</value>
+    <value>FitPDF</value>
   </data>
   <data name="Clipboard_PastedFileName" xml:space="preserve">
     <value>Ảnh dán {0}</value>
@@ -564,7 +564,7 @@
     <value>Điện thoại chỉ hiện trang trắng hoặc báo lỗi?</value>
   </data>
   <data name="Phone_HelpAntivirusBold.Text" xml:space="preserve">
-    <value>Minh Chứng Ơi</value>
+    <value>FitPDF</value>
   </data>
   <data name="Phone_HelpAntivirusEnd.Text" xml:space="preserve">
     <value> trong phần mềm đó.</value>

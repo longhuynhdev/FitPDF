@@ -1,9 +1,9 @@
-# Chính sách quyền riêng tư — Minh Chứng Ơi
+# Chính sách quyền riêng tư — FitPDF
 
 *Cập nhật lần cuối: 07/12/2026*
 
 ## 1. Thu thập dữ liệu
-**Minh Chứng Ơi** không thu thập, không lưu trữ trên máy chủ bên ngoài và không chia sẻ bất kỳ dữ liệu cá nhân nào của người dùng. Ứng dụng không yêu cầu đăng nhập, không chứa quảng cáo và không sử dụng công cụ theo dõi hành vi.
+**FitPDF** không thu thập, không lưu trữ trên máy chủ bên ngoài và không chia sẻ bất kỳ dữ liệu cá nhân nào của người dùng. Ứng dụng không yêu cầu đăng nhập, không chứa quảng cáo và không sử dụng công cụ theo dõi hành vi.
 
 ## 2. Xử lý tệp hoàn toàn trên thiết bị
 Mọi hình ảnh và tệp PDF bạn chọn đều được xử lý **hoàn toàn cục bộ (ngoại tuyến)** trên máy tính của bạn. Ứng dụng không bao giờ tải hình ảnh hay tài liệu của bạn lên internet.
@@ -24,12 +24,12 @@ Nếu có câu hỏi về quyền riêng tư, vui lòng liên hệ: **suikadev01
 
 ---
 
-# Privacy Policy — Minh Chứng Ơi
+# Privacy Policy — FitPDF
 
 *Last updated: December 7, 2026*
 
 ## 1. Data Collection
-**Minh Chứng Ơi** does not collect, transmit to external servers, or share any personal data. The app requires no account, displays no ads, and uses no third-party analytics or tracking.
+**FitPDF** does not collect, transmit to external servers, or share any personal data. The app requires no account, displays no ads, and uses no third-party analytics or tracking.
 
 ## 2. 100% Local File Processing
 All images and PDF files you select are processed **strictly locally (offline)** on your computer. Your files are never uploaded to the internet.

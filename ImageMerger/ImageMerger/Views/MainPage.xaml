@@ -430,7 +430,12 @@
                                                         Command="{x:Bind RotateLeftCommand}"
                                                         Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(IsEditable)}">
                                                         <MenuFlyoutItem.Icon>
-                                                            <FontIcon Glyph="&#xE7AD;" />
+                                                            <!-- Segoe Fluent Icons has no counter-clockwise rotate glyph; mirror the clockwise one -->
+                                                            <FontIcon Glyph="&#xE7AD;" RenderTransformOrigin="0.5,0.5">
+                                                                <FontIcon.RenderTransform>
+                                                                    <ScaleTransform ScaleX="-1" />
+                                                                </FontIcon.RenderTransform>
+                                                            </FontIcon>
                                                         </MenuFlyoutItem.Icon>
                                                     </MenuFlyoutItem>
                                                     <MenuFlyoutItem
@@ -438,12 +443,7 @@
                                                         Command="{x:Bind RotateRightCommand}"
                                                         Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(IsEditable)}">
                                                         <MenuFlyoutItem.Icon>
-                                                            <!-- Segoe Fluent Icons has no clockwise rotate glyph; mirror the counter-clockwise one -->
-                                                            <FontIcon Glyph="&#xE7AD;" RenderTransformOrigin="0.5,0.5">
-                                                                <FontIcon.RenderTransform>
-                                                                    <ScaleTransform ScaleX="-1" />
-                                                                </FontIcon.RenderTransform>
-                                                            </FontIcon>
+                                                            <FontIcon Glyph="&#xE7AD;" />
                                                         </MenuFlyoutItem.Icon>
                                                     </MenuFlyoutItem>
                                                     <MenuFlyoutSeparator />

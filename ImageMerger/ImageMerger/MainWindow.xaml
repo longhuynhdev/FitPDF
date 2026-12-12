@@ -13,7 +13,6 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Brand differs per language: Minh Chứng Ơi in Vietnamese, FitPDF in English. -->
         <TitleBar
             x:Name="AppTitleBar"
             x:Uid="AppTitleBar"
