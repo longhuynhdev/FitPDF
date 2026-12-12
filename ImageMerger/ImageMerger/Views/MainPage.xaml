@@ -544,9 +544,10 @@
                                             <StackPanel Grid.Column="3" VerticalAlignment="Center">
                                                 <TextBlock
                                                     Style="{StaticResource McoBodyTextStyle}"
+                                                    MaxLines="2"
                                                     Text="{x:Bind DisplayName}"
                                                     TextTrimming="CharacterEllipsis"
-                                                    TextWrapping="NoWrap"
+                                                    TextWrapping="Wrap"
                                                     ToolTipService.ToolTip="{x:Bind DisplayName}" />
                                                 <TextBlock
                                                     Style="{StaticResource McoCaptionTextStyle}"
@@ -573,52 +574,64 @@
                                                     x:Uid="Item_PagesLabel"
                                                     VerticalAlignment="Center"
                                                     Style="{StaticResource McoBodyTextStyle}" />
-                                                <TextBox
-                                                    x:Uid="Item_PageRangeBox"
-                                                    Width="76"
-                                                    MinHeight="{StaticResource McoControlHeight}"
-                                                    VerticalContentAlignment="Center"
-                                                    IsEnabled="{x:Bind IsPageRangeEnabled, Mode=OneWay}"
-                                                    Text="{x:Bind PageRangeText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                                
+                                                <!-- Opaque surface: while editing, the box widens over the label and file name, and the dark-theme input fill is translucent -->
+                                                <Border
+                                                    Width="{StaticResource McoPageRangeBoxWidth}"
+                                                    Background="{ThemeResource McoSurfaceBrush}"
+                                                    CornerRadius="{StaticResource McoControlCornerRadius}">
+                                                    <TextBox
+                                                        x:Uid="Item_PageRangeBox"
+                                                        MinHeight="{StaticResource McoControlHeight}"
+                                                        VerticalContentAlignment="Center"
+                                                        GotFocus="OnPageRangeBoxGotFocus"
+                                                        IsEnabled="{x:Bind IsPageRangeEnabled, Mode=OneWay}"
+                                                        LostFocus="OnPageRangeBoxLostFocus"
+                                                        Text="{x:Bind PageRangeText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                                </Border>
                                             </StackPanel>
 
-                                            <!-- Extra right margin keeps the move buttons visually apart from Xoá to avoid mis-clicks -->
+                                            <!-- Stacked so the move pair takes one button's width; left-aligned content keeps both arrows in one column -->
                                             <StackPanel
                                                 Grid.Column="5"
-                                                Margin="0,0,8,0"
                                                 VerticalAlignment="Center"
-                                                Orientation="Horizontal"
-                                                Spacing="6">
+                                                Spacing="4">
                                                 <Button
                                                     x:Uid="Item_MoveUpButton"
+                                                    HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Left"
                                                     Command="{x:Bind MoveUpCommand}"
-                                                    Style="{StaticResource McoButtonStyle}">
+                                                    Style="{StaticResource McoRowButtonStyle}">
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                                        <FontIcon Glyph="&#xE74A;" Style="{StaticResource McoCommandIconStyle}" />
+                                                        <FontIcon Glyph="&#xE74A;" Style="{StaticResource McoRowIconStyle}" />
                                                         <TextBlock x:Uid="Item_MoveUpText" />
                                                     </StackPanel>
                                                 </Button>
                                                 <Button
                                                     x:Uid="Item_MoveDownButton"
+                                                    HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Left"
                                                     Command="{x:Bind MoveDownCommand}"
-                                                    Style="{StaticResource McoButtonStyle}">
+                                                    Style="{StaticResource McoRowButtonStyle}">
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                                        <FontIcon Glyph="&#xE74B;" Style="{StaticResource McoCommandIconStyle}" />
+                                                        <FontIcon Glyph="&#xE74B;" Style="{StaticResource McoRowIconStyle}" />
                                                         <TextBlock x:Uid="Item_MoveDownText" />
                                                     </StackPanel>
                                                 </Button>
                                             </StackPanel>
 
+                                            <!-- Spans the full height of the move pair so the three buttons read as one block; the gap keeps Xoá apart to avoid mis-clicks -->
                                             <Button
                                                 x:Uid="Item_RemoveButton"
                                                 Grid.Column="6"
+                                                Width="64"
+                                                Height="76"
+                                                Padding="0"
                                                 VerticalAlignment="Center"
                                                 Command="{x:Bind RemoveCommand}"
-                                                Style="{StaticResource McoButtonStyle}">
-                                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                                    <FontIcon Glyph="&#xE74D;" Style="{StaticResource McoCommandIconStyle}" />
-                                                    <TextBlock x:Uid="Item_RemoveText" />
+                                                Style="{StaticResource McoRowButtonStyle}">
+                                                <StackPanel Spacing="4">
+                                                    <FontIcon Glyph="&#xE74D;" Style="{StaticResource McoRowIconStyle}" />
+                                                    <TextBlock x:Uid="Item_RemoveText" HorizontalAlignment="Center" />
                                                 </StackPanel>
                                             </Button>
                                         </Grid>

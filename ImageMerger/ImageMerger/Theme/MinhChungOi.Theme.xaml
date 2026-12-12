@@ -83,6 +83,8 @@
   <x:Double x:Key="McoPageRowHeight">96</x:Double>
   <x:Double x:Key="McoExportPanelWidth">400</x:Double>
   <x:Double x:Key="McoTitleBarHeight">40</x:Double>
+  <x:Double x:Key="McoPageRangeBoxWidth">76</x:Double>
+  <x:Double x:Key="McoPageRangeBoxEditingWidth">240</x:Double>
 
   <!-- Corner radius -->
   <CornerRadius x:Key="McoControlCornerRadius">4</CornerRadius>

@@ -347,6 +347,12 @@
   <data name="Item_PagesLabel.Text" xml:space="preserve">
     <value>Pages:</value>
   </data>
+  <data name="Item_PdfSelectedPages_One" xml:space="preserve">
+    <value>{0} page selected</value>
+  </data>
+  <data name="Item_PdfSelectedPages_Other" xml:space="preserve">
+    <value>{0} pages selected</value>
+  </data>
   <data name="Item_PdfPages_One" xml:space="preserve">
     <value>{0} page</value>
   </data>

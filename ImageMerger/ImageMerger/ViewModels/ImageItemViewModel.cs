@@ -117,7 +117,17 @@ public sealed partial class ImageItemViewModel : BindableBase
             PageCount = pages?.Count ?? _pdfPageCount;
         }
         PageRangeError = error is null ? "" : Describe(error);
+        UpdatePdfSizeText();
         _pagesChangedCallback(this);
+    }
+
+    // The selected count lets users check a long range without reading it back; on a range error
+    // it keeps the last valid count, matching the page numbers beside the row.
+    private void UpdatePdfSizeText()
+    {
+        string pages = Localizer.Plural("Item_PdfPages", _pdfPageCount);
+        string selected = _selectedPages is null ? "" : $" · {Localizer.Plural("Item_PdfSelectedPages", PageCount)}";
+        SizeText = $"{_kindText} {pages}{selected} · {FileSizeFormatter.Format(_fileSizeBytes)}";
     }
 
     private static string Describe(RangeError error) => error.Kind switch
@@ -333,7 +343,6 @@ public sealed partial class ImageItemViewModel : BindableBase
                 _pdfPageCount = pdf.PageCount;
                 OnPropertyChanged(nameof(IsPageRangeEnabled));
                 ApplyPageRange();
-                SizeText = $"{_kindText} {Localizer.Plural("Item_PdfPages", pdf.PageCount)} · {FileSizeFormatter.Format(_fileSizeBytes)}";
                 Thumbnail = await BitmapFactory.CreateAsync(pdf.EncodedPng);
                 return true;
             }
