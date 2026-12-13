@@ -11,6 +11,19 @@
         <Setter Property="Padding" Value="14,0" />
     </Style>
 
+    <!-- Page-list row buttons: two stacked must fit the 96 px row, yet stay large enough for older users to hit -->
+    <Style
+        x:Key="McoRowButtonStyle"
+        BasedOn="{StaticResource McoButtonStyle}"
+        TargetType="Button">
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Padding" Value="10,0,12,0" />
+    </Style>
+
+    <Style x:Key="McoRowIconStyle" TargetType="FontIcon">
+        <Setter Property="FontSize" Value="16" />
+    </Style>
+
     <Style x:Key="McoStepPillStyle" TargetType="Border">
         <Setter Property="Height" Value="28" />
         <Setter Property="Padding" Value="10,0" />

@@ -7,7 +7,7 @@
 | 7 | Định dạng khó: HEIC, PDF đầu vào | 6–10h | |
 | 8 | Trau chuốt và đóng gói | 8–15h | **v1.0** |
 | — | **Tổng** | **khoảng 48–81h** | |
-| R | Đổi tên: hiển thị "Minh Chứng Ơi" (đã chốt), tên trong code (lên plan sau) | 1–4h | |
+| R | Đổi tên: hiển thị "FitPDF" cho mọi ngôn ngữ (đã chốt), tên trong code (lên plan sau) | 1–4h | |
 | C | Tách nghiệp vụ ra thư viện `ImageMerger.Core` (làm dần, xen kẽ Phase 7–8) | 4–8h | |
 | P | Nhận ảnh từ iPhone qua Wi-Fi (Safari + mã QR) | 10–16h | |
 | E | Báo lỗi (crash) và góp ý từ người dùng | 8–14h | Đã lên Store (1.0.1) mà chưa có, nên làm sớm |
@@ -131,9 +131,9 @@
 ## Phase 8 — Trau chuốt và đóng gói (v1.0)
 
 - [x] Nhớ giới hạn dung lượng lần trước (`ApplicationData.Current.LocalSettings`), xem Phase S.
+- [x] Thư mục lưu: bấm "Xuất PDF" thì lưu thẳng, không mở hộp thoại Save. ComboBox "Lưu vào thư mục" nhớ 5 thư mục gần nhất (mặc định Downloads), nút "Chọn thư mục khác…" mở `FolderPicker`. Trùng tên thì tự thêm " (2)", không bao giờ ghi đè.
 - [ ] Phím tắt (`KeyboardAccelerator`): `Ctrl+E` xuất đã có; còn thiếu `Ctrl+O` thêm ảnh, `Delete` xoá.
 - [x] Theme Sáng/Tối theo hệ thống, bảng màu riêng (`Theme/MinhChungOi.Theme.xaml`).
-- [ ] Nền `Mica`: chưa làm. Cần chốt có làm không, vì app đã có bảng màu nền riêng.
 - [ ] Kiểm tra với 50+ ảnh: RAM, tốc độ, ListView cuộn mượt.
 - [x] Đặt icon app (`Assets/AppIcon.svg` và các ảnh logo) và tên hiển thị trong `Package.appxmanifest`.
 - [x] Dọn manifest: đã bỏ `systemAIModels` và `Windows.Universal`.
@@ -154,7 +154,7 @@
 
 ## Phase R — Đổi tên
 
-### R1. Đổi tên hiển thị thành "Minh Chứng Ơi" (đã chốt)
+### R1. Đổi tên hiển thị thành "Minh Chứng Ơi" (đã thay bằng R4)
 - [x] `Package.appxmanifest`: `<DisplayName>` (dòng 20) và `uap:VisualElements DisplayName` (dòng 42).
 - [x] `MainWindow.xaml`: `Title` của `Window` và `TitleBar`.
 - [x] **Không đổi `Identity Name`** trong manifest. Đổi nó thì Windows coi là một app khác, bản cài cũ không được cập nhật và mất `LocalSettings`.
@@ -162,15 +162,22 @@
 
 **Xong khi:** Start menu, thanh tiêu đề và taskbar đều hiện "Minh Chứng Ơi".
 
+### R4. Dùng "FitPDF" cho mọi ngôn ngữ (đã chốt)
+- Windows chọn tên app theo danh sách ngôn ngữ ưu tiên, không theo vùng hay thị trường. Đã thử trên 3 máy: Windows tiếng Anh luôn hiện FitPDF, trong khi app mặc định mở bằng tiếng Việt và hiện "Minh Chứng Ơi". Tìm "minh chứng" trong Start menu không ra app.
+- [x] `vi-VN/Resources.resw`: `AppDisplayName`, `AppTitleBar.Title`, `Phone_HelpAntivirusBold.Text` đổi thành FitPDF.
+- [x] Trang upload trên điện thoại, landing page, `PRIVACY.md`.
+- [ ] Partner Center: đổi tên trang Store tiếng Việt sang FitPDF, đưa chất Việt vào mô tả và tagline. "Minh Chứng Ơi" vẫn giữ là tên đã đăng ký.
+- [ ] Cài lại app trên máy thử: Start menu, taskbar, thanh tiêu đề đều hiện FitPDF.
+- [ ] Cập nhật ảnh chụp màn hình (landing, Store) nếu còn hiện tên cũ.
+
 ### R3. Tên tiếng Anh "FitPDF" (đã chốt)
 - Người nước ngoài khó đọc và nhớ "Minh Chứng Ơi". Bản tiếng Anh dùng **FitPDF**: nhấn vào điểm mạnh là file vừa giới hạn dung lượng.
-- [x] Đặt tên FitPDF trên Partner Center (trạng thái "Reserved for this app"). ⚠️ Tên chỉ được giữ có hạn (khoảng 3 tháng), phải gửi bản dùng tên này trước khi hết hạn.
-- [x] Manifest dùng `ms-resource:AppDisplayName`; thanh tiêu đề (`x:Uid="AppTitleBar"`), tiêu đề cửa sổ (code-behind), header trang upload, dòng hướng dẫn diệt virus đều lấy tên theo ngôn ngữ.
-- [ ] Partner Center: thêm trang Store **English (United States)** với tên FitPDF, gửi bản cập nhật.
-- [ ] Cài thử: Start menu và taskbar hiện đúng tên theo ngôn ngữ (có thể phải gỡ app cài lại).
+- [x] Đặt tên FitPDF trên Partner Center 
+- [x] Manifest dùng `ms-resource:AppDisplayName`; thanh tiêu đề (`x:Uid="AppTitleBar"`), tiêu đề cửa sổ (code-behind), header trang upload đều lấy tên theo ngôn ngữ.
+- [x] Partner Center: thêm trang Store **English (United States)** với tên FitPDF, gửi bản cập nhật.
+- [x] Cài thử: Start menu và taskbar hiện đúng tên theo ngôn ngữ.
 
 ### R2. Đổi tên trong code sang tên tiếng Anh (lên plan sau)
-- Lý do: app thuần Việt, nhưng code theo chuẩn tiếng Anh thì có lợi khi xin việc sau này.
 - [x] Chọn tên tiếng Anh.
 - Phạm vi dự kiến: tên thư mục, `.slnx`, `.csproj`, `RootNamespace`, namespace trong toàn bộ `.cs`/`.xaml`, `docfx.json`, tên repo.
 - ⚠️ **Liên quan Phase C:** làm R2 trước C1 thì `ImageMerger.Core` được tạo với tên mới ngay từ đầu. Làm sau thì phải đổi tên cả project Core.
@@ -251,7 +258,7 @@
 
 ### Kiến trúc
 ```
-PC: Minh Chứng Ơi
+PC: FitPDF
  ├─ Dialog "Nhận từ điện thoại": mã QR + số file đã nhận
  ├─ PhoneReceiveServer (Kestrel, chỉ chạy khi dialog mở)
  │    GET  /?t=<token>   → index.html (nhúng sẵn)
@@ -294,7 +301,7 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 - [x] Nút "Từ điện thoại" cạnh "Thêm ảnh". `PhoneReceiveDialog` (ContentDialog): mã QR (QRCoder → PNG → `BitmapFactory`), hướng dẫn, địa chỉ (copy được), số ảnh đã nhận, InfoBar khi lỗi. Server bật ở `Opened`, tắt ở `Closed`.
 - [x] `index.html` trên iPhone: nút to, tiếng Việt, gửi lần lượt từng file, thanh tiến độ (`XMLHttpRequest.upload.onprogress`), báo "Đã gửi ✓", file lỗi có nút gửi lại. `accept="image/*,application/pdf"`: vẫn một nút, menu iOS như cũ, PDF chọn qua "Chọn tệp".
 - [x] Thử trên iPhone thật: quét QR, "Thư viện ảnh" (7 ảnh), "Chụp ảnh", khoá màn hình giữa lúc gửi (vẫn gửi tiếp) đều chạy. Thoát Safari giữa lúc gửi thì dừng gửi (chấp nhận được).
-- [ ] Thử lại với hành vi mới: dialog tự đóng ở ảnh đầu tiên, InfoBar đếm số ảnh, gửi thêm sau khi dialog đã đóng, "Dừng nhận" rồi gửi (phải báo lỗi) rồi "Hiện mã QR" và bấm "Gửi lại", tên mạng hiện đúng trong dialog (bản packaged).
+- [x] Thử lại với hành vi mới: dialog tự đóng ở ảnh đầu tiên, InfoBar đếm số ảnh, gửi thêm sau khi dialog đã đóng, "Dừng nhận" rồi gửi (phải báo lỗi) rồi "Hiện mã QR" và bấm "Gửi lại", tên mạng hiện đúng trong dialog (bản packaged).
 - [ ] Câu báo lỗi "Mất kết nối" trên trang iPhone đang nhắc mở lại "Từ điện thoại"; với hành vi mới, nguyên nhân hay gặp là đã bấm "Dừng nhận" hoặc đã tắt app. Xem lại câu chữ.
 - [x] Nhận PDF qua "Chọn tệp" (đã chốt). HEIC gửi qua "Chọn tệp": hỗ trợ thật bằng Magick.NET (hướng A, xem Phase 7). InfoBar đếm riêng: "Đã nhận N ảnh, M file PDF từ điện thoại".
 - [ ] Thử trên iPhone: "Chọn tệp" chọn được PDF; "Thư viện ảnh" **vẫn** tự chuyển HEIC sang JPEG khi `accept` có thêm `application/pdf` (chưa chắc); file HEIC từ app Tệp vào được danh sách.
@@ -446,9 +453,9 @@ Người dùng tải từng ảnh từ album Facebook rồi mới thêm vào app
 - [x] XAML dùng `x:Uid`. Chữ có in đậm (dialog điện thoại) tách thành nhiều `Run`.
 - [x] Chuỗi trong ViewModel và code-behind chuyển sang `Localizer`.
 - [x] Trang upload (`index.html`) và thông báo hết hạn song ngữ.
-- [ ] Build, chạy thử cả hai ngôn ngữ; kiểm tra chữ tiếng Anh có bị tràn/cắt ở các nút chip và thanh đáy.
-- [ ] Partner Center: thêm trang mô tả Store tiếng Anh (khai báo `en-US` trong manifest thì Store có thể yêu cầu).
-- [ ] Nhờ người đọc lại bản tiếng Anh.
+- [x] Build, chạy thử cả hai ngôn ngữ; kiểm tra chữ tiếng Anh có bị tràn/cắt ở các nút chip và thanh đáy.
+- [x] Partner Center: thêm trang mô tả Store tiếng Anh (khai báo `en-US` trong manifest thì Store có thể yêu cầu).
+- [x] Nhờ người đọc lại bản tiếng Anh.
 
 ---
 

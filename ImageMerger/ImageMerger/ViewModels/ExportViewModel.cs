@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using ImageMerger.Helpers;
@@ -30,6 +31,8 @@ public sealed partial class ExportViewModel : BindableBase
     // Max retries using lighter compression steps if actual exported size exceeds the limit.
     private const int MaxExportRetries = 3;
 
+    private const int MaxSaveFolders = 5;
+
     private readonly IFilePickerService _filePickerService;
     private readonly PdfExporter _pdfExporter;
     private readonly ISizeEstimator _sizeEstimator;
@@ -55,6 +58,7 @@ public sealed partial class ExportViewModel : BindableBase
     private bool _hasPageRangeErrors;
     private string _fileName = "";
     private string _defaultFileName = FallbackFileName();
+    private SaveFolderOption _selectedSaveFolder;
 
     private SizeEstimate? _estimate;
     private TargetSizeResult? _autoResult;
@@ -97,6 +101,8 @@ public sealed partial class ExportViewModel : BindableBase
         _getSources = getSources;
         _settings = settings;
         RestoreLimit();
+        SaveFolders = new ObservableCollection<SaveFolderOption>(LoadSaveFolders());
+        _selectedSaveFolder = SaveFolders[0];
 
         LimitChoices = (ChoiceViewModel[])
         [
@@ -128,6 +134,7 @@ public sealed partial class ExportViewModel : BindableBase
         OpenResultCommand = new RelayCommand(OpenResult, () => _resultPath is not null);
         OpenFolderCommand = new RelayCommand(OpenFolder, () => _resultPath is not null);
         DismissDoneCommand = new RelayCommand(() => SetDone(false));
+        ChooseSaveFolderCommand = new AsyncRelayCommand(ChooseSaveFolderAsync, () => !IsExporting);
         ReturnToAutoCommand = new RelayCommand(() => IsAutoMode = true, () => !IsAutoMode);
         ChooseNextLimitCommand = new RelayCommand(
             () => { if (NextLimitIndex >= 0) OnLimitChosen(LimitChoices[NextLimitIndex]); },
@@ -461,6 +468,88 @@ public sealed partial class ExportViewModel : BindableBase
 
     public bool HasFileNameError => FileNameError.Length > 0;
 
+    public ObservableCollection<SaveFolderOption> SaveFolders { get; }
+
+    public SaveFolderOption SelectedSaveFolder
+    {
+        get => _selectedSaveFolder;
+        set
+        {
+            // ComboBox pushes null while its items change.
+            if (value is not null) SetProperty(ref _selectedSaveFolder, value);
+        }
+    }
+
+    public AsyncRelayCommand ChooseSaveFolderCommand { get; }
+
+    // Missing folders (unplugged USB, deleted) stay in settings but are hidden until they come back.
+    private IEnumerable<SaveFolderOption> LoadSaveFolders()
+    {
+        List<SaveFolderOption> folders = _settings.SaveFolders
+            .Where(Directory.Exists)
+            .Take(MaxSaveFolders)
+            .Select(path => new SaveFolderOption(path))
+            .ToList();
+        return folders.Count > 0 ? folders : [new SaveFolderOption(SaveFolderOption.DownloadsPath)];
+    }
+
+    private async Task ChooseSaveFolderAsync()
+    {
+        string? path;
+        try
+        {
+            path = await _filePickerService.PickFolderAsync(SelectedSaveFolder.Path);
+        }
+        catch (Exception ex)
+        {
+            ErrorLog.Write(ex, "Open folder picker", isFatal: false);
+            ShowResult(InfoBarSeverity.Error, Localizer.Get("Export_FolderPickerFailed"), Localizer.Get("Export_FolderPickerFailedDetail"), null);
+            return;
+        }
+        if (path is null) return;
+
+        SaveFolderOption? option = SaveFolders.FirstOrDefault(f => f.Matches(path));
+        if (option is null)
+        {
+            option = new SaveFolderOption(path);
+            SaveFolders.Insert(0, option);
+            if (SaveFolders.Count > MaxSaveFolders) SaveFolders.RemoveAt(SaveFolders.Count - 1);
+        }
+        SelectedSaveFolder = option;
+        RememberSaveFolder(option);
+    }
+
+    public void RemoveSaveFolder(SaveFolderOption folder)
+    {
+        _settings.SaveFolders = _settings.SaveFolders.Where(p => !folder.Matches(p)).ToArray();
+
+        // Selection moves first so the bound list never points at a removed item.
+        if (SaveFolders.Count == 1) SaveFolders.Add(new SaveFolderOption(SaveFolderOption.DownloadsPath));
+        if (SelectedSaveFolder == folder) SelectedSaveFolder = SaveFolders.First(f => f != folder);
+        SaveFolders.Remove(folder);
+    }
+
+    // Only the stored order changes; reordering the bound list would reset the selection.
+    private void RememberSaveFolder(SaveFolderOption folder)
+    {
+        _settings.SaveFolders = (string[])
+        [
+            folder.Path,
+            .. _settings.SaveFolders.Where(p => !folder.Matches(p)).Take(MaxSaveFolders - 1),
+        ];
+    }
+
+    // Never overwrite: an existing name gets " (2)", " (3)"... like Explorer does.
+    private static string UniqueOutputPath(string folder, string name)
+    {
+        string path = Path.Combine(folder, name + FileExtension);
+        for (int n = 2; File.Exists(path); n++)
+        {
+            path = Path.Combine(folder, $"{name} ({n}){FileExtension}");
+        }
+        return path;
+    }
+
     // Over-limit only warns, never blocks: the estimate has ±20% error and the portal may accept more than the chosen limit.
     // Auto mode still waits for estimation so it exports at the solved step.
     private bool CanExport =>
@@ -486,6 +575,7 @@ public sealed partial class ExportViewModel : BindableBase
             {
                 OnPropertiesChanged(nameof(IsNotExporting), nameof(IsFooterIdle));
                 CancelCommand.NotifyCanExecuteChanged();
+                ChooseSaveFolderCommand.NotifyCanExecuteChanged();
                 RaiseExportStateChanged();
             }
         }
@@ -715,18 +805,17 @@ public sealed partial class ExportViewModel : BindableBase
         QualityGrade grade = CurrentGrade;
         SizeEstimate? estimate = IsEstimating ? null : _estimate;
 
-        string? outputPath;
-        try
+        SaveFolderOption folder = SelectedSaveFolder;
+        if (!Directory.Exists(folder.Path))
         {
-            outputPath = await _filePickerService.PickSaveFileAsync(ResolvedFileName, "File PDF", FileExtension);
-        }
-        catch (Exception ex)
-        {
-            ErrorLog.Write(ex, "Open save picker", isFatal: false);
-            ShowResult(InfoBarSeverity.Error, Localizer.Get("Export_SavePickerFailed"), Localizer.Get("Export_SavePickerFailedDetail"), null);
+            ShowResult(
+                InfoBarSeverity.Error,
+                Localizer.Format("Export_FolderMissing", folder.Name),
+                Localizer.Get("Export_FolderMissingDetail"),
+                null);
             return;
         }
-        if (outputPath is null) return;
+        string outputPath = UniqueOutputPath(folder.Path, ResolvedFileName);
 
         IReadOnlyList<ImageSourceInfo> sources = _getSources();
         var progress = new Progress<double>(value => Progress = value * 100);
@@ -740,6 +829,7 @@ public sealed partial class ExportViewModel : BindableBase
         {
             int pageCount = await _pdfExporter.ExportAsync(sources, outputPath, options, progress, _exportCts.Token);
             long size = new FileInfo(outputPath).Length;
+            RememberSaveFolder(folder);
             if (estimate is not null) LogEstimateAccuracy(options, pageCount, estimate, size);
 
             // In auto mode, retry with lighter ladder steps if actual output exceeds the limit.
@@ -781,6 +871,15 @@ public sealed partial class ExportViewModel : BindableBase
                 InfoBarSeverity.Error,
                 Localizer.Get("Export_Failed"),
                 Localizer.Format(ex.IsPdf ? "Export_SourceReadPdf" : "Export_SourceReadImage", name),
+                null);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Read-only folder or Controlled folder access: the user's setup, not an app bug.
+            ShowResult(
+                InfoBarSeverity.Error,
+                Localizer.Format("Export_FolderNoAccess", folder.Name),
+                Localizer.Get("Export_FolderNoAccessDetail"),
                 null);
         }
         catch (Exception ex)

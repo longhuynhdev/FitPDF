@@ -255,6 +255,23 @@ public sealed partial class MainPage : Page
         await dialog.ShowAsync();
     }
 
+    // Long page ranges do not fit the resting box. While editing it widens leftwards over the label
+    // and file name; the negative margin keeps its layout width, so the row does not reflow.
+    private void OnPageRangeBoxGotFocus(object sender, RoutedEventArgs e) =>
+        SetPageRangeBoxWidth(sender, (double)Application.Current.Resources["McoPageRangeBoxEditingWidth"]);
+
+    private void OnPageRangeBoxLostFocus(object sender, RoutedEventArgs e) =>
+        SetPageRangeBoxWidth(sender, (double)Application.Current.Resources["McoPageRangeBoxWidth"]);
+
+    private static void SetPageRangeBoxWidth(object sender, double width)
+    {
+        if (sender is not TextBox { Parent: Border host }) return;
+
+        double restingWidth = (double)Application.Current.Resources["McoPageRangeBoxWidth"];
+        host.Width = width;
+        host.Margin = new Thickness(restingWidth - width, 0, 0, 0);
+    }
+
     private async void OnThumbnailClick(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: ImageItemViewModel item }) return;
@@ -270,4 +287,19 @@ public sealed partial class MainPage : Page
     private void OnFileNameGotFocus(object sender, RoutedEventArgs e) => FileNameUnderline.Height = 3;
 
     private void OnFileNameLostFocus(object sender, RoutedEventArgs e) => FileNameUnderline.Height = 2;
+
+    // Set from ItemClick, not a TwoWay SelectedItem: re-clicking the current folder must still close the flyout.
+    private void OnSaveFolderItemClick(object sender, ItemClickEventArgs e)
+    {
+        ViewModel.Export.SelectedSaveFolder = (SaveFolderOption)e.ClickedItem;
+        SaveFolderFlyout.Hide();
+    }
+
+    private void OnRemoveSaveFolderClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: SaveFolderOption folder }) ViewModel.Export.RemoveSaveFolder(folder);
+    }
+
+    // Close first so the folder picker does not open on top of the flyout.
+    private void OnChooseSaveFolderClick(object sender, RoutedEventArgs e) => SaveFolderFlyout.Hide();
 }
