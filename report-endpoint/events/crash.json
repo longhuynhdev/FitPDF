@@ -1,0 +1,8 @@
+{
+  "version": "2.0",
+  "rawPath": "/v1/reports",
+  "headers": { "content-type": "application/json" },
+  "requestContext": { "http": { "method": "POST", "path": "/v1/reports" } },
+  "isBase64Encoded": false,
+  "body": "{\"kind\":\"crash\",\"appVersion\":\"1.0.1\",\"os\":\"Windows 10.0.26100\",\"arch\":\"x64\",\"log\":\"System.InvalidOperationException: test crash\\n   at ImageMerger.App.OnLaunched()\"}"
+}

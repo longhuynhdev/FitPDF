@@ -328,12 +328,12 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 - **Người dùng chủ động gửi**: không gửi ngầm. Dialog hiện nguyên văn nội dung sẽ gửi, người dùng bấm "Gửi lỗi cho nhà phát triển".
 - **Ảnh và PDF không bao giờ được gửi đi.** Lọc đường dẫn, tên file, tên user khỏi stack trace trước khi gửi.
 - Lúc crash **chỉ ghi file log**. **Lần mở sau** mới hỏi người dùng có gửi không (gửi mạng lúc đang crash không ổn định).
-- Một endpoint dùng chung cho báo lỗi và góp ý. URL dùng **tên miền riêng có version** (ví dụ `https://api.<tên-miền>/v1/reports`) để sau này đổi nền tảng không phải cập nhật app.
+- Một endpoint dùng chung cho báo lỗi và góp ý, đường dẫn có version (`/v1/reports`). App **không ghi cứng** URL của Lambda: đọc `https://getfitpdf.pages.dev/api.json` (`landing/api.json`) để lấy URL, có URL dự phòng trong app. Đổi nền tảng chỉ cần sửa `api.json`.
 
 ### Cần chốt trước khi code
-- [ ] Nền tảng endpoint: server sẵn có, Cloudflare Workers, AWS Lambda hay Azure Functions (so sánh ở doc, mục 7).
-- [ ] Tên miền.
-- [ ] Nơi nhận báo cáo: database, bot Telegram hay email. *(Đang nghiêng về bot Telegram, luồng và chi phí ở doc, mục 6.)*
+- [x] Nền tảng endpoint: **AWS Lambda** (.NET 10, arm64, `ap-southeast-1`), gọi qua **Lambda Function URL**, hạ tầng bằng **AWS SAM**. Code ở `report-endpoint/`.
+- [x] Tên miền: chưa mua tên miền riêng. Landing và `api.json` ở **`getfitpdf.pages.dev`** (Cloudflare Pages). Khi cần rate limit tốt hơn thì đặt API Gateway HTTP API phía trước (`report-endpoint/README.md`, mục cuối).
+- [x] Nơi nhận báo cáo: **bot Telegram**. Crash gửi thành file `.txt`, góp ý gửi thành tin nhắn. Bot token nằm trong SSM SecureString.
 
 ### Task
 **E1. Phía app (chưa cần server)**
@@ -348,7 +348,10 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 - [ ] Lần mở sau có log chưa gửi: dialog "Lần trước ứng dụng bị tắt đột ngột…" với các nút [Xem nội dung] [Sao chép] [Bỏ qua].
 
 **E2. Endpoint**
-- [ ] Giới hạn kích thước request, rate limit theo IP, kiểm tra schema, không lưu IP, không log body, đặt ngân sách hoặc trần chi phí.
+- [x] Lambda + SAM template: giới hạn kích thước request (body 1 MB, giới hạn từng trường), kiểm tra schema, không đọc IP, không log body, log giữ 14 ngày.
+- [ ] Trần chi phí: tài khoản mới chỉ có quota 10 nên đang deploy với `ReservedConcurrency=0` (quota tài khoản là trần); đổi lại 2 khi quota tăng. Tạo AWS Budget bằng tay. **Chưa có rate limit theo IP** (Function URL không hỗ trợ).
+- [x] Deploy (`ap-southeast-1`), gửi thử bằng HTTP client: 200 và tin nhắn tới Telegram. SAM tự thêm đủ quyền cho Function URL.
+- [ ] App đọc `api.json` để lấy URL gửi báo cáo (có URL dự phòng trong app, timeout ngắn).
 - [ ] Nút "Gửi" trong dialog. Không có mạng: báo và giữ log để hỏi lại lần sau.
 
 **E3. Góp ý**
