@@ -1,0 +1,14 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "fitpdf-report-endpoint"
+resolve_s3 = true
+s3_prefix = "fitpdf-report-endpoint"
+region = "ap-southeast-1"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = "TelegramChatId=\"5714040965\" TelegramTokenParameter=\"/fitpdf/telegram-bot-token\" ReservedConcurrency=\"0\""
+image_repositories = []
+
+[default.global.parameters]
+region = "ap-southeast-1"

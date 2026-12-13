@@ -1,0 +1,59 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: FitPDF report endpoint - receives crash reports and feedback, forwards them to Telegram.
+
+Parameters:
+  TelegramChatId:
+    Type: String
+    Description: Chat id that receives the reports (your user id, or a group id starting with -100).
+  TelegramTokenParameter:
+    Type: String
+    Default: /fitpdf/telegram-bot-token
+    AllowedPattern: "^/.*"
+    Description: SSM SecureString parameter that holds the bot token. Create it before deploying.
+  ReservedConcurrency:
+    Type: Number
+    Default: 2
+    MinValue: 0
+    Description: >-
+      Max parallel executions, the cost ceiling against spam. 0 disables the cap
+      (needed on new accounts whose total concurrency limit is 10).
+
+Conditions:
+  CapConcurrency: !Not [!Equals [!Ref ReservedConcurrency, 0]]
+
+Resources:
+  ReportFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/ReportEndpoint/
+      Handler: ReportEndpoint::ReportEndpoint.Function::FunctionHandler
+      Runtime: dotnet10
+      Architectures: [arm64]
+      MemorySize: 512
+      Timeout: 15
+      ReservedConcurrentExecutions: !If [CapConcurrency, !Ref ReservedConcurrency, !Ref AWS::NoValue]
+      Environment:
+        Variables:
+          TELEGRAM_CHAT_ID: !Ref TelegramChatId
+          TELEGRAM_TOKEN_PARAM: !Ref TelegramTokenParameter
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${TelegramTokenParameter}
+      LoggingConfig:
+        LogGroup: !Ref ReportLogGroup
+      FunctionUrlConfig:
+        AuthType: NONE # public: the desktop app cannot hold AWS credentials
+
+  ReportLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /fitpdf/report-endpoint
+      RetentionInDays: 14
+
+Outputs:
+  ReportsUrl:
+    Description: URL the app POSTs to.
+    Value: !Sub "${ReportFunctionUrl.FunctionUrl}v1/reports"

@@ -432,3 +432,4 @@ ImageMerger/api/
 # Ảnh test sinh ra hoặc tải về (tools/GenerateTestImages.cs, tools/DownloadTestImages.ps1)
 testdata/
 /design
+.DS_Store
