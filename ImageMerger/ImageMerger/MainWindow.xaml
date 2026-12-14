@@ -23,20 +23,36 @@
                 <ImageIconSource ImageSource="Assets/AppIcon.ico" />
             </TitleBar.IconSource>
             <TitleBar.RightHeader>
-                <Button
-                    x:Name="SettingsButton"
-                    x:Uid="TitleBar_SettingsButton"
-                    Height="32"
-                    MinHeight="0"
+                <StackPanel
                     Margin="0,0,4,0"
-                    Padding="10,0"
-                    Click="OnSettingsClick"
-                    Style="{StaticResource McoButtonStyle}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon FontSize="14" Glyph="&#xE713;" />
-                        <TextBlock x:Uid="TitleBar_SettingsText" />
-                    </StackPanel>
-                </Button>
+                    Orientation="Horizontal"
+                    Spacing="4">
+                    <Button
+                        x:Uid="TitleBar_FeedbackButton"
+                        Height="32"
+                        MinHeight="0"
+                        Padding="10,0"
+                        Click="OnFeedbackClick"
+                        Style="{StaticResource McoButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon FontSize="14" Glyph="&#xED15;" />
+                            <TextBlock x:Uid="TitleBar_FeedbackText" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Name="SettingsButton"
+                        x:Uid="TitleBar_SettingsButton"
+                        Height="32"
+                        MinHeight="0"
+                        Padding="10,0"
+                        Click="OnSettingsClick"
+                        Style="{StaticResource McoButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon FontSize="14" Glyph="&#xE713;" />
+                            <TextBlock x:Uid="TitleBar_SettingsText" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
             </TitleBar.RightHeader>
         </TitleBar>
 

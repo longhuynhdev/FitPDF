@@ -351,11 +351,11 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 - [x] Lambda + SAM template: giới hạn kích thước request (body 1 MB, giới hạn từng trường), kiểm tra schema, không đọc IP, không log body, log giữ 14 ngày.
 - [ ] Trần chi phí: tài khoản mới chỉ có quota 10 nên đang deploy với `ReservedConcurrency=0` (quota tài khoản là trần); đổi lại 2 khi quota tăng. Tạo AWS Budget bằng tay. **Chưa có rate limit theo IP** (Function URL không hỗ trợ).
 - [x] Deploy (`ap-southeast-1`), gửi thử bằng HTTP client: 200 và tin nhắn tới Telegram. SAM tự thêm đủ quyền cho Function URL.
-- [ ] App đọc `api.json` để lấy URL gửi báo cáo (có URL dự phòng trong app, timeout ngắn).
+- [x] App đọc `api.json` để lấy URL gửi báo cáo (có URL dự phòng trong app, timeout ngắn). `ReportClient` (Core, `Services/Diagnostics/`), cache 5 phút, chỉ nhận URL https.
 - [ ] Nút "Gửi" trong dialog. Không có mạng: báo và giữ log để hỏi lại lần sau.
 
 **E3. Góp ý**
-- [ ] Form góp ý trong app, dùng chung endpoint. Trường liên hệ không bắt buộc.
+- [x] Form góp ý trong app, dùng chung endpoint. Trường liên hệ không bắt buộc. Nút "Góp ý" cạnh "Cài đặt" mở `FeedbackDialog`, gửi kèm phiên bản ứng dụng và hệ điều hành (không hiển thị giá trị). *Đã build, chưa chạy thử gửi thật.*
 
 **E4. Pháp lý và Store**
 - [ ] Privacy policy: thu thập gì, không thu thập gì, giữ bao lâu, cách yêu cầu xoá. Link trong app và trang Store.

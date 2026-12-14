@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using ImageMerger.Helpers;
 using ImageMerger.Services;
 using ImageMerger.Services.Compression;
+using ImageMerger.Services.Diagnostics;
 using ImageMerger.Services.Export;
 using ImageMerger.Services.PhoneReceive;
 using ImageMerger.ViewModels;
@@ -30,6 +31,7 @@ public sealed partial class MainWindow : Window
     private static extern uint GetDpiForWindow(IntPtr hWnd);
 
     private readonly SettingsViewModel _settingsViewModel;
+    private readonly ReportClient _reportClient = new(App.Version);
 
     public MainWindow(SettingsService settings)
     {
@@ -83,6 +85,17 @@ public sealed partial class MainWindow : Window
 
     private void OnSettingsClick(object sender, RoutedEventArgs e) =>
         RootFrame.Navigate(typeof(SettingsPage), _settingsViewModel);
+
+    private async void OnFeedbackClick(object sender, RoutedEventArgs e)
+    {
+        // A new view model per opening, so a cancelled draft does not reappear.
+        var dialog = new FeedbackDialog(new FeedbackViewModel(_reportClient))
+        {
+            XamlRoot = Content.XamlRoot,
+            RequestedTheme = RootGrid.ActualTheme,
+        };
+        await dialog.ShowAsync();
+    }
 
     private void OnBackRequested(TitleBar sender, object args)
     {

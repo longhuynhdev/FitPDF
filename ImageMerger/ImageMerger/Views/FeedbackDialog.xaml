@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentDialog
+    x:Class="ImageMerger.Views.FeedbackDialog"
+    x:Uid="Feedback_Dialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="using:ImageMerger.Helpers"
+    xmlns:vm="using:ImageMerger.ViewModels"
+    DefaultButton="Primary"
+    IsPrimaryButtonEnabled="{x:Bind ViewModel.CanSend, Mode=OneWay}"
+    PrimaryButtonClick="OnSendClick"
+    Style="{StaticResource DefaultContentDialogStyle}">
+
+    <Grid Width="460">
+        <StackPanel Spacing="12" Visibility="{x:Bind helpers:XamlFunctions.ToVisibility(ViewModel.IsFormVisible), Mode=OneWay}">
+            <StackPanel Spacing="8">
+                <TextBlock x:Uid="Feedback_CategoryLabel" Style="{StaticResource McoBodyStrongTextStyle}" />
+                <ItemsRepeater
+                    x:Uid="Feedback_CategoryChoices"
+                    helpers:ArrowKeyFocus.IsEnabled="True"
+                    ItemsSource="{x:Bind ViewModel.CategoryChoices}">
+                    <ItemsRepeater.Layout>
+                        <UniformGridLayout
+                            ItemsStretch="Fill"
+                            MaximumRowsOrColumns="3"
+                            MinColumnSpacing="6"
+                            MinItemWidth="100" />
+                    </ItemsRepeater.Layout>
+                    <ItemsRepeater.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ChoiceViewModel">
+                            <RadioButton
+                                Command="{x:Bind SelectCommand}"
+                                Content="{x:Bind Label}"
+                                GroupName="FeedbackCategory"
+                                IsChecked="{x:Bind IsSelected, Mode=OneWay}"
+                                Style="{StaticResource McoChipRadioButtonStyle}" />
+                        </DataTemplate>
+                    </ItemsRepeater.ItemTemplate>
+                </ItemsRepeater>
+            </StackPanel>
+
+            <TextBox
+                x:Uid="Feedback_MessageBox"
+                Height="160"
+                AcceptsReturn="True"
+                IsEnabled="{x:Bind ViewModel.IsFormEnabled, Mode=OneWay}"
+                MaxLength="{x:Bind ViewModel.MaxMessageLength}"
+                Text="{x:Bind ViewModel.Message, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                TextWrapping="Wrap" />
+            <TextBox
+                x:Uid="Feedback_ContactBox"
+                IsEnabled="{x:Bind ViewModel.IsFormEnabled, Mode=OneWay}"
+                MaxLength="{x:Bind ViewModel.MaxContactLength}"
+                Text="{x:Bind ViewModel.Contact, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+            <InfoBar
+                x:Uid="Feedback_Error"
+                IsClosable="False"
+                IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
+                Severity="Error" />
+        </StackPanel>
+
+        <InfoBar
+            x:Uid="Feedback_Thanks"
+            IsClosable="False"
+            IsOpen="{x:Bind ViewModel.IsSent, Mode=OneWay}"
+            Severity="Success" />
+    </Grid>
+</ContentDialog>

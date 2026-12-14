@@ -755,4 +755,64 @@
   <data name="Zoom_DeleteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Shortcut: Delete</value>
   </data>
+  <data name="TitleBar_FeedbackButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Feedback</value>
+  </data>
+  <data name="TitleBar_FeedbackButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Send feedback to the developer</value>
+  </data>
+  <data name="TitleBar_FeedbackText.Text" xml:space="preserve">
+    <value>Feedback</value>
+  </data>
+  <data name="Feedback_Dialog.Title" xml:space="preserve">
+    <value>Feedback for FitPDF</value>
+  </data>
+  <data name="Feedback_Dialog.PrimaryButtonText" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Feedback_Dialog.CloseButtonText" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Feedback_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Feedback_MessageBox.Header" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Feedback_MessageBox.PlaceholderText" xml:space="preserve">
+    <value>For example: a feature you need, a bug you hit, something hard to use…</value>
+  </data>
+  <data name="Feedback_ContactBox.Header" xml:space="preserve">
+    <value>Email or phone number (optional)</value>
+  </data>
+  <data name="Feedback_ContactBox.PlaceholderText" xml:space="preserve">
+    <value>So the developer can reply if needed</value>
+  </data>
+  <data name="Feedback_Error.Title" xml:space="preserve">
+    <value>Not sent yet</value>
+  </data>
+  <data name="Feedback_Error.Message" xml:space="preserve">
+    <value>Check your network connection, then click Send again. Your text is kept.</value>
+  </data>
+  <data name="Feedback_Thanks.Title" xml:space="preserve">
+    <value>Thank you!</value>
+  </data>
+  <data name="Feedback_Thanks.Message" xml:space="preserve">
+    <value>Your feedback has been sent to the developer.</value>
+  </data>
+  <data name="Feedback_CategoryLabel.Text" xml:space="preserve">
+    <value>What are you sending?</value>
+  </data>
+  <data name="Feedback_CategoryChoices.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Feedback type</value>
+  </data>
+  <data name="Feedback_CategoryIdea" xml:space="preserve">
+    <value>Suggestion</value>
+  </data>
+  <data name="Feedback_CategoryBug" xml:space="preserve">
+    <value>Bug report</value>
+  </data>
+  <data name="Feedback_CategoryOther" xml:space="preserve">
+    <value>Other</value>
+  </data>
 </root>
