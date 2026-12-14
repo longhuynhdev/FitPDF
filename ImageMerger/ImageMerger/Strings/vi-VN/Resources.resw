@@ -425,6 +425,12 @@
   <data name="Main_PageList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Danh sách trang</value>
   </data>
+  <data name="Main_PasteMenu.Text" xml:space="preserve">
+    <value>Dán ảnh</value>
+  </data>
+  <data name="Main_PasteMenu.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+V</value>
+  </data>
   <data name="Main_PasteFailed" xml:space="preserve">
     <value>Không dán được ảnh</value>
   </data>

@@ -9,6 +9,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
 using Windows.ApplicationModel.DataTransfer;
+using Windows.Foundation;
 using Windows.Storage;
 
 namespace ImageMerger.Views;
@@ -22,12 +23,15 @@ public sealed partial class MainPage : Page
         // Use handledEventsToo so Explorer drops still work when ListView handles drag events for reordering.
         RootGrid.AddHandler(DragOverEvent, new DragEventHandler(OnFilesDragOver), handledEventsToo: true);
         RootGrid.AddHandler(DropEvent, new DragEventHandler(OnFilesDrop), handledEventsToo: true);
+        // handledEventsToo: the row's own ContextFlyout marks the event handled before it reaches the root.
+        RootGrid.AddHandler(ContextRequestedEvent, new TypedEventHandler<UIElement, ContextRequestedEventArgs>(OnContextRequested), handledEventsToo: true);
     }
 
     public MainViewModel ViewModel { get; private set; } = null!;
 
     private ScrollViewer? _pageListScroller;
     private ImageItemViewModel? _draggedItem;
+    private int? _pasteInsertIndex;
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
@@ -181,6 +185,18 @@ public sealed partial class MainPage : Page
 
         args.Handled = true;
         RevealAdded(await ViewModel.PasteAsync());
+    }
+
+    // Paste lands right after the row the menu was opened on (mouse or Shift+F10); anywhere else it appends.
+    private void OnContextRequested(UIElement sender, ContextRequestedEventArgs args) =>
+        _pasteInsertIndex = (args.OriginalSource as FrameworkElement)?.DataContext is ImageItemViewModel item
+            ? ViewModel.Items.IndexOf(item) + 1
+            : null;
+
+    private async void OnPasteMenuClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.Export.IsExporting) return;
+        RevealAdded(await ViewModel.PasteAsync(_pasteInsertIndex));
     }
 
     private bool IsDialogOpen() =>

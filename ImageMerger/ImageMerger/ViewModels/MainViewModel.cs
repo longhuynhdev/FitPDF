@@ -189,8 +189,8 @@ public sealed partial class MainViewModel : BindableBase
         return newItems;
     }
 
-    /// <summary>Adds the files or the image currently on the clipboard to the end of the list.</summary>
-    public async Task<IReadOnlyList<ImageItemViewModel>> PasteAsync()
+    /// <summary>Adds the files or the image currently on the clipboard at <paramref name="insertIndex"/>, or to the end of the list.</summary>
+    public async Task<IReadOnlyList<ImageItemViewModel>> PasteAsync(int? insertIndex = null)
     {
         IReadOnlyList<string> paths;
         try
@@ -213,7 +213,7 @@ public sealed partial class MainViewModel : BindableBase
             return [];
         }
 
-        return AddFiles(paths);
+        return AddFiles(paths, insertIndex: insertIndex);
     }
 
     private void AddFileFromPhone(string path)

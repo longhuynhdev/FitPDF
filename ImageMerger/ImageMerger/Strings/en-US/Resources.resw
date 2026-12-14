@@ -425,6 +425,12 @@
   <data name="Main_PageList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Page list</value>
   </data>
+  <data name="Main_PasteMenu.Text" xml:space="preserve">
+    <value>Paste images</value>
+  </data>
+  <data name="Main_PasteMenu.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+V</value>
+  </data>
   <data name="Main_PasteFailed" xml:space="preserve">
     <value>Couldn't paste the image</value>
   </data>
