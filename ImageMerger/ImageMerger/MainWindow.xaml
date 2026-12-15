@@ -10,6 +10,7 @@
     <Grid x:Name="RootGrid" Background="{ThemeResource McoSurfaceBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -56,9 +57,21 @@
             </TitleBar.RightHeader>
         </TitleBar>
 
+        <!-- Window level, so a failed feedback send can be retried from any page after its dialog closed -->
+        <InfoBar
+            x:Uid="Feedback_Failed"
+            Grid.Row="1"
+            Margin="16,4,16,8"
+            IsOpen="{x:Bind Feedback.IsFailureOpen, Mode=TwoWay}"
+            Severity="Warning">
+            <InfoBar.ActionButton>
+                <Button x:Uid="Feedback_RetryButton" Command="{x:Bind Feedback.RetryCommand}" />
+            </InfoBar.ActionButton>
+        </InfoBar>
+
         <Frame
             x:Name="RootFrame"
-            Grid.Row="1"
+            Grid.Row="2"
             Navigated="OnFrameNavigated" />
     </Grid>
 </Window>

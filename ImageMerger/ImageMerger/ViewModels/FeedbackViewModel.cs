@@ -4,16 +4,20 @@ using ImageMerger.Services.Diagnostics;
 
 namespace ImageMerger.ViewModels;
 
-/// <summary>Feedback form: message and optional contact. Version details are added by <see cref="ReportClient"/>.</summary>
+/// <summary>
+/// Feedback form plus its background send. One instance per window, so a failed send can be retried
+/// from the window after the dialog has closed. Version details are added by <see cref="ReportClient"/>.
+/// </summary>
 public sealed partial class FeedbackViewModel : BindableBase
 {
     private readonly ReportClient _reportClient;
     private string _message = "";
     private string _contact = "";
-    private bool _isSending;
     private bool _isSent;
-    private bool _hasError;
-    private FeedbackCategory _category = FeedbackCategory.Idea;
+    private bool _isFailureOpen;
+    private FeedbackCategory _category;
+    // shortcut: keeps only the latest failed feedback; a second failure before retrying replaces the first.
+    private (FeedbackCategory Category, string Message, string Contact)? _failed;
 
     public FeedbackViewModel(ReportClient reportClient)
     {
@@ -26,10 +30,13 @@ public sealed partial class FeedbackViewModel : BindableBase
             new ChoiceViewModel((int)FeedbackCategory.Bug, Localizer.Get("Feedback_CategoryBug"), OnCategoryChosen),
             new ChoiceViewModel((int)FeedbackCategory.Other, Localizer.Get("Feedback_CategoryOther"), OnCategoryChosen),
         ];
-        CategoryChoices[(int)_category].SetSelected(true);
+        RetryCommand = new AsyncRelayCommand(RetryAsync, () => _failed is not null);
+        ResetForm();
     }
 
     public IReadOnlyList<ChoiceViewModel> CategoryChoices { get; }
+
+    public AsyncRelayCommand RetryCommand { get; }
 
     public int MaxMessageLength => ReportClient.MaxMessageLength;
 
@@ -50,15 +57,6 @@ public sealed partial class FeedbackViewModel : BindableBase
         set => SetProperty(ref _contact, value);
     }
 
-    public bool IsSending
-    {
-        get => _isSending;
-        private set
-        {
-            if (SetProperty(ref _isSending, value)) OnPropertiesChanged(nameof(CanSend), nameof(IsFormEnabled));
-        }
-    }
-
     public bool IsSent
     {
         get => _isSent;
@@ -68,35 +66,61 @@ public sealed partial class FeedbackViewModel : BindableBase
         }
     }
 
-    public bool HasError
-    {
-        get => _hasError;
-        private set => SetProperty(ref _hasError, value);
-    }
-
-    public bool CanSend => !IsSending && !IsSent && !string.IsNullOrWhiteSpace(Message);
-
-    public bool IsFormEnabled => !IsSending;
+    public bool CanSend => !IsSent && !string.IsNullOrWhiteSpace(Message);
 
     public bool IsFormVisible => !IsSent;
+
+    /// <summary>The window's "not sent" notice. Closing it discards the failed feedback.</summary>
+    public bool IsFailureOpen
+    {
+        get => _isFailureOpen;
+        set
+        {
+            if (!SetProperty(ref _isFailureOpen, value) || value) return;
+            _failed = null;
+            RetryCommand.NotifyCanExecuteChanged();
+        }
+    }
+
+    /// <summary>Clears the form for a new dialog; a failed send waiting for retry is kept.</summary>
+    public void ResetForm()
+    {
+        Message = "";
+        Contact = "";
+        IsSent = false;
+        OnCategoryChosen(CategoryChoices[(int)FeedbackCategory.Idea]);
+    }
+
+    /// <summary>Thanks the user at once and sends in the background; a failure opens the window's retry notice.</summary>
+    public void Send()
+    {
+        if (!CanSend) return;
+
+        IsSent = true;
+        _ = SendInBackgroundAsync((_category, Message.Trim(), Contact.Trim()));
+    }
+
+    private async Task SendInBackgroundAsync((FeedbackCategory Category, string Message, string Contact) feedback)
+    {
+        if (await _reportClient.SendFeedbackAsync(feedback.Category, feedback.Message, feedback.Contact)) return;
+
+        _failed = feedback;
+        RetryCommand.NotifyCanExecuteChanged();
+        IsFailureOpen = true;
+    }
+
+    private async Task RetryAsync()
+    {
+        // The notice stays open with its button disabled while retrying, so the user sees something happen.
+        var feedback = _failed!.Value;
+        if (!await _reportClient.SendFeedbackAsync(feedback.Category, feedback.Message, feedback.Contact)) return;
+
+        IsFailureOpen = false;
+    }
 
     private void OnCategoryChosen(ChoiceViewModel choice)
     {
         _category = (FeedbackCategory)choice.Index;
         foreach (ChoiceViewModel c in CategoryChoices) c.SetSelected(c == choice);
-    }
-
-    /// <summary>Returns true when sent. On failure the text stays so the user can retry.</summary>
-    public async Task<bool> SendAsync()
-    {
-        if (!CanSend) return false;
-
-        HasError = false;
-        IsSending = true;
-        bool sent = await _reportClient.SendFeedbackAsync(_category, Message.Trim(), Contact.Trim());
-        IsSending = false;
-        HasError = !sent;
-        IsSent = sent;
-        return sent;
     }
 }

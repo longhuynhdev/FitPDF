@@ -794,17 +794,11 @@
   <data name="Feedback_ContactBox.PlaceholderText" xml:space="preserve">
     <value>Để nhà phát triển liên hệ lại nếu cần</value>
   </data>
-  <data name="Feedback_Error.Title" xml:space="preserve">
-    <value>Chưa gửi được</value>
-  </data>
-  <data name="Feedback_Error.Message" xml:space="preserve">
-    <value>Hãy kiểm tra kết nối mạng rồi bấm Gửi lại. Nội dung bạn đã nhập vẫn được giữ nguyên.</value>
-  </data>
   <data name="Feedback_Thanks.Title" xml:space="preserve">
     <value>Cảm ơn bạn!</value>
   </data>
   <data name="Feedback_Thanks.Message" xml:space="preserve">
-    <value>Góp ý của bạn đã được gửi tới nhà phát triển.</value>
+    <value>Góp ý của bạn đang được gửi tới nhà phát triển.</value>
   </data>
   <data name="Feedback_CategoryLabel.Text" xml:space="preserve">
     <value>Bạn muốn gửi gì?</value>
@@ -820,5 +814,14 @@
   </data>
   <data name="Feedback_CategoryOther" xml:space="preserve">
     <value>Khác</value>
+  </data>
+  <data name="Feedback_Failed.Title" xml:space="preserve">
+    <value>Góp ý chưa gửi được</value>
+  </data>
+  <data name="Feedback_Failed.Message" xml:space="preserve">
+    <value>Hãy kiểm tra kết nối mạng rồi bấm Gửi lại. Nội dung bạn đã viết vẫn được giữ.</value>
+  </data>
+  <data name="Feedback_RetryButton.Content" xml:space="preserve">
+    <value>Gửi lại</value>
   </data>
 </root>

@@ -794,17 +794,11 @@
   <data name="Feedback_ContactBox.PlaceholderText" xml:space="preserve">
     <value>So the developer can reply if needed</value>
   </data>
-  <data name="Feedback_Error.Title" xml:space="preserve">
-    <value>Not sent yet</value>
-  </data>
-  <data name="Feedback_Error.Message" xml:space="preserve">
-    <value>Check your network connection, then click Send again. Your text is kept.</value>
-  </data>
   <data name="Feedback_Thanks.Title" xml:space="preserve">
     <value>Thank you!</value>
   </data>
   <data name="Feedback_Thanks.Message" xml:space="preserve">
-    <value>Your feedback has been sent to the developer.</value>
+    <value>Your feedback is on its way to the developer.</value>
   </data>
   <data name="Feedback_CategoryLabel.Text" xml:space="preserve">
     <value>What are you sending?</value>
@@ -820,5 +814,14 @@
   </data>
   <data name="Feedback_CategoryOther" xml:space="preserve">
     <value>Other</value>
+  </data>
+  <data name="Feedback_Failed.Title" xml:space="preserve">
+    <value>Feedback not sent</value>
+  </data>
+  <data name="Feedback_Failed.Message" xml:space="preserve">
+    <value>Check your network connection, then click Send again. What you wrote is kept.</value>
+  </data>
+  <data name="Feedback_RetryButton.Content" xml:space="preserve">
+    <value>Send again</value>
   </data>
 </root>

@@ -43,21 +43,13 @@
                 x:Uid="Feedback_MessageBox"
                 Height="160"
                 AcceptsReturn="True"
-                IsEnabled="{x:Bind ViewModel.IsFormEnabled, Mode=OneWay}"
                 MaxLength="{x:Bind ViewModel.MaxMessageLength}"
                 Text="{x:Bind ViewModel.Message, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 TextWrapping="Wrap" />
             <TextBox
                 x:Uid="Feedback_ContactBox"
-                IsEnabled="{x:Bind ViewModel.IsFormEnabled, Mode=OneWay}"
                 MaxLength="{x:Bind ViewModel.MaxContactLength}"
                 Text="{x:Bind ViewModel.Contact, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-
-            <InfoBar
-                x:Uid="Feedback_Error"
-                IsClosable="False"
-                IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
-                Severity="Error" />
         </StackPanel>
 
         <InfoBar

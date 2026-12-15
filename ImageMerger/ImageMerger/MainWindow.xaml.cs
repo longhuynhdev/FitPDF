@@ -31,10 +31,11 @@ public sealed partial class MainWindow : Window
     private static extern uint GetDpiForWindow(IntPtr hWnd);
 
     private readonly SettingsViewModel _settingsViewModel;
-    private readonly ReportClient _reportClient = new(App.Version);
 
     public MainWindow(SettingsService settings)
     {
+        // Before InitializeComponent: the retry notice binds to it.
+        Feedback = new FeedbackViewModel(new ReportClient(App.Version));
         InitializeComponent();
         // Window is not a DependencyObject, so x:Uid can't set its title.
         Title = Localizer.Get("AppDisplayName");
@@ -86,10 +87,11 @@ public sealed partial class MainWindow : Window
     private void OnSettingsClick(object sender, RoutedEventArgs e) =>
         RootFrame.Navigate(typeof(SettingsPage), _settingsViewModel);
 
+    public FeedbackViewModel Feedback { get; }
+
     private async void OnFeedbackClick(object sender, RoutedEventArgs e)
     {
-        // A new view model per opening, so a cancelled draft does not reappear.
-        var dialog = new FeedbackDialog(new FeedbackViewModel(_reportClient))
+        var dialog = new FeedbackDialog(Feedback)
         {
             XamlRoot = Content.XamlRoot,
             RequestedTheme = RootGrid.ActualTheme,
