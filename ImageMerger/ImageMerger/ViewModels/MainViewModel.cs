@@ -49,6 +49,7 @@ public sealed partial class MainViewModel : BindableBase
         PhoneReceiveServer phoneReceiveServer,
         ReceivedFileStore receivedFiles,
         ClipboardImageService clipboardImageService,
+        ReportClient reportClient,
         SettingsService settings)
     {
         _receivedFiles = receivedFiles;
@@ -59,7 +60,7 @@ public sealed partial class MainViewModel : BindableBase
 
         Export = new ExportViewModel(filePickerService, pdfExporter, sizeEstimator, () => Items
             .SelectMany(item => item.GetSources())
-            .ToList(), settings);
+            .ToList(), settings, reportClient);
 
         PhoneReceive = new PhoneReceiveViewModel(
             phoneReceiveServer,
@@ -147,10 +148,9 @@ public sealed partial class MainViewModel : BindableBase
         {
             paths = await _filePickerService.PickImagesAsync();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             // The picker is a system COM component and can fail (e.g. a broken shell extension in the folder).
-            ErrorLog.Write(ex, "Open file picker", isFatal: false);
             ShowStatus(InfoBarSeverity.Error, Localizer.Get("Main_PickerFailed"), Localizer.Get("Main_PickerFailedDetail"));
             return;
         }

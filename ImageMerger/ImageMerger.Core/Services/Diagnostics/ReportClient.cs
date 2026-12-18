@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -17,6 +18,8 @@ public sealed class ReportClient
     // The endpoint caps the message at 3500 characters; leave room for the category tag.
     public const int MaxMessageLength = 3480;
     public const int MaxContactLength = 200;
+    public const int MaxNoteLength = 1000;
+    private const int MaxLogLength = 100_000;
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
 
@@ -30,8 +33,8 @@ public sealed class ReportClient
 
     public static string Architecture => RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
 
-    /// <summary>Returns true when the endpoint accepted the feedback. Failures are logged, never thrown.</summary>
-    public async Task<bool> SendFeedbackAsync(
+    /// <summary>Returns true when the endpoint accepted the feedback. Failures are never thrown.</summary>
+    public Task<bool> SendFeedbackAsync(
         FeedbackCategory category, string message, string? contact, CancellationToken cancellationToken = default)
     {
         // Fixed English tags, so reports read the same whatever language the app runs in.
@@ -42,16 +45,39 @@ public sealed class ReportClient
             _ => "[Other]",
         };
 
-        var body = new JsonObject
-        {
-            ["kind"] = "feedback",
-            ["appVersion"] = _appVersion,
-            ["os"] = OsDescription,
-            ["arch"] = Architecture,
-            ["message"] = $"{tag} {message}",
-            ["contact"] = contact ?? "",
-        };
+        var body = CreateBody("feedback");
+        body["message"] = $"{tag} {message}";
+        body["contact"] = contact ?? "";
+        return PostAsync(body, cancellationToken);
+    }
 
+    /// <summary>
+    /// Sends error log text the user has reviewed, with an optional note. The endpoint only knows "crash";
+    /// the log itself tells a crash from a recovered error. Failures are never thrown.
+    /// </summary>
+    public Task<bool> SendErrorLogAsync(string log, string? note, CancellationToken cancellationToken = default)
+    {
+        // Keep the newest part: combined logs are oldest first.
+        if (log.Length > MaxLogLength) log = log[^MaxLogLength..];
+
+        var body = CreateBody("crash");
+        body["log"] = log;
+        if (!string.IsNullOrWhiteSpace(note)) body["message"] = note.Trim();
+        return PostAsync(body, cancellationToken);
+    }
+
+    private JsonObject CreateBody(string kind) => new()
+    {
+        ["kind"] = kind,
+        ["appVersion"] = _appVersion,
+        ["os"] = OsDescription,
+        ["arch"] = Architecture,
+    };
+
+    // Not written to ErrorLog: offline or a busy endpoint is normal on users' machines and would only
+    // push real errors out of the capped log folder.
+    private async Task<bool> PostAsync(JsonObject body, CancellationToken cancellationToken)
+    {
         try
         {
             string url = await GetReportsUrlAsync(cancellationToken);
@@ -59,13 +85,12 @@ public sealed class ReportClient
             using HttpResponseMessage response = await Http.PostAsync(url, content, cancellationToken);
             if (response.IsSuccessStatusCode) return true;
 
-            ErrorLog.Write(new HttpRequestException($"Feedback rejected: {(int)response.StatusCode}"), "Send feedback", isFatal: false);
+            Debug.WriteLine($"[Report] Rejected: {(int)response.StatusCode}");
             return false;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            // Offline or timed out: the dialog keeps the text so the user can retry.
-            ErrorLog.Write(ex, "Send feedback", isFatal: false);
+            Debug.WriteLine($"[Report] Failed: {ex.Message}");
             return false;
         }
     }

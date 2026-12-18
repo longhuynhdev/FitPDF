@@ -19,6 +19,8 @@ public sealed class SettingsService
     private const string LanguageKey = "Language";
     private const string LimitMbKey = "LimitMb";
     private const string SaveFoldersKey = "SaveFolders";
+    private const string AskToSendCrashLogsKey = "AskToSendCrashLogs";
+    private const string LastHandledCrashLogKey = "LastHandledCrashLog";
 
     private readonly IPropertySet _values = ApplicationData.Current.LocalSettings.Values;
 
@@ -54,5 +56,18 @@ public sealed class SettingsService
             ? value.Split('\n', StringSplitOptions.RemoveEmptyEntries)
             : Array.Empty<string>();
         set => _values[SaveFoldersKey] = string.Join('\n', value);
+    }
+
+    public bool AskToSendCrashLogs
+    {
+        get => _values[AskToSendCrashLogsKey] is not bool value || value;
+        set => _values[AskToSendCrashLogsKey] = value;
+    }
+
+    /// <summary>File name of the newest crash log the user sent or declined, or null if never asked.</summary>
+    public string? LastHandledCrashLog
+    {
+        get => _values[LastHandledCrashLogKey] as string;
+        set => _values[LastHandledCrashLogKey] = value;
     }
 }

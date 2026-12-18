@@ -39,6 +39,7 @@ public sealed partial class ExportViewModel : BindableBase
     private readonly TargetSizeSolver _solver;
     private readonly Func<IReadOnlyList<ImageSourceInfo>> _getSources;
     private readonly SettingsService _settings;
+    private readonly ReportClient _reportClient;
 
     private static readonly TimeSpan EstimateDebounce = TimeSpan.FromMilliseconds(300);
 
@@ -82,6 +83,7 @@ public sealed partial class ExportViewModel : BindableBase
     private string _resultTitle = "";
     private string _resultMessage = "";
     private string? _resultPath;
+    private string? _errorLogPath;
 
     private bool _isDone;
     private long _doneBytes;
@@ -92,7 +94,8 @@ public sealed partial class ExportViewModel : BindableBase
         PdfExporter pdfExporter,
         ISizeEstimator sizeEstimator,
         Func<IReadOnlyList<ImageSourceInfo>> getSources,
-        SettingsService settings)
+        SettingsService settings,
+        ReportClient reportClient)
     {
         _filePickerService = filePickerService;
         _pdfExporter = pdfExporter;
@@ -100,6 +103,7 @@ public sealed partial class ExportViewModel : BindableBase
         _solver = new TargetSizeSolver(sizeEstimator);
         _getSources = getSources;
         _settings = settings;
+        _reportClient = reportClient;
         RestoreLimit();
         SaveFolders = new ObservableCollection<SaveFolderOption>(LoadSaveFolders());
         _selectedSaveFolder = SaveFolders[0];
@@ -500,9 +504,8 @@ public sealed partial class ExportViewModel : BindableBase
         {
             path = await _filePickerService.PickFolderAsync(SelectedSaveFolder.Path);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            ErrorLog.Write(ex, "Open folder picker", isFatal: false);
             ShowResult(InfoBarSeverity.Error, Localizer.Get("Export_FolderPickerFailed"), Localizer.Get("Export_FolderPickerFailedDetail"), null);
             return;
         }
@@ -884,8 +887,9 @@ public sealed partial class ExportViewModel : BindableBase
         }
         catch (Exception ex)
         {
-            ErrorLog.Write(ex, "Export PDF", isFatal: false);
+            string? logPath = ErrorLog.Write(ex, "Export PDF", isFatal: false);
             ShowResult(InfoBarSeverity.Error, Localizer.Get("Export_Failed"), ex.Message, null);
+            SetErrorLogPath(logPath);
         }
         finally
         {
@@ -913,11 +917,41 @@ public sealed partial class ExportViewModel : BindableBase
 
     private void ShowResult(InfoBarSeverity severity, string title, string message, string? path)
     {
+        SetErrorLogPath(null);
         ResultSeverity = severity;
         ResultTitle = title;
         ResultMessage = message;
         SetResultPath(path);
         HasResult = true;
+    }
+
+    /// <summary>Offered only for unexpected export failures; known causes (bad input, no access) have no log.</summary>
+    public bool CanReportError => _errorLogPath is not null;
+
+    /// <summary>Null when the log is gone (rotated out or unreadable), so there is nothing to send.</summary>
+    public ErrorReportViewModel? CreateErrorReport()
+    {
+        if (_errorLogPath is null) return null;
+
+        string log = ErrorLogFiles.ReadAll((string[])[_errorLogPath]);
+        if (log.Length == 0)
+        {
+            SetErrorLogPath(null);
+            return null;
+        }
+        return new ErrorReportViewModel(_reportClient, log);
+    }
+
+    /// <summary>Hides the button once the user chose Send, so the same failure is not reported twice.</summary>
+    public void OnErrorReportClosed(ErrorReportViewModel report)
+    {
+        if (report.IsSendRequested) SetErrorLogPath(null);
+    }
+
+    private void SetErrorLogPath(string? path)
+    {
+        _errorLogPath = path;
+        OnPropertyChanged(nameof(CanReportError));
     }
 
     private void SetResultPath(string? path)

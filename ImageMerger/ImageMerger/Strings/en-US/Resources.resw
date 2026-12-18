@@ -827,4 +827,58 @@
   <data name="Feedback_RetryButton.Content" xml:space="preserve">
     <value>Send again</value>
   </data>
+  <data name="CrashPrompt_ReviewButton.Content" xml:space="preserve">
+    <value>Review and send</value>
+  </data>
+  <data name="CrashPrompt_TurnOffLink.Content" xml:space="preserve">
+    <value>Don't ask again</value>
+  </data>
+  <data name="ErrorReport_Dialog.Title" xml:space="preserve">
+    <value>Send error details</value>
+  </data>
+  <data name="ErrorReport_Dialog.PrimaryButtonText" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="ErrorReport_Dialog.CloseButtonText" xml:space="preserve">
+    <value>Don't send</value>
+  </data>
+  <data name="ErrorReport_NoteBox.Header" xml:space="preserve">
+    <value>What were you doing at the time? (optional)</value>
+  </data>
+  <data name="ErrorReport_NoteBox.PlaceholderText" xml:space="preserve">
+    <value>For example: exporting a PDF of 30 phone photos</value>
+  </data>
+  <data name="ErrorReport_Thanks.Title" xml:space="preserve">
+    <value>Thank you!</value>
+  </data>
+  <data name="ErrorReport_Thanks.Message" xml:space="preserve">
+    <value>The error details are being sent to the developer.</value>
+  </data>
+  <data name="ErrorReport_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Export_ReportErrorButton.Content" xml:space="preserve">
+    <value>Report this error to the developer</value>
+  </data>
+  <data name="Settings_CrashLogsHeader.Text" xml:space="preserve">
+    <value>Error reports</value>
+  </data>
+  <data name="Settings_CrashLogsToggle.Header" xml:space="preserve">
+    <value>Ask to send error details after the app closes unexpectedly</value>
+  </data>
+  <data name="CrashPrompt_Title.Text" xml:space="preserve">
+    <value>FitPDF closed unexpectedly last time</value>
+  </data>
+  <data name="CrashPrompt_Message.Text" xml:space="preserve">
+    <value>Send the error details so the developer can fix it?</value>
+  </data>
+  <data name="ErrorReport_NoFiles.Text" xml:space="preserve">
+    <value>• Your images and PDF files are not sent.</value>
+  </data>
+  <data name="ErrorReport_NoPersonal.Text" xml:space="preserve">
+    <value>• File and folder paths, user name and computer name are removed.</value>
+  </data>
+  <data name="ErrorReport_LogLabel.Text" xml:space="preserve">
+    <value>Details to send</value>
+  </data>
 </root>

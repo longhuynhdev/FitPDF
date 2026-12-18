@@ -827,4 +827,58 @@
   <data name="Feedback_RetryButton.Content" xml:space="preserve">
     <value>Gửi lại</value>
   </data>
+  <data name="CrashPrompt_ReviewButton.Content" xml:space="preserve">
+    <value>Xem và gửi</value>
+  </data>
+  <data name="CrashPrompt_TurnOffLink.Content" xml:space="preserve">
+    <value>Không hỏi lại</value>
+  </data>
+  <data name="ErrorReport_Dialog.Title" xml:space="preserve">
+    <value>Gửi thông tin lỗi</value>
+  </data>
+  <data name="ErrorReport_Dialog.PrimaryButtonText" xml:space="preserve">
+    <value>Gửi</value>
+  </data>
+  <data name="ErrorReport_Dialog.CloseButtonText" xml:space="preserve">
+    <value>Không gửi</value>
+  </data>
+  <data name="ErrorReport_NoteBox.Header" xml:space="preserve">
+    <value>Lúc đó bạn đang làm gì? (không bắt buộc)</value>
+  </data>
+  <data name="ErrorReport_NoteBox.PlaceholderText" xml:space="preserve">
+    <value>Ví dụ: đang xuất PDF gồm 30 ảnh chụp từ điện thoại</value>
+  </data>
+  <data name="ErrorReport_Thanks.Title" xml:space="preserve">
+    <value>Cảm ơn bạn!</value>
+  </data>
+  <data name="ErrorReport_Thanks.Message" xml:space="preserve">
+    <value>Thông tin lỗi đang được gửi tới nhà phát triển.</value>
+  </data>
+  <data name="ErrorReport_Close" xml:space="preserve">
+    <value>Đóng</value>
+  </data>
+  <data name="Export_ReportErrorButton.Content" xml:space="preserve">
+    <value>Gửi báo lỗi cho nhà phát triển</value>
+  </data>
+  <data name="Settings_CrashLogsHeader.Text" xml:space="preserve">
+    <value>Báo lỗi</value>
+  </data>
+  <data name="Settings_CrashLogsToggle.Header" xml:space="preserve">
+    <value>Hỏi gửi thông tin lỗi khi ứng dụng bị tắt đột ngột</value>
+  </data>
+  <data name="CrashPrompt_Title.Text" xml:space="preserve">
+    <value>Lần trước FitPDF bị tắt đột ngột</value>
+  </data>
+  <data name="CrashPrompt_Message.Text" xml:space="preserve">
+    <value>Bạn có muốn gửi thông tin lỗi để nhà phát triển sửa không?</value>
+  </data>
+  <data name="ErrorReport_NoFiles.Text" xml:space="preserve">
+    <value>• Không gửi ảnh và file PDF của bạn.</value>
+  </data>
+  <data name="ErrorReport_NoPersonal.Text" xml:space="preserve">
+    <value>• Đã bỏ đường dẫn file và thư mục, tên người dùng, tên máy.</value>
+  </data>
+  <data name="ErrorReport_LogLabel.Text" xml:space="preserve">
+    <value>Nội dung sẽ gửi</value>
+  </data>
 </root>

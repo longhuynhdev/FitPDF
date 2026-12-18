@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using ImageMerger.Services.Diagnostics;
 using ImageMerger.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -44,10 +43,9 @@ public sealed partial class PhoneReceiveDialog : ContentDialog
         {
             Clipboard.SetContent(package);
         }
-        catch (COMException ex)
+        catch (COMException)
         {
             // Another app can hold the clipboard open; without the "copied" tick the user simply clicks again.
-            ErrorLog.Write(ex, "Copy phone URL", isFatal: false);
             return;
         }
 

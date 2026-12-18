@@ -1,6 +1,5 @@
 using System.Collections.Specialized;
 using ImageMerger.Helpers;
-using ImageMerger.Services.Diagnostics;
 using ImageMerger.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -166,10 +165,9 @@ public sealed partial class MainPage : Page
             IReadOnlyList<IStorageItem> storageItems = await e.DataView.GetStorageItemsAsync();
             RevealAdded(ViewModel.AddFiles(storageItems.Select(item => item.Path).ToList(), insertIndex: insertIndex));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             // The drag data belongs to the source app (Explorer, a browser, a zip viewer) and can fail to deliver.
-            ErrorLog.Write(ex, "Drop files", isFatal: false);
             ViewModel.ShowDropFailed();
         }
         finally
@@ -259,6 +257,19 @@ public sealed partial class MainPage : Page
             RequestedTheme = ActualTheme,
         };
         await dialog.ShowAsync();
+    }
+
+    private async void OnReportExportErrorClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.Export.CreateErrorReport() is not ErrorReportViewModel report) return;
+
+        var dialog = new ErrorReportDialog(report)
+        {
+            XamlRoot = XamlRoot,
+            RequestedTheme = ActualTheme,
+        };
+        await dialog.ShowAsync();
+        ViewModel.Export.OnErrorReportClosed(report);
     }
 
     private async void OnPreviewClick(object sender, RoutedEventArgs e)

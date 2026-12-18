@@ -67,6 +67,11 @@
             </InfoBar>
         </StackPanel>
 
+        <StackPanel Spacing="4">
+            <TextBlock x:Uid="Settings_CrashLogsHeader" Style="{StaticResource McoBodyStrongTextStyle}" />
+            <ToggleSwitch x:Uid="Settings_CrashLogsToggle" IsOn="{x:Bind ViewModel.AskToSendCrashLogs, Mode=TwoWay}" />
+        </StackPanel>
+
         <TextBlock
             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
             IsTextSelectionEnabled="True"

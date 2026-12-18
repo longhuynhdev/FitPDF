@@ -39,8 +39,10 @@ public sealed partial class MainWindow : Window
     {
         _settings = settings;
         _activeLanguage = settings.Language;
-        // Before InitializeComponent: the retry notice binds to it.
-        Feedback = new FeedbackViewModel(new ReportClient(App.Version));
+        var reportClient = new ReportClient(App.Version);
+        // Before InitializeComponent: the notices bind to them.
+        Feedback = new FeedbackViewModel(reportClient);
+        CrashPrompt = new CrashPromptViewModel(settings, reportClient, ErrorLog.LogDirectory);
         InitializeComponent();
         // Window is not a DependencyObject, so x:Uid can't set its title.
         Title = Localizer.Get("AppDisplayName");
@@ -65,6 +67,7 @@ public sealed partial class MainWindow : Window
             new PhoneReceiveServer(receivedFiles) { PageLanguage = AppLanguage.ToPageLanguage(settings.Language) },
             receivedFiles,
             new ClipboardImageService(receivedFiles),
+            reportClient,
             settings);
         RootFrame.Navigate(typeof(MainPage), viewModel);
 
@@ -124,6 +127,22 @@ public sealed partial class MainWindow : Window
             RequestedTheme = RootGrid.ActualTheme,
         };
         await dialog.ShowAsync();
+    }
+
+    public CrashPromptViewModel CrashPrompt { get; }
+
+    private async void OnCrashReviewClick(object sender, RoutedEventArgs e)
+    {
+        if (IsDialogOpen()) return;
+
+        ErrorReportViewModel report = CrashPrompt.CreateReport();
+        var dialog = new ErrorReportDialog(report)
+        {
+            XamlRoot = Content.XamlRoot,
+            RequestedTheme = RootGrid.ActualTheme,
+        };
+        await dialog.ShowAsync();
+        CrashPrompt.OnReportClosed(report);
     }
 
     // ShowAsync throws while another ContentDialog is open, and the title bar buttons are not

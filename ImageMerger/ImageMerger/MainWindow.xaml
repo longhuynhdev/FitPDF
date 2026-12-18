@@ -66,18 +66,60 @@
             </TitleBar.RightHeader>
         </TitleBar>
 
-        <!-- Window level, so a failed feedback send can be retried from any page after its dialog closed -->
-        <InfoBar
-            x:Uid="Feedback_Failed"
-            Grid.Row="1"
-            Margin="16,4,16,8"
-            Closed="{x:Bind Feedback.DiscardFailed}"
-            IsOpen="{x:Bind Feedback.IsFailureOpen, Mode=OneWay}"
-            Severity="Warning">
-            <InfoBar.ActionButton>
-                <Button x:Uid="Feedback_RetryButton" Command="{x:Bind Feedback.RetryCommand}" />
-            </InfoBar.ActionButton>
-        </InfoBar>
+        <StackPanel Grid.Row="1">
+            <!-- Window level, so a failed feedback send can be retried from any page after its dialog closed -->
+            <InfoBar
+                x:Uid="Feedback_Failed"
+                Margin="16,4,16,8"
+                Closed="{x:Bind Feedback.DiscardFailed}"
+                IsOpen="{x:Bind Feedback.IsFailureOpen, Mode=OneWay}"
+                Severity="Warning">
+                <InfoBar.ActionButton>
+                    <Button x:Uid="Feedback_RetryButton" Command="{x:Bind Feedback.RetryCommand}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
+            <!--
+              CloseButtonClick, not Closed: hiding after a failed send must not count as declining.
+              Everything sits in Content because InfoBar always puts Content on its own row below
+              Title/Message/ActionButton, which pushed "Don't ask again" onto a second line.
+            -->
+            <InfoBar
+                x:Name="CrashPromptBar"
+                Margin="16,4,16,8"
+                CloseButtonClick="{x:Bind CrashPrompt.MarkHandled}"
+                IsOpen="{x:Bind CrashPrompt.IsOpen, Mode=OneWay}"
+                Severity="Warning">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        x:Uid="CrashPrompt_Title"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource McoBodyStrongTextStyle}" />
+                    <TextBlock
+                        x:Uid="CrashPrompt_Message"
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource McoBodyTextStyle}"
+                        TextWrapping="Wrap" />
+                    <Button
+                        x:Uid="CrashPrompt_ReviewButton"
+                        Grid.Column="2"
+                        VerticalAlignment="Center"
+                        Click="OnCrashReviewClick" />
+                    <HyperlinkButton
+                        x:Uid="CrashPrompt_TurnOffLink"
+                        Grid.Column="3"
+                        VerticalAlignment="Center"
+                        Command="{x:Bind CrashPrompt.TurnOffCommand}" />
+                </Grid>
+            </InfoBar>
+        </StackPanel>
 
         <Frame x:Name="RootFrame" Grid.Row="2" />
     </Grid>

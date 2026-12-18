@@ -9,7 +9,8 @@ namespace ImageMerger.Views;
 /// <summary>Feedback form. Send shows a thank-you note and closes shortly after; sending continues in the background.</summary>
 public sealed partial class FeedbackDialog : ContentDialog
 {
-    private static readonly TimeSpan ThanksDuration = TimeSpan.FromSeconds(1.5);
+    // Shared with ErrorReportDialog so both thank-you notes stay up equally long.
+    internal static readonly TimeSpan ThanksDuration = TimeSpan.FromSeconds(3);
 
     public FeedbackDialog(FeedbackViewModel viewModel)
     {

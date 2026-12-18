@@ -46,6 +46,17 @@ public sealed partial class SettingsViewModel : BindableBase
 
     public RelayCommand RestartCommand { get; }
 
+    public bool AskToSendCrashLogs
+    {
+        get => _settings.AskToSendCrashLogs;
+        set
+        {
+            if (_settings.AskToSendCrashLogs == value) return;
+            _settings.AskToSendCrashLogs = value;
+            OnPropertyChanged();
+        }
+    }
+
     public string VersionText => Localizer.Format("Settings_Version", App.Version);
 
     private void OnThemeChosen(ChoiceViewModel choice)
