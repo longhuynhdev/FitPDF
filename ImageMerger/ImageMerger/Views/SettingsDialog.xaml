@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentDialog
+    x:Class="ImageMerger.Views.SettingsDialog"
+    x:Uid="Settings_Dialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="using:ImageMerger.Helpers"
+    xmlns:vm="using:ImageMerger.ViewModels"
+    DefaultButton="Close"
+    Style="{StaticResource DefaultContentDialogStyle}">
+
+    <!-- Fixed width, so opening the restart InfoBar doesn't resize the dialog sideways -->
+    <StackPanel Width="460" Spacing="20">
+        <StackPanel Spacing="8">
+            <TextBlock x:Uid="Settings_ThemeHeader" Style="{StaticResource McoBodyStrongTextStyle}" />
+            <ItemsRepeater
+                x:Uid="Settings_ThemeChoices"
+                helpers:ArrowKeyFocus.IsEnabled="True"
+                ItemsSource="{x:Bind ViewModel.ThemeChoices}">
+                <ItemsRepeater.Layout>
+                    <StackLayout Orientation="Horizontal" Spacing="6" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <!-- IsChecked OneTime: see ChoiceViewModel -->
+                    <DataTemplate x:DataType="vm:ChoiceViewModel">
+                        <RadioButton
+                            MinWidth="120"
+                            Command="{x:Bind SelectCommand}"
+                            Content="{x:Bind Label}"
+                            GroupName="Theme"
+                            IsChecked="{x:Bind IsSelected, Mode=OneTime}"
+                            Style="{StaticResource McoChipRadioButtonStyle}" />
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+        </StackPanel>
+
+        <StackPanel Spacing="8">
+            <TextBlock x:Uid="Settings_LanguageHeader" Style="{StaticResource McoBodyStrongTextStyle}" />
+            <ItemsRepeater
+                x:Uid="Settings_LanguageChoices"
+                helpers:ArrowKeyFocus.IsEnabled="True"
+                ItemsSource="{x:Bind ViewModel.LanguageChoices}">
+                <ItemsRepeater.Layout>
+                    <StackLayout Orientation="Horizontal" Spacing="6" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ChoiceViewModel">
+                        <RadioButton
+                            MinWidth="120"
+                            Command="{x:Bind SelectCommand}"
+                            Content="{x:Bind Label}"
+                            GroupName="Language"
+                            IsChecked="{x:Bind IsSelected, Mode=OneTime}"
+                            Style="{StaticResource McoChipRadioButtonStyle}" />
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+            <InfoBar
+                x:Uid="Settings_RestartInfo"
+                IsClosable="False"
+                IsOpen="{x:Bind ViewModel.IsRestartNeeded, Mode=OneWay}"
+                Severity="Informational">
+                <InfoBar.ActionButton>
+                    <Button x:Uid="Settings_RestartButton" Command="{x:Bind ViewModel.RestartCommand}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+        </StackPanel>
+
+        <TextBlock
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            IsTextSelectionEnabled="True"
+            Style="{StaticResource McoCaptionTextStyle}"
+            Text="{x:Bind ViewModel.VersionText}" />
+    </StackPanel>
+</ContentDialog>

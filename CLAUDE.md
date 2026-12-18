@@ -172,7 +172,7 @@ ImageMerger/                         // thư mục solution, chứa ImageMerger.
     │   ├─ PreviewDialog.xaml        // xem trước bố cục, chọn khổ trang
     │   ├─ ZoomDialog.xaml           // bấm thumbnail: xem ảnh to, chuyển trang, xoay, cắt
     │   ├─ CropOverlay.xaml          // khung cắt ảnh tự viết (không dùng thư viện)
-    │   └─ SettingsPage.xaml         // trang Cài đặt (nút bánh răng trên thanh tiêu đề)
+    │   └─ SettingsDialog.xaml       // hộp thoại Cài đặt (nút bánh răng trên thanh tiêu đề)
     └─ Strings/{vi-VN,en-US}/Resources.resw  // chuỗi hiển thị
 ```
 

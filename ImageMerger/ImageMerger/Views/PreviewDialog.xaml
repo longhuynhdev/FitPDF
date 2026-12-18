@@ -26,12 +26,13 @@
                     MinItemWidth="100" />
             </ItemsRepeater.Layout>
             <ItemsRepeater.ItemTemplate>
+                <!-- IsChecked OneTime: these choices are shared with MainPage and outlive this dialog, see ChoiceViewModel -->
                 <DataTemplate x:DataType="vm:ChoiceViewModel">
                     <RadioButton
                         Command="{x:Bind SelectCommand}"
                         Content="{x:Bind Label}"
                         GroupName="PreviewPageMode"
-                        IsChecked="{x:Bind IsSelected, Mode=OneWay}"
+                        IsChecked="{x:Bind IsSelected, Mode=OneTime}"
                         Style="{StaticResource McoChipRadioButtonStyle}" />
                 </DataTemplate>
             </ItemsRepeater.ItemTemplate>

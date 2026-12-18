@@ -11,7 +11,8 @@ using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Navigation;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Media;
 using Windows.Graphics;
 using Windows.Storage;
 
@@ -30,10 +31,14 @@ public sealed partial class MainWindow : Window
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(IntPtr hWnd);
 
-    private readonly SettingsViewModel _settingsViewModel;
+    private readonly SettingsService _settings;
+    // Applied by App at startup; it stays in effect until a restart even if the setting changes.
+    private readonly string _activeLanguage;
 
     public MainWindow(SettingsService settings)
     {
+        _settings = settings;
+        _activeLanguage = settings.Language;
         // Before InitializeComponent: the retry notice binds to it.
         Feedback = new FeedbackViewModel(new ReportClient(App.Version));
         InitializeComponent();
@@ -43,7 +48,6 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         ApplyTheme(settings.Theme);
-        _settingsViewModel = new SettingsViewModel(settings, ApplyTheme);
 
         AppWindow.SetIcon("Assets/AppIcon.ico");
         ResizeAndCenter();
@@ -84,13 +88,36 @@ public sealed partial class MainWindow : Window
         };
     }
 
-    private void OnSettingsClick(object sender, RoutedEventArgs e) =>
-        RootFrame.Navigate(typeof(SettingsPage), _settingsViewModel);
+    // Dialogs live in the popup layer and don't inherit RootGrid's theme, so an open one (Settings) follows here.
+    private void OnRootThemeChanged(FrameworkElement sender, object args)
+    {
+        if (sender.XamlRoot is not XamlRoot root) return;
+
+        foreach (Popup popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(root))
+        {
+            if (popup.Child is ContentDialog dialog) dialog.RequestedTheme = sender.ActualTheme;
+        }
+    }
+
+    // A new view model per opening: a closed dialog's bindings stay subscribed to it until GC.
+    private async void OnSettingsClick(object sender, RoutedEventArgs e)
+    {
+        if (IsDialogOpen()) return;
+
+        var dialog = new SettingsDialog(new SettingsViewModel(_settings, _activeLanguage, ApplyTheme))
+        {
+            XamlRoot = Content.XamlRoot,
+            RequestedTheme = RootGrid.ActualTheme,
+        };
+        await dialog.ShowAsync();
+    }
 
     public FeedbackViewModel Feedback { get; }
 
     private async void OnFeedbackClick(object sender, RoutedEventArgs e)
     {
+        if (IsDialogOpen()) return;
+
         var dialog = new FeedbackDialog(Feedback)
         {
             XamlRoot = Content.XamlRoot,
@@ -99,17 +126,10 @@ public sealed partial class MainWindow : Window
         await dialog.ShowAsync();
     }
 
-    private void OnBackRequested(TitleBar sender, object args)
-    {
-        if (RootFrame.CanGoBack) RootFrame.GoBack();
-    }
-
-    private void OnFrameNavigated(object sender, NavigationEventArgs e)
-    {
-        bool isSettings = e.SourcePageType == typeof(SettingsPage);
-        AppTitleBar.IsBackButtonVisible = isSettings;
-        SettingsButton.Visibility = isSettings ? Visibility.Collapsed : Visibility.Visible;
-    }
+    // ShowAsync throws while another ContentDialog is open, and the title bar buttons are not
+    // guaranteed to be covered by a dialog opened from the page.
+    private bool IsDialogOpen() =>
+        VisualTreeHelper.GetOpenPopupsForXamlRoot(Content.XamlRoot).Any(popup => popup.Child is ContentDialog);
 
     private void ResizeAndCenter()
     {

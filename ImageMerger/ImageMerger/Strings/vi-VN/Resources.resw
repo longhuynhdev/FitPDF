@@ -689,8 +689,11 @@
   <data name="Settings_ThemeSystem" xml:space="preserve">
     <value>Theo Windows</value>
   </data>
-  <data name="Settings_Title.Text" xml:space="preserve">
+  <data name="Settings_Dialog.Title" xml:space="preserve">
     <value>Cài đặt</value>
+  </data>
+  <data name="Settings_Dialog.CloseButtonText" xml:space="preserve">
+    <value>Đóng</value>
   </data>
   <data name="Settings_Version" xml:space="preserve">
     <value>Phiên bản {0}</value>
@@ -806,13 +809,13 @@
   <data name="Feedback_CategoryChoices.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Loại góp ý</value>
   </data>
-  <data name="Feedback_CategoryIdea" xml:space="preserve">
+  <data name="Feedback_CategoryIdea.Content" xml:space="preserve">
     <value>Góp ý</value>
   </data>
-  <data name="Feedback_CategoryBug" xml:space="preserve">
+  <data name="Feedback_CategoryBug.Content" xml:space="preserve">
     <value>Báo lỗi</value>
   </data>
-  <data name="Feedback_CategoryOther" xml:space="preserve">
+  <data name="Feedback_CategoryOther.Content" xml:space="preserve">
     <value>Khác</value>
   </data>
   <data name="Feedback_Failed.Title" xml:space="preserve">

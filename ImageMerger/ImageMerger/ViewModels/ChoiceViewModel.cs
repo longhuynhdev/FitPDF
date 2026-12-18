@@ -3,9 +3,12 @@ using ImageMerger.Helpers;
 namespace ImageMerger.ViewModels;
 
 /// <summary>
-/// Single-select chip option: <c>IsChecked</c> bound OneWay, clicks routed through <see cref="SelectCommand"/>.
+/// Single-select chip option: clicks routed through <see cref="SelectCommand"/>.
 /// Not TwoWay: writing back from inside the IsChecked change callback re-sets IsChecked on the same
 /// RadioButton (and the owner may switch the app theme there), which WinUI can fail with E_FAIL.
+/// Bind <c>IsChecked</c> OneWay only from a view that lives as long as these choices. A dialog binds it
+/// OneTime: a closed dialog's x:Bind listeners stay subscribed until GC, and a later change would set
+/// IsChecked on its detached RadioButtons, which WinUI can also fail with E_FAIL.
 /// </summary>
 public sealed partial class ChoiceViewModel : BindableBase
 {

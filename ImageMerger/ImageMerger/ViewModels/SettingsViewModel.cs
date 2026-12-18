@@ -4,18 +4,19 @@ using Microsoft.Windows.AppLifecycle;
 
 namespace ImageMerger.ViewModels;
 
+/// <summary>One instance per Settings dialog, so a closed dialog's bindings never see later changes.</summary>
 public sealed partial class SettingsViewModel : BindableBase
 {
     private readonly SettingsService _settings;
     private readonly Action<AppTheme> _applyTheme;
-    // The language in effect: x:Uid strings are resolved when pages load, so a change only shows after a restart.
+    // x:Uid strings are resolved when views load, so a language change only shows after a restart.
     private readonly string _activeLanguage;
 
-    public SettingsViewModel(SettingsService settings, Action<AppTheme> applyTheme)
+    public SettingsViewModel(SettingsService settings, string activeLanguage, Action<AppTheme> applyTheme)
     {
         _settings = settings;
         _applyTheme = applyTheme;
-        _activeLanguage = settings.Language;
+        _activeLanguage = activeLanguage;
 
         // Order matches AppTheme enum values.
         ThemeChoices = (ChoiceViewModel[])
