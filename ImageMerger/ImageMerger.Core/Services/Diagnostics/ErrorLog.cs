@@ -19,21 +19,26 @@ public static class ErrorLog
     private static string _appVersion = "";
     private static Exception? _lastWritten;
 
+    public static string? LogDirectory => _directory;
+
     public static void Initialize(string directory, string appVersion)
     {
         _directory = directory;
         _appVersion = appVersion;
     }
 
-    /// <summary>Synchronous on purpose: a crashing process may end before any awaited write completes. Never throws.</summary>
-    public static void Write(Exception exception, string source, bool isFatal)
+    /// <summary>
+    /// Synchronous on purpose: a crashing process may end before any awaited write completes. Never throws.
+    /// Returns the file written, or null when nothing was written.
+    /// </summary>
+    public static string? Write(Exception exception, string source, bool isFatal)
     {
-        if (_directory is null) return;
+        if (_directory is null) return null;
 
         lock (Gate)
         {
             // A crash can be reported by more than one handler; keep a single file for it.
-            if (ReferenceEquals(exception, _lastWritten)) return;
+            if (ReferenceEquals(exception, _lastWritten)) return null;
             _lastWritten = exception;
 
             try
@@ -44,12 +49,15 @@ public static class ErrorLog
                 string fileName = $"{prefix}{now.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture)}.txt";
                 string text = ErrorReportSanitizer.Sanitize(
                     Format(exception, source, isFatal, now), Environment.UserName, Environment.MachineName);
-                File.WriteAllText(Path.Combine(_directory, fileName), text, Encoding.UTF8);
+                string path = Path.Combine(_directory, fileName);
+                File.WriteAllText(path, text, Encoding.UTF8);
                 DeleteOldFiles(prefix);
+                return path;
             }
             catch (Exception)
             {
                 // Logging must never cause a second failure, least of all inside a crash handler.
+                return null;
             }
         }
     }

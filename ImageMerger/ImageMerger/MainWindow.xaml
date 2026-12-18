@@ -7,8 +7,12 @@
     xmlns:local="using:ImageMerger"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
-    <Grid x:Name="RootGrid" Background="{ThemeResource McoSurfaceBrush}">
+    <Grid
+        x:Name="RootGrid"
+        ActualThemeChanged="OnRootThemeChanged"
+        Background="{ThemeResource McoSurfaceBrush}">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
@@ -17,32 +21,106 @@
             x:Name="AppTitleBar"
             x:Uid="AppTitleBar"
             Height="{StaticResource McoTitleBarHeight}"
-            Background="{ThemeResource McoSurfaceBrush}"
-            BackRequested="OnBackRequested">
+            Background="{ThemeResource McoSurfaceBrush}">
+            <TitleBar.Resources>
+                <!--
+                  Default 48 px gap before the caption buttons pushed the header past the export panel's
+                  left border on narrow windows (360 px panel) in English. The free title bar on the left still drags.
+                -->
+                <x:Double x:Key="TitleBarMinDragRegionWidth">8</x:Double>
+            </TitleBar.Resources>
             <TitleBar.IconSource>
                 <ImageIconSource ImageSource="Assets/AppIcon.ico" />
             </TitleBar.IconSource>
             <TitleBar.RightHeader>
-                <Button
-                    x:Name="SettingsButton"
-                    x:Uid="TitleBar_SettingsButton"
-                    Height="32"
-                    MinHeight="0"
+                <StackPanel
                     Margin="0,0,4,0"
-                    Padding="10,0"
-                    Click="OnSettingsClick"
-                    Style="{StaticResource McoButtonStyle}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon FontSize="14" Glyph="&#xE713;" />
-                        <TextBlock x:Uid="TitleBar_SettingsText" />
-                    </StackPanel>
-                </Button>
+                    Orientation="Horizontal"
+                    Spacing="4">
+                    <!-- Settings first: it is the one users should notice -->
+                    <Button
+                        x:Uid="TitleBar_SettingsButton"
+                        Height="32"
+                        MinHeight="0"
+                        Padding="10,0"
+                        Click="OnSettingsClick"
+                        Style="{StaticResource McoButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon FontSize="14" Glyph="&#xE713;" />
+                            <TextBlock x:Uid="TitleBar_SettingsText" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Uid="TitleBar_FeedbackButton"
+                        Height="32"
+                        MinHeight="0"
+                        Padding="10,0"
+                        Click="OnFeedbackClick"
+                        Style="{StaticResource McoButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon FontSize="14" Glyph="&#xED15;" />
+                            <TextBlock x:Uid="TitleBar_FeedbackText" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
             </TitleBar.RightHeader>
         </TitleBar>
 
-        <Frame
-            x:Name="RootFrame"
-            Grid.Row="1"
-            Navigated="OnFrameNavigated" />
+        <StackPanel Grid.Row="1">
+            <!-- Window level, so a failed feedback send can be retried from any page after its dialog closed -->
+            <InfoBar
+                x:Uid="Feedback_Failed"
+                Margin="16,4,16,8"
+                Closed="{x:Bind Feedback.DiscardFailed}"
+                IsOpen="{x:Bind Feedback.IsFailureOpen, Mode=OneWay}"
+                Severity="Warning">
+                <InfoBar.ActionButton>
+                    <Button x:Uid="Feedback_RetryButton" Command="{x:Bind Feedback.RetryCommand}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
+            <!--
+              CloseButtonClick, not Closed: hiding after a failed send must not count as declining.
+              Everything sits in Content because InfoBar always puts Content on its own row below
+              Title/Message/ActionButton, which pushed "Don't ask again" onto a second line.
+            -->
+            <InfoBar
+                x:Name="CrashPromptBar"
+                Margin="16,4,16,8"
+                CloseButtonClick="{x:Bind CrashPrompt.MarkHandled}"
+                IsOpen="{x:Bind CrashPrompt.IsOpen, Mode=OneWay}"
+                Severity="Warning">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        x:Uid="CrashPrompt_Title"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource McoBodyStrongTextStyle}" />
+                    <TextBlock
+                        x:Uid="CrashPrompt_Message"
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource McoBodyTextStyle}"
+                        TextWrapping="Wrap" />
+                    <Button
+                        x:Uid="CrashPrompt_ReviewButton"
+                        Grid.Column="2"
+                        VerticalAlignment="Center"
+                        Click="OnCrashReviewClick" />
+                    <HyperlinkButton
+                        x:Uid="CrashPrompt_TurnOffLink"
+                        Grid.Column="3"
+                        VerticalAlignment="Center"
+                        Command="{x:Bind CrashPrompt.TurnOffCommand}" />
+                </Grid>
+            </InfoBar>
+        </StackPanel>
+
+        <Frame x:Name="RootFrame" Grid.Row="2" />
     </Grid>
 </Window>

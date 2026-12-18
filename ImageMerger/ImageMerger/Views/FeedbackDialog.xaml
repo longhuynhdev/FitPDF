@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentDialog
+    x:Class="ImageMerger.Views.FeedbackDialog"
+    x:Uid="Feedback_Dialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="using:ImageMerger.Helpers"
+    DefaultButton="Primary"
+    IsPrimaryButtonEnabled="False"
+    PrimaryButtonClick="OnSendClick"
+    Style="{StaticResource DefaultContentDialogStyle}">
+
+    <!-- A plain form read once on Send: every opening is a new dialog, so nothing here is bound to shared state -->
+    <Grid Width="460">
+        <StackPanel x:Name="Form" Spacing="12">
+            <StackPanel Spacing="8">
+                <TextBlock x:Uid="Feedback_CategoryLabel" Style="{StaticResource McoBodyStrongTextStyle}" />
+                <Grid
+                    x:Uid="Feedback_CategoryChoices"
+                    helpers:ArrowKeyFocus.IsEnabled="True"
+                    ColumnSpacing="6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <RadioButton
+                        x:Uid="Feedback_CategoryIdea"
+                        GroupName="FeedbackCategory"
+                        IsChecked="True"
+                        Style="{StaticResource McoChipRadioButtonStyle}" />
+                    <RadioButton
+                        x:Name="BugChoice"
+                        x:Uid="Feedback_CategoryBug"
+                        Grid.Column="1"
+                        GroupName="FeedbackCategory"
+                        Style="{StaticResource McoChipRadioButtonStyle}" />
+                    <RadioButton
+                        x:Name="OtherChoice"
+                        x:Uid="Feedback_CategoryOther"
+                        Grid.Column="2"
+                        GroupName="FeedbackCategory"
+                        Style="{StaticResource McoChipRadioButtonStyle}" />
+                </Grid>
+            </StackPanel>
+
+            <TextBox
+                x:Name="MessageText"
+                x:Uid="Feedback_MessageBox"
+                Height="160"
+                AcceptsReturn="True"
+                MaxLength="{x:Bind ViewModel.MaxMessageLength}"
+                TextChanged="OnMessageChanged"
+                TextWrapping="Wrap" />
+            <TextBox
+                x:Name="ContactText"
+                x:Uid="Feedback_ContactBox"
+                MaxLength="{x:Bind ViewModel.MaxContactLength}" />
+        </StackPanel>
+
+        <InfoBar
+            x:Name="ThanksBar"
+            x:Uid="Feedback_Thanks"
+            IsClosable="False"
+            Severity="Success" />
+    </Grid>
+</ContentDialog>

@@ -172,7 +172,7 @@ ImageMerger/                         // thư mục solution, chứa ImageMerger.
     │   ├─ PreviewDialog.xaml        // xem trước bố cục, chọn khổ trang
     │   ├─ ZoomDialog.xaml           // bấm thumbnail: xem ảnh to, chuyển trang, xoay, cắt
     │   ├─ CropOverlay.xaml          // khung cắt ảnh tự viết (không dùng thư viện)
-    │   └─ SettingsPage.xaml         // trang Cài đặt (nút bánh răng trên thanh tiêu đề)
+    │   └─ SettingsDialog.xaml       // hộp thoại Cài đặt (nút bánh răng trên thanh tiêu đề)
     └─ Strings/{vi-VN,en-US}/Resources.resw  // chuỗi hiển thị
 ```
 
@@ -195,6 +195,7 @@ Namespace giữ như cũ (`ImageMerger.Models`, `ImageMerger.Services...`, `Imag
 - Đặt tên: class/method dùng `PascalCase`, field private dùng `_camelCase`, file XAML trùng tên class.
 - Chuỗi hiển thị nằm trong `Strings/vi-VN/Resources.resw` và `Strings/en-US/Resources.resw` (thêm chuỗi mới thì thêm vào **cả hai** file). XAML dùng `x:Uid`, code dùng `Localizer`. Không viết chữ hiển thị cứng trong XAML hay C#. Core không chứa chữ hiển thị: trả mã lỗi để app dịch.
 - Comment trong code viết bằng **tiếng Anh**, cô đọng; chỉ giải thích *tại sao* (ràng buộc kỹ thuật, bẫy dễ gặp, quyết định không hiển nhiên). Không comment nhắc lại điều code đã rõ, không viết giải thích học WinUI hay tham chiếu phase/tài liệu (`BUILD_PLAN`, `DESIGN_SPEC`) trong code.
+- **Lỗi CsWinRT1032** (project app): collection expression `[...]` gán vào interface chỉ đọc (`IReadOnlyList<T>`, `IEnumerable<T>`...) không build được. Luôn ghi rõ kiểu cụ thể: `(string[])[a, b]` hoặc `new List<T> { ... }`. Kiểm tra điều này ngay khi viết code, đừng đợi build báo lỗi.
 
 ---
 
@@ -228,3 +229,4 @@ Chạy và debug bằng **Visual Studio** (bản hỗ trợ .NET 10, đã cài w
 2. Mỗi phase xong phải **build được và chạy được**. Đánh dấu `[x]` vào các task đã xong trong `BUILD_PLAN.md`.
 3. Trước khi thay đổi kiến trúc hoặc thêm package, **hỏi tôi trước**.
 4. Thay đổi nhỏ và có thể review được. Không viết lại cả file khi chỉ cần sửa vài dòng.
+5. **Sửa UI (XAML, bố cục, chuỗi hiển thị) thì kiểm tra bằng `winapp ui`**: chạy app (`winapp run . --detach --json` trong thư mục project app), mở đúng màn hình hoặc dialog vừa sửa, chụp màn hình và xem ảnh trước khi báo xong. Build qua chưa đủ: lỗi tràn mép, xuống dòng, lệch căn chỉ thấy được trên ảnh. Máy chưa bật Windows Sandbox nên chạy local; tắt app mình đã mở, và để ảnh chụp ngoài repo.

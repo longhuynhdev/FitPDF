@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using ImageMerger.Helpers;
 using ImageMerger.Services;
-using ImageMerger.Services.Diagnostics;
 using ImageMerger.Services.PhoneReceive;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Media;
@@ -192,10 +191,9 @@ public sealed partial class PhoneReceiveViewModel : BindableBase
             await _startTask;
             await _server.StopAsync();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             // Still reset the UI: the token dies with the app, and leaving the receiving state stuck would be worse.
-            ErrorLog.Write(ex, "Stop phone receive server", isFatal: false);
         }
         IsRunning = false;
         _connectionHelpTimer.Stop();

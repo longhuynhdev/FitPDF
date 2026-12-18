@@ -425,6 +425,12 @@
   <data name="Main_PageList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Page list</value>
   </data>
+  <data name="Main_PasteMenu.Text" xml:space="preserve">
+    <value>Paste images</value>
+  </data>
+  <data name="Main_PasteMenu.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+V</value>
+  </data>
   <data name="Main_PasteFailed" xml:space="preserve">
     <value>Couldn't paste the image</value>
   </data>
@@ -683,8 +689,11 @@
   <data name="Settings_ThemeSystem" xml:space="preserve">
     <value>Same as Windows</value>
   </data>
-  <data name="Settings_Title.Text" xml:space="preserve">
+  <data name="Settings_Dialog.Title" xml:space="preserve">
     <value>Settings</value>
+  </data>
+  <data name="Settings_Dialog.CloseButtonText" xml:space="preserve">
+    <value>Close</value>
   </data>
   <data name="Settings_Version" xml:space="preserve">
     <value>Version {0}</value>
@@ -754,5 +763,122 @@
   </data>
   <data name="Zoom_DeleteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Shortcut: Delete</value>
+  </data>
+  <data name="TitleBar_FeedbackButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Feedback</value>
+  </data>
+  <data name="TitleBar_FeedbackButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Send feedback to the developer</value>
+  </data>
+  <data name="TitleBar_FeedbackText.Text" xml:space="preserve">
+    <value>Feedback</value>
+  </data>
+  <data name="Feedback_Dialog.Title" xml:space="preserve">
+    <value>Feedback for FitPDF</value>
+  </data>
+  <data name="Feedback_Dialog.PrimaryButtonText" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Feedback_Dialog.CloseButtonText" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Feedback_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Feedback_MessageBox.Header" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Feedback_MessageBox.PlaceholderText" xml:space="preserve">
+    <value>For example: a feature you need, a bug you hit, something hard to use…</value>
+  </data>
+  <data name="Feedback_ContactBox.Header" xml:space="preserve">
+    <value>Email or phone number (optional)</value>
+  </data>
+  <data name="Feedback_ContactBox.PlaceholderText" xml:space="preserve">
+    <value>So the developer can reply if needed</value>
+  </data>
+  <data name="Feedback_Thanks.Title" xml:space="preserve">
+    <value>Thank you!</value>
+  </data>
+  <data name="Feedback_Thanks.Message" xml:space="preserve">
+    <value>Your feedback is on its way to the developer.</value>
+  </data>
+  <data name="Feedback_CategoryLabel.Text" xml:space="preserve">
+    <value>What are you sending?</value>
+  </data>
+  <data name="Feedback_CategoryChoices.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Feedback type</value>
+  </data>
+  <data name="Feedback_CategoryIdea.Content" xml:space="preserve">
+    <value>Suggestion</value>
+  </data>
+  <data name="Feedback_CategoryBug.Content" xml:space="preserve">
+    <value>Bug report</value>
+  </data>
+  <data name="Feedback_CategoryOther.Content" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="Feedback_Failed.Title" xml:space="preserve">
+    <value>Feedback not sent</value>
+  </data>
+  <data name="Feedback_Failed.Message" xml:space="preserve">
+    <value>Check your network connection, then click Send again. What you wrote is kept.</value>
+  </data>
+  <data name="Feedback_RetryButton.Content" xml:space="preserve">
+    <value>Send again</value>
+  </data>
+  <data name="CrashPrompt_ReviewButton.Content" xml:space="preserve">
+    <value>Review and send</value>
+  </data>
+  <data name="CrashPrompt_TurnOffLink.Content" xml:space="preserve">
+    <value>Don't ask again</value>
+  </data>
+  <data name="ErrorReport_Dialog.Title" xml:space="preserve">
+    <value>Send error details</value>
+  </data>
+  <data name="ErrorReport_Dialog.PrimaryButtonText" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="ErrorReport_Dialog.CloseButtonText" xml:space="preserve">
+    <value>Don't send</value>
+  </data>
+  <data name="ErrorReport_NoteBox.Header" xml:space="preserve">
+    <value>What were you doing at the time? (optional)</value>
+  </data>
+  <data name="ErrorReport_NoteBox.PlaceholderText" xml:space="preserve">
+    <value>For example: exporting a PDF of 30 phone photos</value>
+  </data>
+  <data name="ErrorReport_Thanks.Title" xml:space="preserve">
+    <value>Thank you!</value>
+  </data>
+  <data name="ErrorReport_Thanks.Message" xml:space="preserve">
+    <value>The error details are being sent to the developer.</value>
+  </data>
+  <data name="ErrorReport_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Export_ReportErrorButton.Content" xml:space="preserve">
+    <value>Report this error to the developer</value>
+  </data>
+  <data name="Settings_CrashLogsHeader.Text" xml:space="preserve">
+    <value>Error reports</value>
+  </data>
+  <data name="Settings_CrashLogsToggle.Header" xml:space="preserve">
+    <value>Ask to send error details after the app closes unexpectedly</value>
+  </data>
+  <data name="CrashPrompt_Title.Text" xml:space="preserve">
+    <value>FitPDF closed unexpectedly last time</value>
+  </data>
+  <data name="CrashPrompt_Message.Text" xml:space="preserve">
+    <value>Send the error details so the developer can fix it?</value>
+  </data>
+  <data name="ErrorReport_NoFiles.Text" xml:space="preserve">
+    <value>• Your images and PDF files are not sent.</value>
+  </data>
+  <data name="ErrorReport_NoPersonal.Text" xml:space="preserve">
+    <value>• File and folder paths, user name and computer name are removed.</value>
+  </data>
+  <data name="ErrorReport_LogLabel.Text" xml:space="preserve">
+    <value>Details to send</value>
   </data>
 </root>

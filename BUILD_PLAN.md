@@ -343,19 +343,24 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
   - `ErrorLog` (Core, `Services/Diagnostics/`): mỗi lỗi một file trong `LocalFolder\ErrorLogs`. Crash là `crash-*.txt`, lỗi đã bắt được là `error-*.txt`, giữ 5 file mỗi loại. Ghi đồng bộ, không bao giờ ném lỗi.
   - Nội dung: thời gian, nguồn lỗi, phiên bản app, Windows, kiến trúc, HResult, `Exception.ToString()`.
 - [x] Lọc dữ liệu cá nhân khỏi log (`ErrorReportSanitizer`): đường dẫn tuyệt đối (ổ đĩa và UNC) thành `<path>.đuôi`, tên user, tên máy. Tên file **không kèm đường dẫn** trong message (ví dụ lỗi của `PdfExporter`) chưa lọc được: người dùng sẽ thấy nguyên văn trước khi gửi.
-- [x] Bắt lỗi tại chỗ ở những nơi nghi gây crash (ghi `error-*.txt`, app chạy tiếp): copy địa chỉ trong dialog điện thoại (clipboard bị app khác giữ), mở picker thêm ảnh, mở picker lưu file, kéo thả file, dừng server nhận ảnh. Lỗi khi xuất PDF (đã bắt từ trước) giờ cũng được ghi log.
+- [x] Bắt lỗi tại chỗ ở những nơi nghi gây crash (app chạy tiếp): copy địa chỉ trong dialog điện thoại (clipboard bị app khác giữ), mở picker thêm ảnh, mở picker lưu file, kéo thả file, dừng server nhận ảnh.
+  - Chỉ **lỗi xuất PDF** ghi `error-*.txt`. Các chỗ còn lại và lỗi mạng khi gửi báo cáo **không ghi log** nữa: do máy user, dev không sửa được, lại đẩy lỗi thật ra khỏi thư mục (giữ 5 file).
 - [ ] Unit test cho `ErrorReportSanitizer` (làm cùng C5).
-- [ ] Lần mở sau có log chưa gửi: dialog "Lần trước ứng dụng bị tắt đột ngột…" với các nút [Xem nội dung] [Sao chép] [Bỏ qua].
+- [x] Lần mở sau có **crash** chưa hỏi: InfoBar "Lần trước FitPDF bị tắt đột ngột" với [Xem và gửi], link "Không hỏi lại" và nút ✕. *Đã build, chưa chạy thử.*
+  - Chỉ hỏi về `crash-*.txt`. Mốc là tên file crash mới nhất đã gửi hoặc đã từ chối (`LastHandledCrashLog` trong LocalSettings); có crash mới hơn mốc thì hỏi lại. Nhiều crash gộp thành một báo cáo.
+  - "Không hỏi lại" tắt `AskToSendCrashLogs`; bật lại bằng toggle "Báo lỗi" trong Cài đặt.
+  - `ErrorReportDialog` hiện nguyên văn log, có ô tuỳ chọn "Lúc đó bạn đang làm gì?".
+- [x] Xuất PDF lỗi không rõ nguyên nhân: InfoBar kết quả có nút "Gửi báo lỗi cho nhà phát triển", mở cùng `ErrorReportDialog`. Gửi xong thì ẩn nút. *Đã build, chưa chạy thử.*
 
 **E2. Endpoint**
 - [x] Lambda + SAM template: giới hạn kích thước request (body 1 MB, giới hạn từng trường), kiểm tra schema, không đọc IP, không log body, log giữ 14 ngày.
 - [ ] Trần chi phí: tài khoản mới chỉ có quota 10 nên đang deploy với `ReservedConcurrency=0` (quota tài khoản là trần); đổi lại 2 khi quota tăng. Tạo AWS Budget bằng tay. **Chưa có rate limit theo IP** (Function URL không hỗ trợ).
 - [x] Deploy (`ap-southeast-1`), gửi thử bằng HTTP client: 200 và tin nhắn tới Telegram. SAM tự thêm đủ quyền cho Function URL.
-- [ ] App đọc `api.json` để lấy URL gửi báo cáo (có URL dự phòng trong app, timeout ngắn).
-- [ ] Nút "Gửi" trong dialog. Không có mạng: báo và giữ log để hỏi lại lần sau.
+- [x] App đọc `api.json` để lấy URL gửi báo cáo (có URL dự phòng trong app, timeout ngắn). `ReportClient` (Core, `Services/Diagnostics/`), cache 5 phút, chỉ nhận URL https.
+- [x] Nút "Gửi" trong dialog (`ReportClient.SendErrorLogAsync`, `kind = "crash"`). Bấm Gửi là cảm ơn ngay (3 giây, bằng góp ý) rồi gửi nền. Crash gửi lỗi (mất mạng): giữ mốc cũ, lần mở sau hỏi lại, **không báo** trong lần chạy này. Lỗi xuất PDF gửi lỗi thì mất báo cáo đó (file log vẫn còn). *Chưa gửi thử thật.*
 
 **E3. Góp ý**
-- [ ] Form góp ý trong app, dùng chung endpoint. Trường liên hệ không bắt buộc.
+- [x] Form góp ý trong app, dùng chung endpoint. Trường liên hệ không bắt buộc. Nút "Góp ý" cạnh "Cài đặt" mở `FeedbackDialog`, gửi kèm phiên bản ứng dụng và hệ điều hành (không hiển thị giá trị). *Đã build, chưa chạy thử gửi thật.*
 
 **E4. Pháp lý và Store**
 - [ ] Privacy policy: thu thập gì, không thu thập gì, giữ bao lâu, cách yêu cầu xoá. Link trong app và trang Store.

@@ -1,6 +1,5 @@
 using System.Collections.Specialized;
 using ImageMerger.Helpers;
-using ImageMerger.Services.Diagnostics;
 using ImageMerger.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -9,6 +8,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
 using Windows.ApplicationModel.DataTransfer;
+using Windows.Foundation;
 using Windows.Storage;
 
 namespace ImageMerger.Views;
@@ -22,12 +22,15 @@ public sealed partial class MainPage : Page
         // Use handledEventsToo so Explorer drops still work when ListView handles drag events for reordering.
         RootGrid.AddHandler(DragOverEvent, new DragEventHandler(OnFilesDragOver), handledEventsToo: true);
         RootGrid.AddHandler(DropEvent, new DragEventHandler(OnFilesDrop), handledEventsToo: true);
+        // handledEventsToo: the row's own ContextFlyout marks the event handled before it reaches the root.
+        RootGrid.AddHandler(ContextRequestedEvent, new TypedEventHandler<UIElement, ContextRequestedEventArgs>(OnContextRequested), handledEventsToo: true);
     }
 
     public MainViewModel ViewModel { get; private set; } = null!;
 
     private ScrollViewer? _pageListScroller;
     private ImageItemViewModel? _draggedItem;
+    private int? _pasteInsertIndex;
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
@@ -162,10 +165,9 @@ public sealed partial class MainPage : Page
             IReadOnlyList<IStorageItem> storageItems = await e.DataView.GetStorageItemsAsync();
             RevealAdded(ViewModel.AddFiles(storageItems.Select(item => item.Path).ToList(), insertIndex: insertIndex));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             // The drag data belongs to the source app (Explorer, a browser, a zip viewer) and can fail to deliver.
-            ErrorLog.Write(ex, "Drop files", isFatal: false);
             ViewModel.ShowDropFailed();
         }
         finally
@@ -181,6 +183,18 @@ public sealed partial class MainPage : Page
 
         args.Handled = true;
         RevealAdded(await ViewModel.PasteAsync());
+    }
+
+    // Paste lands right after the row the menu was opened on (mouse or Shift+F10); anywhere else it appends.
+    private void OnContextRequested(UIElement sender, ContextRequestedEventArgs args) =>
+        _pasteInsertIndex = (args.OriginalSource as FrameworkElement)?.DataContext is ImageItemViewModel item
+            ? ViewModel.Items.IndexOf(item) + 1
+            : null;
+
+    private async void OnPasteMenuClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.Export.IsExporting) return;
+        RevealAdded(await ViewModel.PasteAsync(_pasteInsertIndex));
     }
 
     private bool IsDialogOpen() =>
@@ -243,6 +257,19 @@ public sealed partial class MainPage : Page
             RequestedTheme = ActualTheme,
         };
         await dialog.ShowAsync();
+    }
+
+    private async void OnReportExportErrorClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.Export.CreateErrorReport() is not ErrorReportViewModel report) return;
+
+        var dialog = new ErrorReportDialog(report)
+        {
+            XamlRoot = XamlRoot,
+            RequestedTheme = ActualTheme,
+        };
+        await dialog.ShowAsync();
+        ViewModel.Export.OnErrorReportClosed(report);
     }
 
     private async void OnPreviewClick(object sender, RoutedEventArgs e)

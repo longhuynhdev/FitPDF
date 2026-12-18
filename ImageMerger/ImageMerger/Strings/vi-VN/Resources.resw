@@ -425,6 +425,12 @@
   <data name="Main_PageList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Danh sách trang</value>
   </data>
+  <data name="Main_PasteMenu.Text" xml:space="preserve">
+    <value>Dán ảnh</value>
+  </data>
+  <data name="Main_PasteMenu.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+V</value>
+  </data>
   <data name="Main_PasteFailed" xml:space="preserve">
     <value>Không dán được ảnh</value>
   </data>
@@ -683,8 +689,11 @@
   <data name="Settings_ThemeSystem" xml:space="preserve">
     <value>Theo Windows</value>
   </data>
-  <data name="Settings_Title.Text" xml:space="preserve">
+  <data name="Settings_Dialog.Title" xml:space="preserve">
     <value>Cài đặt</value>
+  </data>
+  <data name="Settings_Dialog.CloseButtonText" xml:space="preserve">
+    <value>Đóng</value>
   </data>
   <data name="Settings_Version" xml:space="preserve">
     <value>Phiên bản {0}</value>
@@ -754,5 +763,122 @@
   </data>
   <data name="Zoom_DeleteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Phím tắt: Delete</value>
+  </data>
+  <data name="TitleBar_FeedbackButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Góp ý</value>
+  </data>
+  <data name="TitleBar_FeedbackButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Gửi góp ý cho nhà phát triển</value>
+  </data>
+  <data name="TitleBar_FeedbackText.Text" xml:space="preserve">
+    <value>Góp ý</value>
+  </data>
+  <data name="Feedback_Dialog.Title" xml:space="preserve">
+    <value>Góp ý cho FitPDF</value>
+  </data>
+  <data name="Feedback_Dialog.PrimaryButtonText" xml:space="preserve">
+    <value>Gửi</value>
+  </data>
+  <data name="Feedback_Dialog.CloseButtonText" xml:space="preserve">
+    <value>Huỷ</value>
+  </data>
+  <data name="Feedback_Close" xml:space="preserve">
+    <value>Đóng</value>
+  </data>
+  <data name="Feedback_MessageBox.Header" xml:space="preserve">
+    <value>Nội dung</value>
+  </data>
+  <data name="Feedback_MessageBox.PlaceholderText" xml:space="preserve">
+    <value>Ví dụ: tính năng bạn cần, lỗi bạn gặp, điều bạn thấy khó dùng…</value>
+  </data>
+  <data name="Feedback_ContactBox.Header" xml:space="preserve">
+    <value>Email hoặc số điện thoại (không bắt buộc)</value>
+  </data>
+  <data name="Feedback_ContactBox.PlaceholderText" xml:space="preserve">
+    <value>Để nhà phát triển liên hệ lại nếu cần</value>
+  </data>
+  <data name="Feedback_Thanks.Title" xml:space="preserve">
+    <value>Cảm ơn bạn!</value>
+  </data>
+  <data name="Feedback_Thanks.Message" xml:space="preserve">
+    <value>Góp ý của bạn đang được gửi tới nhà phát triển.</value>
+  </data>
+  <data name="Feedback_CategoryLabel.Text" xml:space="preserve">
+    <value>Bạn muốn gửi gì?</value>
+  </data>
+  <data name="Feedback_CategoryChoices.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Loại góp ý</value>
+  </data>
+  <data name="Feedback_CategoryIdea.Content" xml:space="preserve">
+    <value>Góp ý</value>
+  </data>
+  <data name="Feedback_CategoryBug.Content" xml:space="preserve">
+    <value>Báo lỗi</value>
+  </data>
+  <data name="Feedback_CategoryOther.Content" xml:space="preserve">
+    <value>Khác</value>
+  </data>
+  <data name="Feedback_Failed.Title" xml:space="preserve">
+    <value>Góp ý chưa gửi được</value>
+  </data>
+  <data name="Feedback_Failed.Message" xml:space="preserve">
+    <value>Hãy kiểm tra kết nối mạng rồi bấm Gửi lại. Nội dung bạn đã viết vẫn được giữ.</value>
+  </data>
+  <data name="Feedback_RetryButton.Content" xml:space="preserve">
+    <value>Gửi lại</value>
+  </data>
+  <data name="CrashPrompt_ReviewButton.Content" xml:space="preserve">
+    <value>Xem và gửi</value>
+  </data>
+  <data name="CrashPrompt_TurnOffLink.Content" xml:space="preserve">
+    <value>Không hỏi lại</value>
+  </data>
+  <data name="ErrorReport_Dialog.Title" xml:space="preserve">
+    <value>Gửi thông tin lỗi</value>
+  </data>
+  <data name="ErrorReport_Dialog.PrimaryButtonText" xml:space="preserve">
+    <value>Gửi</value>
+  </data>
+  <data name="ErrorReport_Dialog.CloseButtonText" xml:space="preserve">
+    <value>Không gửi</value>
+  </data>
+  <data name="ErrorReport_NoteBox.Header" xml:space="preserve">
+    <value>Lúc đó bạn đang làm gì? (không bắt buộc)</value>
+  </data>
+  <data name="ErrorReport_NoteBox.PlaceholderText" xml:space="preserve">
+    <value>Ví dụ: đang xuất PDF gồm 30 ảnh chụp từ điện thoại</value>
+  </data>
+  <data name="ErrorReport_Thanks.Title" xml:space="preserve">
+    <value>Cảm ơn bạn!</value>
+  </data>
+  <data name="ErrorReport_Thanks.Message" xml:space="preserve">
+    <value>Thông tin lỗi đang được gửi tới nhà phát triển.</value>
+  </data>
+  <data name="ErrorReport_Close" xml:space="preserve">
+    <value>Đóng</value>
+  </data>
+  <data name="Export_ReportErrorButton.Content" xml:space="preserve">
+    <value>Gửi báo lỗi cho nhà phát triển</value>
+  </data>
+  <data name="Settings_CrashLogsHeader.Text" xml:space="preserve">
+    <value>Báo lỗi</value>
+  </data>
+  <data name="Settings_CrashLogsToggle.Header" xml:space="preserve">
+    <value>Hỏi gửi thông tin lỗi khi ứng dụng bị tắt đột ngột</value>
+  </data>
+  <data name="CrashPrompt_Title.Text" xml:space="preserve">
+    <value>Lần trước FitPDF bị tắt đột ngột</value>
+  </data>
+  <data name="CrashPrompt_Message.Text" xml:space="preserve">
+    <value>Bạn có muốn gửi thông tin lỗi để nhà phát triển sửa không?</value>
+  </data>
+  <data name="ErrorReport_NoFiles.Text" xml:space="preserve">
+    <value>• Không gửi ảnh và file PDF của bạn.</value>
+  </data>
+  <data name="ErrorReport_NoPersonal.Text" xml:space="preserve">
+    <value>• Đã bỏ đường dẫn file và thư mục, tên người dùng, tên máy.</value>
+  </data>
+  <data name="ErrorReport_LogLabel.Text" xml:space="preserve">
+    <value>Nội dung sẽ gửi</value>
   </data>
 </root>
