@@ -8,10 +8,10 @@
     <value>Merge photos and PDFs into one PDF file that fits a size limit</value>
   </data>
   <data name="AppDisplayName" xml:space="preserve">
-    <value>FitPDF</value>
+    <value>Minh Chung Oi</value>
   </data>
   <data name="AppTitleBar.Title" xml:space="preserve">
-    <value>FitPDF</value>
+    <value>Minh Chung Oi</value>
   </data>
   <data name="Clipboard_PastedFileName" xml:space="preserve">
     <value>Pasted image {0}</value>
@@ -576,7 +576,7 @@
     <value>Phone shows a blank page or an error?</value>
   </data>
   <data name="Phone_HelpAntivirusBold.Text" xml:space="preserve">
-    <value>FitPDF</value>
+    <value>Minh Chung Oi</value>
   </data>
   <data name="Phone_HelpAntivirusEnd.Text" xml:space="preserve">
     <value> in it.</value>
@@ -774,7 +774,7 @@
     <value>Feedback</value>
   </data>
   <data name="Feedback_Dialog.Title" xml:space="preserve">
-    <value>Feedback for FitPDF</value>
+    <value>Feedback for Minh Chung Oi</value>
   </data>
   <data name="Feedback_Dialog.PrimaryButtonText" xml:space="preserve">
     <value>Send</value>
@@ -867,7 +867,7 @@
     <value>Ask to send error details after the app closes unexpectedly</value>
   </data>
   <data name="CrashPrompt_Title.Text" xml:space="preserve">
-    <value>FitPDF closed unexpectedly last time</value>
+    <value>Minh Chung Oi closed unexpectedly last time</value>
   </data>
   <data name="CrashPrompt_Message.Text" xml:space="preserve">
     <value>Send the error details so the developer can fix it?</value>

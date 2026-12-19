@@ -10,7 +10,7 @@ using Amazon.SimpleSystemsManagement.Model;
 namespace ReportEndpoint;
 
 /// <summary>
-/// Receives crash reports and feedback from FitPDF over a Lambda Function URL and forwards them to Telegram.
+/// Receives crash reports and feedback from Minh Chung Oi over a Lambda Function URL and forwards them to Telegram.
 /// Privacy: the body is never logged and the caller's IP is never read or stored.
 /// </summary>
 public sealed class Function
@@ -89,7 +89,7 @@ public sealed class Function
     internal static string BuildHeader(ReportRequest report)
     {
         var title = report.Kind == ReportRequest.KindCrash ? "🐞 Crash report" : "💬 Feedback";
-        var platform = string.Join(" · ", new[] { $"FitPDF {report.AppVersion}", report.Os, report.Arch }
+        var platform = string.Join(" · ", new[] { $"Minh Chung Oi {report.AppVersion}", report.Os, report.Arch }
             .Where(s => !string.IsNullOrWhiteSpace(s)));
         var sb = new StringBuilder().Append(title).Append('\n').Append(platform);
         if (!string.IsNullOrWhiteSpace(report.Contact)) sb.Append("\nContact: ").Append(report.Contact);

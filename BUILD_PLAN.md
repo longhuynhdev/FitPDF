@@ -7,11 +7,10 @@
 | 7 | Định dạng khó: HEIC, PDF đầu vào | 6–10h | |
 | 8 | Trau chuốt và đóng gói | 8–15h | **v1.0** |
 | — | **Tổng** | **khoảng 48–81h** | |
-| R | Đổi tên: hiển thị "FitPDF" cho mọi ngôn ngữ (đã chốt), tên trong code (lên plan sau) | 1–4h | |
+| R | Đổi tên: hiển thị "Minh Chứng Ơi" / "Minh Chung Oi" (đã chốt), tên trong code (lên plan sau) | 1–4h | |
 | C | Tách nghiệp vụ ra thư viện `ImageMerger.Core` (làm dần, xen kẽ Phase 7–8) | 4–8h | |
 | P | Nhận ảnh từ iPhone qua Wi-Fi (Safari + mã QR) | 10–16h | |
 | E | Báo lỗi (crash) và góp ý từ người dùng | 8–14h | Đã lên Store (1.0.1) mà chưa có, nên làm sớm |
-| W | Bản web cho điện thoại (**đang cân nhắc, chưa làm**) | — | |
 
 
 
@@ -162,7 +161,16 @@
 
 **Xong khi:** Start menu, thanh tiêu đề và taskbar đều hiện "Minh Chứng Ơi".
 
-### R4. Dùng "FitPDF" cho mọi ngôn ngữ (đã chốt)
+### R5. Tên "Minh Chứng Ơi" (tiếng Việt) / "Minh Chung Oi" (tiếng Anh) (đã chốt, thay R3 và R4)
+- [x] `vi-VN/Resources.resw` → "Minh Chứng Ơi", `en-US/Resources.resw` → "Minh Chung Oi": `AppDisplayName`, `AppTitleBar.Title`, `Phone_HelpAntivirusBold.Text`, `Feedback_Dialog.Title`, `CrashPrompt_Title.Text`.
+- [x] Trang upload trên điện thoại (theo ngôn ngữ app), landing page (tiếng Việt), `privacy.html` và `PRIVACY.md` (phần Việt / phần Anh), chữ trong `report-endpoint`.
+- [x] Giữ nguyên tên miền `getfitpdf.pages.dev` và tên hạ tầng AWS (`/fitpdf/...`, stack `fitpdf-report-endpoint`): app đã cài phụ thuộc vào chúng.
+- [ ] Deploy lại `report-endpoint` để tin nhắn Telegram hiện tên mới.
+- [ ] Partner Center: đổi tên trang Store tiếng Anh từ FitPDF sang "Minh Chung Oi"; cập nhật `design/description-en.txt`.
+- [ ] Cài lại app trên máy thử (gỡ bản Store trước): Start menu, taskbar, thanh tiêu đề hiện đúng tên theo ngôn ngữ, không bị cắt chữ.
+- [ ] Cập nhật ảnh chụp màn hình (landing, Store) nếu còn hiện tên cũ.
+
+### R4. Dùng "FitPDF" cho mọi ngôn ngữ (đã thay bằng R5)
 - Windows chọn tên app theo danh sách ngôn ngữ ưu tiên, không theo vùng hay thị trường. Đã thử trên 3 máy: Windows tiếng Anh luôn hiện FitPDF, trong khi app mặc định mở bằng tiếng Việt và hiện "Minh Chứng Ơi". Tìm "minh chứng" trong Start menu không ra app.
 - [x] `vi-VN/Resources.resw`: `AppDisplayName`, `AppTitleBar.Title`, `Phone_HelpAntivirusBold.Text` đổi thành FitPDF.
 - [x] Trang upload trên điện thoại, landing page, `PRIVACY.md`.
@@ -170,7 +178,7 @@
 - [ ] Cài lại app trên máy thử: Start menu, taskbar, thanh tiêu đề đều hiện FitPDF.
 - [ ] Cập nhật ảnh chụp màn hình (landing, Store) nếu còn hiện tên cũ.
 
-### R3. Tên tiếng Anh "FitPDF" (đã chốt)
+### R3. Tên tiếng Anh "FitPDF" (đã thay bằng R5)
 - Người nước ngoài khó đọc và nhớ "Minh Chứng Ơi". Bản tiếng Anh dùng **FitPDF**: nhấn vào điểm mạnh là file vừa giới hạn dung lượng.
 - [x] Đặt tên FitPDF trên Partner Center 
 - [x] Manifest dùng `ms-resource:AppDisplayName`; thanh tiêu đề (`x:Uid="AppTitleBar"`), tiêu đề cửa sổ (code-behind), header trang upload đều lấy tên theo ngôn ngữ.
@@ -258,7 +266,7 @@
 
 ### Kiến trúc
 ```
-PC: FitPDF
+PC: Minh Chứng Ơi
  ├─ Dialog "Nhận từ điện thoại": mã QR + số file đã nhận
  ├─ PhoneReceiveServer (Kestrel, chỉ chạy khi dialog mở)
  │    GET  /?t=<token>   → index.html (nhúng sẵn)
@@ -346,7 +354,7 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 - [x] Bắt lỗi tại chỗ ở những nơi nghi gây crash (app chạy tiếp): copy địa chỉ trong dialog điện thoại (clipboard bị app khác giữ), mở picker thêm ảnh, mở picker lưu file, kéo thả file, dừng server nhận ảnh.
   - Chỉ **lỗi xuất PDF** ghi `error-*.txt`. Các chỗ còn lại và lỗi mạng khi gửi báo cáo **không ghi log** nữa: do máy user, dev không sửa được, lại đẩy lỗi thật ra khỏi thư mục (giữ 5 file).
 - [ ] Unit test cho `ErrorReportSanitizer` (làm cùng C5).
-- [x] Lần mở sau có **crash** chưa hỏi: InfoBar "Lần trước FitPDF bị tắt đột ngột" với [Xem và gửi], link "Không hỏi lại" và nút ✕. *Đã build, chưa chạy thử.*
+- [x] Lần mở sau có **crash** chưa hỏi: InfoBar "Lần trước Minh Chứng Ơi bị tắt đột ngột" với [Xem và gửi], link "Không hỏi lại" và nút ✕. *Đã build, chưa chạy thử.*
   - Chỉ hỏi về `crash-*.txt`. Mốc là tên file crash mới nhất đã gửi hoặc đã từ chối (`LastHandledCrashLog` trong LocalSettings); có crash mới hơn mốc thì hỏi lại. Nhiều crash gộp thành một báo cáo.
   - "Không hỏi lại" tắt `AskToSendCrashLogs`; bật lại bằng toggle "Báo lỗi" trong Cài đặt.
   - `ErrorReportDialog` hiện nguyên văn log, có ô tuỳ chọn "Lúc đó bạn đang làm gì?".
@@ -363,7 +371,8 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 - [x] Form góp ý trong app, dùng chung endpoint. Trường liên hệ không bắt buộc. Nút "Góp ý" cạnh "Cài đặt" mở `FeedbackDialog`, gửi kèm phiên bản ứng dụng và hệ điều hành (không hiển thị giá trị). *Đã build, chưa chạy thử gửi thật.*
 
 **E4. Pháp lý và Store**
-- [ ] Privacy policy: thu thập gì, không thu thập gì, giữ bao lâu, cách yêu cầu xoá. Link trong app và trang Store.
+- [x] Privacy policy: thu thập gì, không thu thập gì, giữ bao lâu, cách yêu cầu xoá (`PRIVACY.md`, `landing/privacy.html`, cập nhật 18/12/2026). *Chưa deploy landing.*
+- [ ] Link privacy policy trong app và trang Store.
 - [ ] Khai báo thu thập dữ liệu ở Partner Center.
 
 **Xong khi:** cho app crash có chủ đích, mở lại thấy dialog với nội dung đã lọc (không có tên user, tên file), bấm Gửi thì báo cáo tới nơi nhận. Gửi được góp ý. Privacy policy đã có link trong app.
@@ -402,32 +411,7 @@ iPhone: Camera quét QR → Safari → "Chụp ảnh" / "Chọn ảnh" → tự 
 
 ---
 
-## Phase W — Bản web cho điện thoại (đang cân nhắc, chưa làm)
 
-> Ghi lại hướng đã thảo luận, **chưa chốt và chưa code**. Chỉ bắt đầu sau Phase C.
-
-**Hướng đang nghiêng về:**
-- Backend: **ASP.NET Core Web API**, xử lý ảnh trên server, dùng lại `ImageMerger.Core`.
-- Frontend: **React + Vite (SPA, TypeScript)**, host tĩnh. Đã cân nhắc Blazor WASM (tải lần đầu nặng trên 4G), Blazor Server (cần giữ kết nối SignalR, không hợp mạng di động), TanStack Start (SSR và server functions trùng vai trò với .NET API).
-- Người dùng mục tiêu: người trung niên, dân văn phòng ở Việt Nam, dùng **điện thoại**. Có thể làm PWA thay cho app native.
-- Repo: nghiêng về để chung repo với app WinUI cho dễ dùng chung Core.
-
-**Vấn đề đã biết, cần thiết kế khi bắt đầu:**
-- **Trình duyệt trong Zalo:** upload và tải file hay lỗi. Cần test sớm, cân nhắc Web Share API để chia sẻ PDF.
-- **Dữ liệu cá nhân** (CCCD, hợp đồng…): xoá file ngay sau khi xử lý, file tạm có TTL, không log nội dung ảnh, chỉ HTTPS. Tham khảo Nghị định 13/2023.
-- **Băng thông upload:** thu nhỏ ảnh trên trình duyệt trước khi upload.
-- **Upload lớn:** giới hạn request body mặc định của Kestrel, multipart streaming.
-- **Việc nặng CPU:** hàng đợi job (`Channel<T>` + `BackgroundService`), báo tiến độ bằng polling/SSE, rate limiting, giới hạn số job song song, `ResourceLimits` cho Magick.NET.
-- **Ước tính dung lượng:** server đo bytes-per-pixel ở vài mức quality rồi gửi về, client nội suy tại chỗ, kéo slider không cần gọi API.
-- **Render thumbnail PDF** trên server không có `Windows.Data.Pdf`, chưa có lời giải.
-- **Chi phí server** tăng theo số người dùng (khác với app desktop).
-
-**Cần chốt trước khi làm:**
-- [ ] Frontend: React + Vite hay lựa chọn khác.
-- [ ] Hosting và ngân sách hằng tháng.
-- [ ] Cập nhật `CLAUDE.md` mục 2: "đa nền tảng" đang nằm trong Non-goals.
-
----
 
 ## Dán ảnh bằng Ctrl+V
 

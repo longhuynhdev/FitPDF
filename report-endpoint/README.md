@@ -1,9 +1,9 @@
-# FitPDF report endpoint
+# Minh Chung Oi report endpoint
 
-AWS Lambda (.NET 10, arm64) nhận **báo lỗi (crash)** và **góp ý** từ app FitPDF rồi gửi sang bot Telegram. App gọi tới qua **Lambda Function URL**. Hạ tầng mô tả bằng **AWS SAM** (`template.yaml`), region `ap-southeast-1`.
+AWS Lambda (.NET 10, arm64) nhận **báo lỗi (crash)** và **góp ý** từ app Minh Chứng Ơi rồi gửi sang bot Telegram. App gọi tới qua **Lambda Function URL**. Hạ tầng mô tả bằng **AWS SAM** (`template.yaml`), region `ap-southeast-1`.
 
 ```
-App FitPDF ──POST /v1/reports──▶ Function URL ──▶ Lambda ──▶ Telegram Bot API ──▶ chat của bạn
+App Minh Chứng Ơi ──POST /v1/reports──▶ Function URL ──▶ Lambda ──▶ Telegram Bot API ──▶ chat của bạn
                                                      │
                                                      └── đọc bot token từ SSM Parameter Store (SecureString)
 ```
