@@ -804,6 +804,20 @@ dialog.lightbox::backdrop {
   color: var(--ink-muted);
 }
 
+.prose-card ul {
+  margin: 0 0 14px;
+  padding-left: 1.4em;
+  color: var(--ink-muted);
+}
+
+.prose-card li {
+  margin-bottom: 6px;
+}
+
+.prose-card code {
+  font-size: 0.92em;
+}
+
 .prose-divider {
   border: 0;
   border-top: 1px solid var(--border);

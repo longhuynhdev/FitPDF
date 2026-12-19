@@ -1,3 +1,4 @@
+using ImageMerger.Helpers;
 using Microsoft.UI;
 using Microsoft.Windows.Storage.Pickers;
 
@@ -26,6 +27,9 @@ public sealed class FilePickerService(WindowId windowId) : IFilePickerService
         var picker = new FolderPicker(windowId)
         {
             SuggestedStartLocation = PickerLocationId.Downloads,
+            // Override Windows' Vietnamese default ("Chọn Cặp"), which is confusing to users.
+            Title = Localizer.Get("Export_FolderPickerTitle"),
+            CommitButtonText = Localizer.Get("Export_FolderPickerCommit"),
         };
         if (suggestedFolder is not null) picker.SuggestedFolder = suggestedFolder;
 
