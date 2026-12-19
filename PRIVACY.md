@@ -1,49 +1,49 @@
-# Chính sách quyền riêng tư — FitPDF
+# Chính sách quyền riêng tư — Minh Chứng Ơi
 
-*Cập nhật lần cuối: 07/12/2026*
+*Cập nhật: 19/12/2026*
 
-## 1. Thu thập dữ liệu
-**FitPDF** không thu thập, không lưu trữ trên máy chủ bên ngoài và không chia sẻ bất kỳ dữ liệu cá nhân nào của người dùng. Ứng dụng không yêu cầu đăng nhập, không chứa quảng cáo và không sử dụng công cụ theo dõi hành vi.
+## 1. Xử lý 100% trên máy tính
+**Minh Chứng Ơi** không yêu cầu đăng nhập, không quảng cáo, không theo dõi người dùng. Mọi ảnh và tệp PDF đều được xử lý cục bộ trên máy tính, không bao giờ tải lên internet.
 
-## 2. Xử lý tệp hoàn toàn trên thiết bị
-Mọi hình ảnh và tệp PDF bạn chọn đều được xử lý **hoàn toàn cục bộ (ngoại tuyến)** trên máy tính của bạn. Ứng dụng không bao giờ tải hình ảnh hay tài liệu của bạn lên internet.
+## 2. Nhận ảnh qua Wi-Fi
+Tính năng **"Từ điện thoại"** chỉ chạy trong mạng Wi-Fi nội bộ (LAN), không qua máy chủ trung gian. Tệp nhận được chỉ lưu tạm và tự động xóa khi gỡ khỏi danh sách, đóng ứng dụng hoặc mở lại lần sau.
 
-## 3. Tính năng nhận ảnh từ điện thoại qua Wi-Fi
-Khi bạn chủ động bật tính năng **"Từ điện thoại"**, ứng dụng mở một kết nối HTTP cục bộ chỉ trong mạng Wi-Fi nội bộ (LAN) để điện thoại gửi ảnh/PDF trực tiếp sang máy tính của bạn mà không qua bất kỳ máy chủ trung gian nào.
+## 3. Báo lỗi và góp ý (tự nguyện)
+Ứng dụng **không tự động gửi dữ liệu ngầm** — thông tin chỉ được gửi về nhà phát triển qua HTTPS khi bạn chủ động bấm **Gửi**:
 
-Các tệp nhận từ điện thoại được lưu tạm trong thư mục tạm của ứng dụng trên máy tính để xử lý và sẽ được **tự động xóa** khi bạn xóa khỏi danh sách, khi đóng ứng dụng hoặc ở lần khởi động tiếp theo.
+- **Báo lỗi:** log lỗi kỹ thuật (đã lọc đường dẫn, tên người dùng, tên máy và cho xem trước), ghi chú tùy chọn, phiên bản ứng dụng và hệ điều hành. Không gửi ảnh hay PDF.
+- **Góp ý:** nội dung góp ý, thông tin liên hệ (nếu bạn nhập), phiên bản ứng dụng và hệ điều hành.
 
-## 4. Dữ liệu chẩn đoán của hệ thống
-Microsoft Store và Windows có thể thu thập báo cáo sự cố (*crash diagnostics*) ẩn danh tùy theo cài đặt quyền riêng tư trên thiết bị Windows của bạn.
+Dữ liệu chỉ dùng để sửa lỗi, cải thiện ứng dụng và phản hồi khi cần; không chia sẻ cho bên thứ ba và sẽ được xóa khi bạn yêu cầu.
 
-## 5. Thay đổi chính sách
-Nếu các phiên bản trong tương lai bổ sung tính năng tự nguyện (như gửi báo lỗi hoặc góp ý khi có sự đồng ý của người dùng), chính sách này sẽ được cập nhật rõ ràng trước khi phát hành.
+## 4. Chẩn đoán của hệ thống
+Microsoft Store và Windows có thể thu thập báo cáo sự cố ẩn danh theo cài đặt Windows của bạn.
 
-## 6. Liên hệ
-Nếu có câu hỏi về quyền riêng tư, vui lòng liên hệ: **suikadev01@outlook.com**
+## 5. Liên hệ & xóa dữ liệu
+Mọi thắc mắc hoặc yêu cầu xóa dữ liệu đã gửi, liên hệ: **suikadev01@outlook.com**
 
 ---
 
-# Privacy Policy — FitPDF
+# Privacy Policy — Minh Chung Oi
 
-*Last updated: December 7, 2026*
+*Updated: December 19, 2026*
 
-## 1. Data Collection
-**FitPDF** does not collect, transmit to external servers, or share any personal data. The app requires no account, displays no ads, and uses no third-party analytics or tracking.
+## 1. 100% Local Processing
+**Minh Chung Oi** requires no account, has no ads, and does no tracking. All images and PDFs are processed locally on your PC and are never uploaded to the internet.
 
-## 2. 100% Local File Processing
-All images and PDF files you select are processed **strictly locally (offline)** on your computer. Your files are never uploaded to the internet.
+## 2. Local Wi-Fi Transfer
+The phone transfer feature runs solely within your local Wi-Fi network (LAN) with no intermediary server. Received files are stored temporarily and auto-deleted when removed, when the app closes, or on next launch.
 
-## 3. Local Wi-Fi Phone Transfer
-When you explicitly enable the phone transfer feature, the app starts a temporary local HTTP server solely within your local Wi-Fi network (LAN) so your phone can send photos/PDFs directly to your PC without passing through any external server.
+## 3. Voluntary Crash Reports & Feedback
+The app **never sends data in the background** — information is sent to the developer over HTTPS only when you click **Send**:
 
-Received files are stored temporarily in the app's local temporary folder for processing and are **automatically deleted** when removed from the list, when the app closes, or upon the next app launch.
+- **Crash reports:** technical error log (with file paths, username, and computer name stripped, shown for your review before sending), optional note, plus app and OS version. Images and PDFs are never sent.
+- **Feedback:** your message, optional contact info, plus app and OS version.
+
+This data is used solely to fix bugs, improve the app, and reply when needed. It is never shared with third parties and will be deleted upon request.
 
 ## 4. Platform Diagnostics
-Microsoft Store and Windows may collect anonymized crash diagnostics in accordance with your Windows privacy settings.
+Microsoft Store and Windows may collect anonymized crash diagnostics per your Windows privacy settings.
 
-## 5. Policy Updates
-If future versions introduce optional user-initiated features (such as voluntary crash reporting or feedback with explicit user consent), this policy will be updated accordingly prior to release.
-
-## 6. Contact
-If you have any privacy questions, please contact: **suikadev01@outlook.com**
+## 5. Contact & Deletion Requests
+For privacy questions or to delete submitted data, contact: **suikadev01@outlook.com**

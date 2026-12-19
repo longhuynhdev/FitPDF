@@ -8,10 +8,10 @@
     <value>Gộp ảnh và PDF thành một file PDF vừa giới hạn dung lượng</value>
   </data>
   <data name="AppDisplayName" xml:space="preserve">
-    <value>FitPDF</value>
+    <value>Minh Chứng Ơi</value>
   </data>
   <data name="AppTitleBar.Title" xml:space="preserve">
-    <value>FitPDF</value>
+    <value>Minh Chứng Ơi</value>
   </data>
   <data name="Clipboard_PastedFileName" xml:space="preserve">
     <value>Ảnh dán {0}</value>
@@ -168,13 +168,13 @@
     <value>Bản gốc</value>
   </data>
   <data name="Export_PageModeOriginalHint" xml:space="preserve">
-    <value>Trang to hay nhỏ dựa theo số điểm ảnh, nên ảnh lớn và ảnh nhỏ sẽ chênh nhau nhiều.</value>
+    <value>Trang to hay nhỏ theo kích thước gốc của từng ảnh, nên ảnh lớn và ảnh nhỏ sẽ chênh nhau nhiều.</value>
   </data>
   <data name="Export_PillEstimating" xml:space="preserve">
     <value>Đang tính…</value>
   </data>
   <data name="Export_PillNotEstimated" xml:space="preserve">
-    <value>Chưa tính</value>
+    <value>Chưa ước tính được</value>
   </data>
   <data name="Export_PillOverLimit" xml:space="preserve">
     <value>Vượt giới hạn</value>
@@ -232,6 +232,12 @@
   </data>
   <data name="Export_SaveFolderRemove.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Xoá khỏi danh sách</value>
+  </data>
+  <data name="Export_FolderPickerTitle" xml:space="preserve">
+    <value>Chọn thư mục</value>
+  </data>
+  <data name="Export_FolderPickerCommit" xml:space="preserve">
+    <value>Chọn thư mục</value>
   </data>
   <data name="Export_FolderPickerFailed" xml:space="preserve">
     <value>Không mở được hộp thoại chọn thư mục</value>
@@ -306,10 +312,10 @@
     <value>Ảnh từ điện thoại</value>
   </data>
   <data name="Item_MoveDownButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Xuống 1 bậc</value>
+    <value>Xuống 1 dòng</value>
   </data>
   <data name="Item_MoveDownMenu.Text" xml:space="preserve">
-    <value>Xuống 1 bậc</value>
+    <value>Xuống 1 dòng</value>
   </data>
   <data name="Item_MoveDownText.Text" xml:space="preserve">
     <value>Xuống</value>
@@ -321,10 +327,10 @@
     <value>Lên đầu</value>
   </data>
   <data name="Item_MoveUpButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Lên 1 bậc</value>
+    <value>Lên 1 dòng</value>
   </data>
   <data name="Item_MoveUpMenu.Text" xml:space="preserve">
-    <value>Lên 1 bậc</value>
+    <value>Lên 1 dòng</value>
   </data>
   <data name="Item_MoveUpText.Text" xml:space="preserve">
     <value>Lên</value>
@@ -555,13 +561,13 @@
     <value>Điện thoại đã kết nối</value>
   </data>
   <data name="Phone_Copied.Text" xml:space="preserve">
-    <value>Đã chép đường dẫn</value>
+    <value>Đã chép đường link</value>
   </data>
   <data name="Phone_CopyUrl.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Chép đường dẫn</value>
+    <value>Chép đường link</value>
   </data>
   <data name="Phone_CopyUrl.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>Chép đường dẫn</value>
+    <value>Chép đường link</value>
   </data>
   <data name="Phone_Dialog.CloseButtonText" xml:space="preserve">
     <value>Đóng</value>
@@ -576,7 +582,7 @@
     <value>Điện thoại chỉ hiện trang trắng hoặc báo lỗi?</value>
   </data>
   <data name="Phone_HelpAntivirusBold.Text" xml:space="preserve">
-    <value>FitPDF</value>
+    <value>Minh Chứng Ơi</value>
   </data>
   <data name="Phone_HelpAntivirusEnd.Text" xml:space="preserve">
     <value> trong phần mềm đó.</value>
@@ -636,7 +642,7 @@
     <value>Gửi</value>
   </data>
   <data name="Phone_Step2Text.Text" xml:space="preserve">
-    <value>Bấm vào đường dẫn hiện ra, rồi bấm vào nút "Chụp hoặc chọn ảnh". Ở đây sẽ hiện hộp thoại 3 lựa chọn, chọn lựa chọn phù hợp rồi bấm </value>
+    <value>Bấm vào đường link hiện ra, rồi bấm vào nút "Chụp hoặc chọn ảnh". Ở đây sẽ hiện hộp thoại 3 lựa chọn, chọn lựa chọn phù hợp rồi bấm </value>
   </data>
   <data name="Phone_Step3.Text" xml:space="preserve">
     <value>Ảnh sẽ tự động được thêm vào cuối danh sách của ứng dụng.</value>
@@ -774,7 +780,7 @@
     <value>Góp ý</value>
   </data>
   <data name="Feedback_Dialog.Title" xml:space="preserve">
-    <value>Góp ý cho FitPDF</value>
+    <value>Góp ý cho Minh Chứng Ơi</value>
   </data>
   <data name="Feedback_Dialog.PrimaryButtonText" xml:space="preserve">
     <value>Gửi</value>
@@ -864,10 +870,10 @@
     <value>Báo lỗi</value>
   </data>
   <data name="Settings_CrashLogsToggle.Header" xml:space="preserve">
-    <value>Hỏi gửi thông tin lỗi khi ứng dụng bị tắt đột ngột</value>
+    <value>Gửi thông tin lỗi khi ứng dụng bị tắt đột ngột</value>
   </data>
   <data name="CrashPrompt_Title.Text" xml:space="preserve">
-    <value>Lần trước FitPDF bị tắt đột ngột</value>
+    <value>Lần trước Minh Chứng Ơi bị tắt đột ngột</value>
   </data>
   <data name="CrashPrompt_Message.Text" xml:space="preserve">
     <value>Bạn có muốn gửi thông tin lỗi để nhà phát triển sửa không?</value>
