@@ -233,6 +233,12 @@
   <data name="Export_SaveFolderRemove.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Remove from list</value>
   </data>
+  <data name="Export_FolderPickerTitle" xml:space="preserve">
+    <value>Select folder</value>
+  </data>
+  <data name="Export_FolderPickerCommit" xml:space="preserve">
+    <value>Select folder</value>
+  </data>
   <data name="Export_FolderPickerFailed" xml:space="preserve">
     <value>Couldn't open the folder picker</value>
   </data>

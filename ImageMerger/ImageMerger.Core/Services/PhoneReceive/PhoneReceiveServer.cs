@@ -170,7 +170,7 @@ public sealed class PhoneReceiveServer
         context.Response.ContentType = "text/plain; charset=utf-8";
         return context.Response.WriteAsync(IsEnglish
             ? "This link has expired. Scan the QR code on the computer again."
-            : "Liên kết đã hết hạn. Hãy quét lại mã QR trên máy tính.");
+            : "Đường link đã hết hạn. Hãy quét lại mã QR trên máy tính.");
     }
 
     private static string LoadUploadPage()
