@@ -64,13 +64,18 @@
   .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .status {
-    flex: none; max-width: 65%; text-align: right;
+    flex: none; white-space: nowrap;
     font-size: 15px; font-weight: 500;
     padding: 2px 10px; border-radius: 6px;
     background: var(--muted); color: var(--muted-foreground);
   }
+  .status:empty { display: none; }
   .status.ok { background: var(--ok-bg); color: var(--ok); }
-  .status.err { background: var(--err-bg); color: var(--err); }
+  .error {
+    margin: 8px 0 0; padding: 8px 12px; border-radius: var(--radius);
+    font-size: 15px; font-weight: 500;
+    background: var(--err-bg); color: var(--err);
+  }
   progress {
     display: block; width: 100%; height: 6px; margin-top: 8px;
     -webkit-appearance: none; appearance: none;
@@ -183,6 +188,7 @@
     const status = item.li.querySelector(".status");
     const bar = document.createElement("progress");
     bar.max = 1; bar.value = 0;
+    item.li.querySelector(".error")?.remove();
     item.li.querySelector(".retry")?.remove();
     item.li.appendChild(bar);
     status.className = "status";
@@ -215,13 +221,23 @@
 
   function fail(item, message, canRetry = true) {
     const status = item.li.querySelector(".status");
-    status.className = "status err";
-    status.textContent = message;
+    status.className = "status";
+    status.textContent = "";
+    const err = document.createElement("p");
+    err.className = "error";
+    err.textContent = message;
+    item.li.appendChild(err);
     if (!canRetry) return;
     const retry = document.createElement("button");
     retry.className = "retry";
     retry.textContent = t.retry;
-    retry.onclick = () => { queue.push(item); sendNext(); };
+    retry.onclick = () => {
+      err.remove();
+      retry.remove();
+      status.textContent = t.waiting;
+      queue.push(item);
+      sendNext();
+    };
     item.li.appendChild(retry);
   }
 </script>
